@@ -23,6 +23,7 @@ import { SesiGame as SesiGameItem, sesiContoh } from './data/sesi';
 import BuatSesi from './pages/BuatSesi';
 
 import Dashboard from './pages/Dashboard';
+import Laporan from './pages/Laporan';
 import SesiGame from './pages/SesiGame';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
@@ -296,27 +297,7 @@ export default function App() {
           <Route
             path="/laporan"
             element={
-              <PlaceholderPage
-                badgeText="Rekap Nilai"
-                title="Laporan Hasil Belajar"
-                subtitle="Ringkasan hasil sesi kuis dan tingkat ketuntasan siswa pada materi Bangun Datar."
-                items={[
-                  {
-                    badge: 'Akurasi 84%',
-                    title: 'Sesi Speed Clash · Kelas VII-A',
-                    description:
-                      'Rata-rata waktu jawab 14 detik per soal dengan tingkat pemahaman tinggi pada materi Persegi dan Segitiga.',
-                    meta: '32 peserta · Selesai',
-                  },
-                  {
-                    badge: 'Akurasi 79%',
-                    title: 'Sesi Territory Grid · Kelas VII-B',
-                    description:
-                      'Soal luas trapesium dan belah ketupat menjadi tantangan utama yang perlu dibahas ulang di kelas.',
-                    meta: '4 tim peserta · Selesai',
-                  },
-                ]}
-              />
+              <Laporan daftarSoal={daftarSoal} daftarKuis={daftarKuis} />
             }
           />
         </Routes>
