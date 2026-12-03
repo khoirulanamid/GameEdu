@@ -23,6 +23,7 @@ import { SesiGame as SesiGameItem, sesiContoh } from './data/sesi';
 import BuatSesi from './pages/BuatSesi';
 
 import Dashboard from './pages/Dashboard';
+import KelasSiswa from './pages/KelasSiswa';
 import SesiGame from './pages/SesiGame';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
@@ -253,46 +254,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="/kelas-siswa"
-            element={
-              <PlaceholderPage
-                badgeText="Data Kelas"
-                title="Kelas & Siswa"
-                subtitle="Daftar kelas dan rombongan belajar yang terhubung ke sesi permainan GameEdu."
-                items={[
-                  {
-                    badge: 'VII-A · Aktif',
-                    title: 'Kelas VII-A (32 Siswa)',
-                    description:
-                      'Kelas matematika bangun datar sesi pagi. Terhubung dengan smartboard ruang kelas.',
-                    meta: '32 siswa terdaftar · Wali kelas aktif',
-                  },
-                  {
-                    badge: 'VII-B · Aktif',
-                    title: 'Kelas VII-B (32 Siswa)',
-                    description:
-                      'Siap mengikuti sesi latihan mandiri maupun permainan kelompok di kelas.',
-                    meta: '32 siswa terdaftar · Siap main',
-                  },
-                  {
-                    badge: 'VIII-A · Aktif',
-                    title: 'Kelas VIII-A (32 Siswa)',
-                    description:
-                      'Mengulang konsep keliling dan luas bangun datar sebagai materi pengayaan.',
-                    meta: '32 siswa terdaftar · Pengayaan',
-                  },
-                  {
-                    badge: 'VIII-B · Aktif',
-                    title: 'Kelas VIII-B (32 Siswa)',
-                    description:
-                      'Terdaftar untuk uji coba permainan interaktif Territory Grid.',
-                    meta: '32 siswa terdaftar · Uji coba',
-                  },
-                ]}
-              />
-            }
-          />
+          <Route path="/kelas-siswa" element={<KelasSiswa />} />
           <Route
             path="/laporan"
             element={

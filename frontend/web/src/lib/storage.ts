@@ -1,12 +1,14 @@
 import type { Kuis, SesiGame, Soal, TipeSoal } from '@gameedu/types';
 import { ID_KUIS_BAB_3, kuisContoh } from '../data/kuis';
-
+import { Kelas, kelasContoh, Siswa, siswaContoh } from '../data/kelas';
 
 const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
 const KUNCI_KUIS = 'gameedu-kuis';
 
 const KUNCI_SESI = 'gameedu-sesi';
+const KUNCI_KELAS = 'gameedu-kelas';
+const KUNCI_SISWA = 'gameedu-siswa';
 
 
 
@@ -109,5 +111,39 @@ export function bacaSesi(contoh: SesiGame[]): SesiGame[] {
 
 export function simpanSesi(semua: SesiGame[]): void {
   localStorage.setItem(KUNCI_SESI, JSON.stringify(semua));
+}
+
+export function bacaKelas(contoh: Kelas[] = kelasContoh): Kelas[] {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_KELAS) ?? 'null',
+    ) as Kelas[] | null;
+    if (Array.isArray(tersimpan)) return tersimpan;
+  } catch {
+    // abaikan isi rusak, lanjut ke data contoh di bawah
+  }
+  localStorage.setItem(KUNCI_KELAS, JSON.stringify(contoh));
+  return [...contoh];
+}
+
+export function simpanKelas(semua: Kelas[]): void {
+  localStorage.setItem(KUNCI_KELAS, JSON.stringify(semua));
+}
+
+export function bacaSiswa(contoh: Siswa[] = siswaContoh): Siswa[] {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_SISWA) ?? 'null',
+    ) as Siswa[] | null;
+    if (Array.isArray(tersimpan)) return tersimpan;
+  } catch {
+    // abaikan isi rusak, lanjut ke data contoh di bawah
+  }
+  localStorage.setItem(KUNCI_SISWA, JSON.stringify(contoh));
+  return [...contoh];
+}
+
+export function simpanSiswa(semua: Siswa[]): void {
+  localStorage.setItem(KUNCI_SISWA, JSON.stringify(semua));
 }
 

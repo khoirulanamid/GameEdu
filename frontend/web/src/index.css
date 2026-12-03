@@ -2143,3 +2143,277 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Halaman Kelas & Siswa */
+.kelas-page-header {
+  margin-bottom: 20px;
+}
+
+.kelas-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.kelas-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kelas-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kelas-sidebar-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.btn-kelas-add {
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+}
+
+.kelas-form-card {
+  padding: 16px;
+  border: 1.5px solid var(--brand-primary);
+  box-shadow: 0 0 0 1px var(--brand-primary), var(--shadow-card);
+}
+
+.kelas-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-sm-form {
+  padding: 8px 14px;
+  border-radius: 11px;
+  font-size: 0.84rem;
+}
+
+.kelas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kelas-item-card {
+  width: 100%;
+  text-align: left;
+  padding: 15px 17px;
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.kelas-item-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
+}
+
+.kelas-item-card.is-selected {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 1px var(--brand-primary), var(--shadow-hover);
+}
+
+.kelas-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.kelas-item-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.kelas-item-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.kelas-item-code {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.kelas-item-code strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.kelas-detail-card {
+  padding: 22px 24px;
+  min-width: 0;
+}
+
+.kelas-detail-header {
+  margin-bottom: 18px;
+}
+
+.kelas-detail-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.kelas-detail-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.kelas-detail-meta strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.kelas-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-kelas-action {
+  padding: 8px 14px;
+  border-radius: 11px;
+  font-size: 0.83rem;
+  background: var(--bg-surface);
+}
+
+.btn-kelas-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-kelas-action-primary {
+  padding: 8px 16px;
+  border-radius: 11px;
+  font-size: 0.83rem;
+}
+
+.siswa-inline-form {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.siswa-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.siswa-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.csv-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.csv-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.siswa-table thead th {
+  background: transparent;
+  padding: 12px 14px;
+  font-size: 0.76rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.siswa-table tbody td {
+  padding: 13px 14px;
+  vertical-align: middle;
+}
+
+.siswa-name-cell {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.siswa-nis-cell {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-tim-ogan {
+  background: var(--peach-bg);
+  color: var(--peach-text);
+}
+
+.badge-tim-lematang {
+  background: var(--mint-bg);
+  color: var(--mint-text);
+}
+
+.badge-tim-musi {
+  background: var(--rose-bg);
+  color: var(--rose-text);
+}
+
+.badge-tim-komering {
+  background: var(--indigo-bg);
+  color: var(--indigo-text);
+}
+
+.siswa-akun-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.siswa-akun-status.is-aktif {
+  color: var(--mint-text);
+}
+
+.siswa-akun-status.is-belum-login {
+  color: var(--peach-text);
+}
+
+.btn-siswa-row {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 960px) {
+  .kelas-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .siswa-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
