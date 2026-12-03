@@ -1512,6 +1512,9 @@ button {
 }
 
 .badge-status-siap {
+  background: var(--mint-bg);
+  color: var(--mint-text);
+}
 
 /* Halaman Sesi Game */
 .sesi-summary-grid {
@@ -1734,6 +1737,9 @@ button {
 }
 
 .badge-bloom-c1c2 {
+  background: var(--peach-bg);
+  color: var(--peach-text);
+}
 
 .sesi-summary-num.is-terjadwal {
   background: var(--brand-soft);
@@ -1748,6 +1754,9 @@ button {
 
 
 .badge-bloom-c3 {
+  background: var(--mint-bg);
+  color: var(--mint-text);
+}
 
 .sesi-summary-title {
   font-size: 0.95rem;
@@ -1811,6 +1820,9 @@ button {
 
 .table-link-edit {
   font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
 
 .badge-template-cw {
   background: var(--indigo-bg);
@@ -2023,6 +2035,9 @@ button {
 
 @media (max-width: 680px) {
   .quiz-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 .template-pill {
   display: inline-flex;
