@@ -1,6 +1,8 @@
 import type { Kuis, SesiGame, Soal, TipeSoal } from '@gameedu/types';
 import { ID_KUIS_BAB_3, kuisContoh } from '../data/kuis';
 import { Kelas, kelasContoh, Siswa, siswaContoh } from '../data/kelas';
+import type { PengaturanState } from '../data/pengaturan';
+
 
 const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
@@ -9,6 +11,8 @@ const KUNCI_KUIS = 'gameedu-kuis';
 const KUNCI_SESI = 'gameedu-sesi';
 const KUNCI_KELAS = 'gameedu-kelas';
 const KUNCI_SISWA = 'gameedu-siswa';
+const KUNCI_PENGATURAN = 'gameedu-pengaturan';
+
 
 
 
@@ -113,6 +117,7 @@ export function simpanSesi(semua: SesiGame[]): void {
   localStorage.setItem(KUNCI_SESI, JSON.stringify(semua));
 }
 
+
 export function bacaKelas(contoh: Kelas[] = kelasContoh): Kelas[] {
   try {
     const tersimpan = JSON.parse(
@@ -145,5 +150,34 @@ export function bacaSiswa(contoh: Siswa[] = siswaContoh): Siswa[] {
 
 export function simpanSiswa(semua: Siswa[]): void {
   localStorage.setItem(KUNCI_SISWA, JSON.stringify(semua));
+}
+
+
+export function bacaPengaturan(contoh: PengaturanState): PengaturanState {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_PENGATURAN) ?? 'null',
+    ) as Partial<PengaturanState> | null;
+    if (tersimpan && typeof tersimpan === 'object') {
+      return {
+        profil: { ...contoh.profil, ...tersimpan.profil },
+        smartboard: Array.isArray(tersimpan.smartboard)
+          ? tersimpan.smartboard
+          : contoh.smartboard,
+        preferensi: { ...contoh.preferensi, ...tersimpan.preferensi },
+        keamanan: { ...contoh.keamanan, ...tersimpan.keamanan },
+        privasi: { ...contoh.privasi, ...tersimpan.privasi },
+      };
+    }
+  } catch {
+    // abaikan isi rusak, lanjut ke default
+  }
+  localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify(contoh));
+  return contoh;
+}
+
+export function simpanPengaturan(data: PengaturanState): void {
+  localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify(data));
+
 }
 

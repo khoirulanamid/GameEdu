@@ -25,6 +25,8 @@ import BuatSesi from './pages/BuatSesi';
 import Dashboard from './pages/Dashboard';
 import KelasSiswa from './pages/KelasSiswa';
 import Laporan from './pages/Laporan';
+import Pengaturan from './pages/Pengaturan';
+
 import SesiGame from './pages/SesiGame';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
@@ -262,6 +264,7 @@ export default function App() {
               <Laporan daftarSoal={daftarSoal} daftarKuis={daftarKuis} />
             }
           />
+          <Route path="/pengaturan" element={<Pengaturan />} />
         </Routes>
       </Layout>
     </BrowserRouter>
