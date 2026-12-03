@@ -1,7 +1,9 @@
 import type { Soal } from '@gameedu/types';
+import { Kuis, kuisContoh } from '../data/kuis';
 
 const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
+const KUNCI_KUIS = 'gameedu-kuis';
 
 // Soal lama (sebelum 26 Nov malam) memakai field `kategori`, bukan `mapel`,
 // dan belum punya kelas/levelBloom. Normalisasi di sini supaya soal yang
@@ -49,4 +51,21 @@ export function bacaSemuaSoal(contoh: Soal[]): Soal[] {
 
 export function simpanSemuaSoal(semua: Soal[]): void {
   localStorage.setItem(KUNCI_SEMUA, JSON.stringify(semua));
+}
+
+export function bacaKuis(contoh: Kuis[] = kuisContoh): Kuis[] {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_KUIS) ?? 'null',
+    ) as Kuis[] | null;
+    if (Array.isArray(tersimpan)) return tersimpan;
+  } catch {
+    // abaikan isi rusak, lanjut ke inisialisasi contoh
+  }
+  localStorage.setItem(KUNCI_KUIS, JSON.stringify(contoh));
+  return contoh;
+}
+
+export function simpanKuis(semua: Kuis[]): void {
+  localStorage.setItem(KUNCI_KUIS, JSON.stringify(semua));
 }
