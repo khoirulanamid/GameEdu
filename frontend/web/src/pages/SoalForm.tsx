@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Soal } from '@gameedu/types';
 import TambahSoal from '../components/TambahSoal';
 
@@ -8,10 +8,21 @@ interface SoalFormProps {
   onEdit: (soal: Soal) => void;
 }
 
+interface StateNavigasiTambahSoal {
+  kuisId?: string;
+  idKuis?: string;
+  kuis?: { id?: string };
+}
+
 export default function SoalForm({ daftarSoal, onTambah, onEdit }: SoalFormProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const soalAwal = id ? daftarSoal.find((soal) => soal.id === id) : undefined;
+  const stateNavigasi = location.state as StateNavigasiTambahSoal | null;
+  const kuisIdAwal = !soalAwal
+    ? (stateNavigasi?.kuisId ?? stateNavigasi?.idKuis ?? stateNavigasi?.kuis?.id)
+    : undefined;
 
   if (id && !soalAwal) {
     return (
@@ -34,6 +45,8 @@ export default function SoalForm({ daftarSoal, onTambah, onEdit }: SoalFormProps
   return (
     <TambahSoal
       soalAwal={soalAwal}
+      kuisIdAwal={kuisIdAwal}
+      daftarSoal={daftarSoal}
       onSimpan={(soal) => {
         if (soalAwal) {
           onEdit(soal);
