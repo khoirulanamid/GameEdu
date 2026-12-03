@@ -162,7 +162,7 @@ export default function App() {
   };
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
       <ToastHost />
       <Layout daftarSoal={daftarSoal}>
         <Routes>
