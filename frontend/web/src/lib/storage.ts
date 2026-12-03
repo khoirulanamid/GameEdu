@@ -63,17 +63,17 @@ export function simpanSemuaSoal(semua: Soal[]): void {
 
 // Daftar kuis. Pertama kali dipanggil, kunci diisi tiga kuis contoh,
 // lalu disimpan — jadi kuis contoh tidak hilang saat refresh.
-export function bacaKuis(): Kuis[] {
+export function bacaKuis(contoh: Kuis[] = kuisContoh): Kuis[] {
   try {
     const tersimpan = JSON.parse(
       localStorage.getItem(KUNCI_KUIS) ?? 'null',
     ) as Kuis[] | null;
-    if (tersimpan) return tersimpan;
+    if (Array.isArray(tersimpan)) return tersimpan;
   } catch {
     // abaikan isi rusak, lanjut ke seed di bawah
   }
-  localStorage.setItem(KUNCI_KUIS, JSON.stringify(kuisContoh));
-  return [...kuisContoh];
+  localStorage.setItem(KUNCI_KUIS, JSON.stringify(contoh));
+  return [...contoh];
 }
 
 export function simpanKuis(semua: Kuis[]): void {
