@@ -1,9 +1,13 @@
-import type { Kuis, Soal, TipeSoal } from '@gameedu/types';
+import type { Kuis, SesiGame, Soal, TipeSoal } from '@gameedu/types';
 import { ID_KUIS_BAB_3, kuisContoh } from '../data/kuis';
+
 
 const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
 const KUNCI_KUIS = 'gameedu-kuis';
+
+const KUNCI_SESI = 'gameedu-sesi';
+
 
 
 // Soal lama (sebelum 26 Nov malam) memakai field kategori, bukan mapel,
@@ -66,21 +70,44 @@ export function simpanSemuaSoal(semua: Soal[]): void {
   localStorage.setItem(KUNCI_SEMUA, JSON.stringify(semua));
 }
 
+
 // Daftar kuis. Pertama kali dipanggil, kunci diisi tiga kuis contoh,
 // lalu disimpan — jadi kuis contoh tidak hilang saat refresh.
 export function bacaKuis(contoh: Kuis[] = kuisContoh): Kuis[] {
+
   try {
     const tersimpan = JSON.parse(
       localStorage.getItem(KUNCI_KUIS) ?? 'null',
     ) as Kuis[] | null;
     if (Array.isArray(tersimpan)) return tersimpan;
   } catch {
+
     // abaikan isi rusak, lanjut ke seed di bawah
   }
   localStorage.setItem(KUNCI_KUIS, JSON.stringify(contoh));
   return [...contoh];
+
 }
 
 export function simpanKuis(semua: Kuis[]): void {
   localStorage.setItem(KUNCI_KUIS, JSON.stringify(semua));
 }
+
+
+export function bacaSesi(contoh: SesiGame[]): SesiGame[] {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_SESI) ?? 'null',
+    ) as SesiGame[] | null;
+    if (Array.isArray(tersimpan)) return tersimpan;
+  } catch {
+    // abaikan isi rusak, lanjut ke data contoh di bawah
+  }
+  localStorage.setItem(KUNCI_SESI, JSON.stringify(contoh));
+  return contoh;
+}
+
+export function simpanSesi(semua: SesiGame[]): void {
+  localStorage.setItem(KUNCI_SESI, JSON.stringify(semua));
+}
+
