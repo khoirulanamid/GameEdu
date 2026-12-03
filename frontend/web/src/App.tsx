@@ -9,11 +9,18 @@ import {
 import Layout from './components/Layout';
 import PlaceholderPage from './components/PlaceholderPage';
 import Toast from './components/Toast';
+import type { Kuis } from '@gameedu/types';
 import { Soal, soalContoh } from './data/soal';
-import { bacaSemuaSoal, simpanSemuaSoal } from './lib/storage';
+import {
+  bacaKuis,
+  bacaSemuaSoal,
+  simpanKuis,
+  simpanSemuaSoal,
+} from './lib/storage';
 import Dashboard from './pages/Dashboard';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
+import KuisBaru from './pages/KuisBaru';
 
 function ToastHost() {
   const location = useLocation();
@@ -37,6 +44,8 @@ export default function App() {
     bacaSemuaSoal(soalContoh),
   );
 
+  const [daftarKuis, setDaftarKuis] = useState<Kuis[]>(() => bacaKuis());
+
   const handleTambahSoal = (soal: Soal) => {
     setDaftarSoal((prev) => {
       const berikutnya = [...prev, soal];
@@ -59,6 +68,24 @@ export default function App() {
     setDaftarSoal((prev) => {
       const berikutnya = prev.filter((soal) => soal.id !== id);
       simpanSemuaSoal(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleTambahKuis = (kuis: Kuis) => {
+    setDaftarKuis((prev) => {
+      const berikutnya = [...prev, kuis];
+      simpanKuis(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleEditKuis = (kuis: Kuis) => {
+    setDaftarKuis((prev) => {
+      const berikutnya = prev.map((item) =>
+        item.id === kuis.id ? kuis : item,
+      );
+      simpanKuis(berikutnya);
       return berikutnya;
     });
   };
@@ -101,6 +128,28 @@ export default function App() {
                 daftarSoal={daftarSoal}
                 onTambah={handleTambahSoal}
                 onEdit={handleEditSoal}
+              />
+            }
+          />
+          <Route
+            path="/bank-soal/kuis-baru"
+            element={
+              <KuisBaru
+                daftarKuis={daftarKuis}
+                daftarSoal={daftarSoal}
+                onTambah={handleTambahKuis}
+                onEdit={handleEditKuis}
+              />
+            }
+          />
+          <Route
+            path="/bank-soal/kuis-baru/:id"
+            element={
+              <KuisBaru
+                daftarKuis={daftarKuis}
+                daftarSoal={daftarSoal}
+                onTambah={handleTambahKuis}
+                onEdit={handleEditKuis}
               />
             }
           />

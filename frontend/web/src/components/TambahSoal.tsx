@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ID_KUIS_BAB_3 } from "../data/kuis";
 import type {
   Soal,
   KunciJawaban,
@@ -80,6 +81,8 @@ export default function TambahSoal({ soalAwal, onSimpan }: TambahSoalProps) {
 
     const soalBaru: Soal = {
       id: soalAwal?.id ?? Date.now().toString(),
+      kuisId: soalAwal?.kuisId ?? ID_KUIS_BAB_3,
+      tipeSoal: soalAwal?.tipeSoal ?? "Pilihan ganda",
       pertanyaan,
       pilihan: { A: pilihan[0], B: pilihan[1], C: pilihan[2], D: pilihan[3] },
       kunciJawaban: jawabanBenar,

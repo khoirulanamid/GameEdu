@@ -1,10 +1,13 @@
 import type { Soal } from '@gameedu/types';
+import { ID_KUIS_BAB_3 } from './kuis';
 
-export type { Soal, TingkatKesulitan, KunciJawaban, LevelBloom } from '@gameedu/types';
+export type { Soal, TingkatKesulitan, KunciJawaban, LevelBloom, TipeSoal } from '@gameedu/types';
 
 export const soalContoh: Soal[] = [
   {
     id: 'soal-1',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Berapa banyak sisi dan titik sudut yang dimiliki oleh bangun datar persegi?',
     pilihan: {
       A: '3 sisi dan 3 titik sudut',
@@ -23,6 +26,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-2',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Benda di kelas yang permukaannya berbentuk persegi panjang adalah...',
     pilihan: {
       A: 'Jam dinding bulat',
@@ -41,6 +46,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-3',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Sebuah segitiga sama sisi memiliki panjang sisi 12 cm. Berapakah keliling segitiga tersebut?',
     pilihan: {
       A: '24 cm',
@@ -59,6 +66,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-4',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Luas sebuah persegi panjang dengan panjang 14 cm dan lebar 8 cm adalah...',
     pilihan: {
       A: '44 cm²',
@@ -77,6 +86,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-5',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Bangun datar yang memiliki tepat sepasang sisi sejajar disebut...',
     pilihan: {
       A: 'Trapesium',
@@ -95,6 +106,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-6',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Sebuah belah ketupat memiliki panjang diagonal masing-masing 16 cm dan 12 cm. Luasnya adalah...',
     pilihan: {
       A: '48 cm²',
@@ -113,6 +126,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-7',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Sebuah taman berbentuk lingkaran berjari-jari 7 m (π = 22/7). Berapakah keliling taman tersebut?',
     pilihan: {
       A: '22 m',
@@ -131,6 +146,8 @@ export const soalContoh: Soal[] = [
   },
   {
     id: 'soal-8',
+    kuisId: ID_KUIS_BAB_3,
+    tipeSoal: 'Pilihan ganda',
     pertanyaan: 'Sebuah trapesium sama kaki memiliki sisi sejajar 10 cm dan 18 cm dengan tinggi 6 cm. Luas trapesium tersebut adalah...',
     pilihan: {
       A: '64 cm²',

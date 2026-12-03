@@ -1,13 +1,19 @@
-import type { Soal } from '@gameedu/types';
+import type { Kuis, Soal, TipeSoal } from '@gameedu/types';
+import { ID_KUIS_BAB_3, kuisContoh } from '../data/kuis';
 
 const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
+const KUNCI_KUIS = 'gameedu-kuis';
 
-// Soal lama (sebelum 26 Nov malam) memakai field `kategori`, bukan `mapel`,
+// Soal lama (sebelum 26 Nov malam) memakai field kategori, bukan mapel,
 // dan belum punya kelas/levelBloom. Normalisasi di sini supaya soal yang
 // sudah tersimpan — mis. soal Al-Qur'an yang dibuat lewat form lama — tetap
 // tampil dengan benar setelah tipe Soal diperbarui.
-type SoalLama = Soal & { kategori?: string };
+type SoalLama = Omit<Soal, 'kuisId' | 'tipeSoal'> & {
+  kategori?: string;
+  kuisId?: string;
+  tipeSoal?: TipeSoal;
+};
 
 function normalisasi(semua: SoalLama[]): Soal[] {
   return semua.map((s) => ({
@@ -16,14 +22,18 @@ function normalisasi(semua: SoalLama[]): Soal[] {
     kelas: s.kelas ?? 'VII',
     levelBloom: s.levelBloom ?? 'C3',
     durasiDetik: s.durasiDetik ?? 30,
+    // Soal lama belum punya kuis: masukkan ke kuis Bab 3 · Bangun Datar,
+    // dan anggap Pilihan ganda (satu-satunya tipe soal di Milestone 1).
+    kuisId: s.kuisId ?? ID_KUIS_BAB_3,
+    tipeSoal: s.tipeSoal ?? 'Pilihan ganda',
   }));
 }
 
 function bacaSoalTambahan(): Soal[] {
   try {
-    return JSON.parse(
-      localStorage.getItem(KUNCI_TAMBAHAN) ?? '[]',
-    ) as SoalLama[];
+    return normalisasi(
+      JSON.parse(localStorage.getItem(KUNCI_TAMBAHAN) ?? '[]') as SoalLama[],
+    );
   } catch {
     return [];
   }
@@ -49,4 +59,23 @@ export function bacaSemuaSoal(contoh: Soal[]): Soal[] {
 
 export function simpanSemuaSoal(semua: Soal[]): void {
   localStorage.setItem(KUNCI_SEMUA, JSON.stringify(semua));
+}
+
+// Daftar kuis. Pertama kali dipanggil, kunci diisi tiga kuis contoh,
+// lalu disimpan — jadi kuis contoh tidak hilang saat refresh.
+export function bacaKuis(): Kuis[] {
+  try {
+    const tersimpan = JSON.parse(
+      localStorage.getItem(KUNCI_KUIS) ?? 'null',
+    ) as Kuis[] | null;
+    if (tersimpan) return tersimpan;
+  } catch {
+    // abaikan isi rusak, lanjut ke seed di bawah
+  }
+  localStorage.setItem(KUNCI_KUIS, JSON.stringify(kuisContoh));
+  return [...kuisContoh];
+}
+
+export function simpanKuis(semua: Kuis[]): void {
+  localStorage.setItem(KUNCI_KUIS, JSON.stringify(semua));
 }
