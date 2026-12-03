@@ -23,6 +23,7 @@ import { SesiGame as SesiGameItem, sesiContoh } from './data/sesi';
 import BuatSesi from './pages/BuatSesi';
 
 import Dashboard from './pages/Dashboard';
+import Pengaturan from './pages/Pengaturan';
 import SesiGame from './pages/SesiGame';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
@@ -319,6 +320,7 @@ export default function App() {
               />
             }
           />
+          <Route path="/pengaturan" element={<Pengaturan />} />
         </Routes>
       </Layout>
     </BrowserRouter>
