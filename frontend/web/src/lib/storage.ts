@@ -5,6 +5,7 @@ const KUNCI_TAMBAHAN = 'gameedu-soal';
 const KUNCI_SEMUA = 'gameedu-semua-soal';
 const KUNCI_KUIS = 'gameedu-kuis';
 
+
 // Soal lama (sebelum 26 Nov malam) memakai field kategori, bukan mapel,
 // dan belum punya kelas/levelBloom. Normalisasi di sini supaya soal yang
 // sudah tersimpan — mis. soal Al-Qur'an yang dibuat lewat form lama — tetap
@@ -15,6 +16,7 @@ type SoalLama = Omit<Soal, 'kuisId' | 'tipeSoal'> & {
   tipeSoal?: TipeSoal;
 };
 
+
 function normalisasi(semua: SoalLama[]): Soal[] {
   return semua.map((s) => ({
     ...s,
@@ -22,14 +24,17 @@ function normalisasi(semua: SoalLama[]): Soal[] {
     kelas: s.kelas ?? 'VII',
     levelBloom: s.levelBloom ?? 'C3',
     durasiDetik: s.durasiDetik ?? 30,
+
     // Soal lama belum punya kuis: masukkan ke kuis Bab 3 · Bangun Datar,
     // dan anggap Pilihan ganda (satu-satunya tipe soal di Milestone 1).
     kuisId: s.kuisId ?? ID_KUIS_BAB_3,
     tipeSoal: s.tipeSoal ?? 'Pilihan ganda',
+    jawabanTeks: s.jawabanTeks ?? '',
+
   }));
 }
 
-function bacaSoalTambahan(): Soal[] {
+function bacaSoalTambahan(): SoalLama[] {
   try {
     return normalisasi(
       JSON.parse(localStorage.getItem(KUNCI_TAMBAHAN) ?? '[]') as SoalLama[],
