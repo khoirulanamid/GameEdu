@@ -10,8 +10,22 @@ import Layout from './components/Layout';
 import PlaceholderPage from './components/PlaceholderPage';
 import Toast from './components/Toast';
 import { Soal, soalContoh } from './data/soal';
-import { bacaSemuaSoal, simpanSemuaSoal } from './lib/storage';
+import {
+  Kuis,
+  SesiGame as SesiGameItem,
+  kuisContoh,
+  sesiContoh,
+} from './data/sesi';
+import {
+  bacaKuis,
+  bacaSemuaSoal,
+  bacaSesi,
+  simpanSemuaSoal,
+  simpanSesi,
+} from './lib/storage';
+import BuatSesi from './pages/BuatSesi';
 import Dashboard from './pages/Dashboard';
+import SesiGame from './pages/SesiGame';
 import SoalForm from './pages/SoalForm';
 import SoalList from './pages/SoalList';
 
@@ -35,6 +49,10 @@ function ToastHost() {
 export default function App() {
   const [daftarSoal, setDaftarSoal] = useState<Soal[]>(() =>
     bacaSemuaSoal(soalContoh),
+  );
+  const [daftarKuis] = useState<Kuis[]>(() => bacaKuis(kuisContoh));
+  const [daftarSesi, setDaftarSesi] = useState<SesiGameItem[]>(() =>
+    bacaSesi(sesiContoh),
   );
 
   const handleTambahSoal = (soal: Soal) => {
@@ -66,6 +84,59 @@ export default function App() {
   const handleResetSoal = () => {
     setDaftarSoal(soalContoh);
     simpanSemuaSoal(soalContoh);
+  };
+
+  const handleTambahSesi = (sesi: SesiGameItem) => {
+    setDaftarSesi((prev) => {
+      const berikutnya = [sesi, ...prev];
+      simpanSesi(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleEditSesi = (sesi: SesiGameItem) => {
+    setDaftarSesi((prev) => {
+      const berikutnya = prev.map((item) =>
+        item.id === sesi.id ? sesi : item,
+      );
+      simpanSesi(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleHapusSesi = (id: string) => {
+    setDaftarSesi((prev) => {
+      const berikutnya = prev.filter((item) => item.id !== id);
+      simpanSesi(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleDuplikatSesi = (sesi: SesiGameItem) => {
+    const salinan: SesiGameItem = {
+      ...sesi,
+      id: `sesi-${Date.now()}`,
+      nama: `${sesi.nama} (salinan)`,
+      status: 'Draf',
+    };
+    setDaftarSesi((prev) => {
+      const indeksAsli = prev.findIndex((item) => item.id === sesi.id);
+      const berikutnya =
+        indeksAsli >= 0
+          ? [
+              ...prev.slice(0, indeksAsli + 1),
+              salinan,
+              ...prev.slice(indeksAsli + 1),
+            ]
+          : [salinan, ...prev];
+      simpanSesi(berikutnya);
+      return berikutnya;
+    });
+  };
+
+  const handleResetSesi = () => {
+    setDaftarSesi(sesiContoh);
+    simpanSesi(sesiContoh);
   };
 
   return (
@@ -107,26 +178,38 @@ export default function App() {
           <Route
             path="/sesi-game"
             element={
-              <PlaceholderPage
-                badgeText="Mode Interaktif Kelas"
-                title="Sesi Game"
-                subtitle="Pilih mode permainan untuk ditayangkan di smartboard dan diikuti siswa lewat ponsel."
-                items={[
-                  {
-                    badge: 'SC · Speed Clash',
-                    title: 'Speed Clash — Bangun Datar',
-                    description:
-                      'Siswa menjawab cepat soal pilihan ganda. Jawaban tercepat yang benar mendapat poin lebih tinggi.',
-                    meta: `${daftarSoal.length} soal tersedia · Mode latihan & kelas`,
-                  },
-                  {
-                    badge: 'TG · Territory Grid',
-                    title: 'Territory Grid — Rebut Petak',
-                    description:
-                      'Kelompok siswa bekerja sama merebut petak di papan smartboard dengan menjawab soal tingkat Sedang dan Sulit.',
-                    meta: '4 tim maksimal · Smartboard & Mobile',
-                  },
-                ]}
+              <SesiGame
+                daftarSesi={daftarSesi}
+                daftarKuis={daftarKuis}
+                onHapusSesi={handleHapusSesi}
+                onDuplikatSesi={handleDuplikatSesi}
+                onResetSesi={handleResetSesi}
+              />
+            }
+          />
+          <Route
+            path="/sesi-game/baru"
+            element={
+              <BuatSesi
+                key="sesi-baru"
+                daftarSesi={daftarSesi}
+                daftarKuis={daftarKuis}
+                daftarSoal={daftarSoal}
+                onTambah={handleTambahSesi}
+                onEdit={handleEditSesi}
+              />
+            }
+          />
+          <Route
+            path="/sesi-game/edit/:id"
+            element={
+              <BuatSesi
+                key="sesi-edit"
+                daftarSesi={daftarSesi}
+                daftarKuis={daftarKuis}
+                daftarSoal={daftarSoal}
+                onTambah={handleTambahSesi}
+                onEdit={handleEditSesi}
               />
             }
           />
