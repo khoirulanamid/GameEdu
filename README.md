@@ -6,7 +6,7 @@
 ## Platform Game Edukasi Web, Smartboard, dan Mobile Terintegrasi
 
 **Demo langsung:** https://khoirulanamid.github.io/GameEdu/ (GitHub Pages, branch `gh-pages`)
-**Status:** Milestone 1 selesai dan dikumpulkan 26 Nov 2026; Milestone 2 selesai digabung ke `main` 3 Des 2026, belum dikumpulkan di Classroom.
+**Status:** Milestone 1 selesai dan dikumpulkan 26 Nov 2026; Milestone 2 selesai digabung ke `main` dan dikumpulkan 3 Des 2026.
 
 **Mata Kuliah:** Pemrograman Web II
 **Dosen Pembimbing:** Uli Rizki, M.Kom
@@ -375,7 +375,7 @@ npm run build:backend
 - [x] Halaman Kelas & Siswa, Laporan, dan Pengaturan selesai; tidak ada lagi halaman placeholder.
 - [x] `npm run build:web` berhasil dan semua halaman baru diperiksa di browser.
 - [x] Demo online di https://khoirulanamid.github.io/GameEdu/ (GitHub Pages, branch `gh-pages`).
-- [ ] Link demo dan repository dikumpulkan di Google Classroom (tugas Milestone 2).
+- [x] Link demo dan repository dikumpulkan di Google Classroom 3 Des 2026.
 
 ---
 
