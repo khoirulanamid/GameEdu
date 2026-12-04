@@ -2,8 +2,11 @@
   <img src="docs/logo.png" width="320" alt="Logo GameEdu — Main sambil mikir">
 </p>
 
-# Final Project — Milestone 1: GameEdu
+# Final Project — GameEdu
 ## Platform Game Edukasi Web, Smartboard, dan Mobile Terintegrasi
+
+**Demo langsung:** https://khoirulanamid.github.io/GameEdu/ (GitHub Pages, branch `gh-pages`)
+**Status:** Milestone 1 selesai dan dikumpulkan 26 Nov 2026; Milestone 2 selesai digabung ke `main` 3 Des 2026, belum dikumpulkan di Classroom.
 
 **Mata Kuliah:** Pemrograman Web II
 **Dosen Pembimbing:** Uli Rizki, M.Kom
@@ -41,6 +44,13 @@ tampilan web untuk guru sebagai tampilan pertama yang dinilai. Login,
 database, dan permainan yang dapat dimainkan bersama adalah pekerjaan
 milestone berikutnya, bukan tuntutan Milestone 1.
 
+Milestone 2 adalah tahap penyelesaian template tampilan PWA. Pada tahap
+ini kelompok melanjutkan template sesuai desain: Bank Soal ditata ulang
+menjadi kartu kuis per bab, Tambah Soal mendukung tiga tipe soal, ada
+halaman Kuis Baru, Sesi Game dengan wizard Buat Sesi, serta tiga halaman
+tambahan Kelas & Siswa, Laporan, dan Pengaturan. Semua halaman sudah
+digabung ke branch `main` dan dapat dibuka langsung melalui demo di atas.
+
 **Tujuan Milestone 1:**
 
 1. Membentuk kelompok beranggotakan 4 mahasiswa.
@@ -48,6 +58,14 @@ milestone berikutnya, bukan tuntutan Milestone 1.
 3. Menyusun proyek sebagai monorepo agar frontend, backend, dan SQL
    terpisah dan mudah dirawat.
 4. Membuat tampilan web untuk guru (Dashboard dan Tambah Soal).
+
+**Tujuan Milestone 2:**
+
+1. Menata ulang Bank Soal menjadi kartu kuis per bab dengan bar level Bloom.
+2. Memperbarui Tambah Soal: tiga tipe soal (pilihan ganda, benar-salah, isian singkat) dan pilihan kuis.
+3. Membuat halaman Kuis Baru, Sesi Game, dan wizard Buat Sesi.
+4. Menambah halaman Kelas & Siswa, Laporan, dan Pengaturan.
+5. Menerbitkan demo web melalui GitHub Pages.
 
 ---
 
@@ -70,10 +88,14 @@ tersebut dipakai sebagai isi contoh pada template.
 
 **Isi Dashboard Guru:**
 
-- Bank Soal — mengelola soal dan kuis.
-- Sesi Game — membuat dan mengatur sesi game untuk kelas.
-- Kelas dan Siswa — mengelola kelas dan daftar siswa.
-- Laporan — melihat hasil permainan dan jawaban siswa.
+- Dashboard — ringkasan bank soal, mode permainan, soal terbaru, dan sebaran soal.
+- Bank Soal — kartu kuis per bab dengan bar level Bloom, tabel soal per kuis, dan tombol "Pakai di sesi".
+- Tambah Soal — tiga tipe soal (pilihan ganda, benar-salah, isian singkat) dengan pilihan kuis.
+- Kuis Baru — membuat dan mengedit kuis (nama, mapel, kelas, deskripsi, status Siap/Draf).
+- Sesi Game — daftar sesi (Berlangsung/Terjadwal/Selesai/Draf) dan wizard Buat Sesi 3 langkah.
+- Kelas & Siswa — mengelola kelas, kode bergabung, dan daftar siswa dengan tim default.
+- Laporan — capaian kelas per level Bloom, siswa yang perlu perhatian, dan soal paling sulit.
+- Pengaturan — profil guru, smartboard terhubung, dan preferensi game.
 
 ### Tampilan Web Guru (Milestone 1)
 
@@ -85,6 +107,23 @@ tersebut dipakai sebagai isi contoh pada template.
 
 ![Tambah Soal](docs/screenshots/tambah-soal.png)
 *Tambah Soal — identitas soal (mapel, bab, kelas, materi, tingkat, level Bloom, durasi) dan isi soal dengan jawaban benar.*
+
+### Tampilan Web Guru (Milestone 2)
+
+![Bank Soal Milestone 2](docs/screenshots/bank-soal-m2.png)
+*Bank Soal — kartu kuis per bab dengan bar level Bloom dan tabel soal per kuis.*
+
+![Sesi Game Milestone 2](docs/screenshots/sesi-game-m2.png)
+*Sesi Game — ringkasan sesi dan daftar 5 sesi contoh dengan nama kuis masing-masing.*
+
+![Kelas dan Siswa Milestone 2](docs/screenshots/kelas-siswa-m2.png)
+*Kelas & Siswa — daftar kelas dengan kode bergabung dan tabel siswa.*
+
+![Laporan Milestone 2](docs/screenshots/laporan-m2.png)
+*Laporan — grafik akurasi per level Bloom dan daftar siswa yang perlu perhatian.*
+
+![Pengaturan Milestone 2](docs/screenshots/pengaturan-m2.png)
+*Pengaturan — profil guru, smartboard terhubung, dan preferensi game.*
 
 ---
 
@@ -98,7 +137,8 @@ tersebut dipakai sebagai isi contoh pada template.
 | Backend | Node + Express + TypeScript | Bahasa sama dengan frontend, satu `npm install` untuk semua |
 | Database | MySQL 8.0, raw SQL migration | SQL dapat dibaca langsung pada file `.sql` di folder `sql/` |
 | Routing frontend | react-router-dom 6 | Berpindah halaman Dashboard, Soal, Kelas, Sesi, dan Laporan |
-| Data Milestone 1 | LocalStorage + data contoh (frontend); kerangka backend dan SQL | Belum ada backend penuh; tampilan guru tetap dapat didemokan |
+| Data Milestone 1–2 | LocalStorage + data contoh (frontend); kerangka backend dan SQL | Belum ada backend penuh; tampilan guru tetap dapat didemokan |
+| Demo online | GitHub Pages, branch `gh-pages` | Build web diterbitkan ke branch `gh-pages`; workflow deploy otomatis tiap push ke `main` masih disiapkan |
 
 **Aturan pemisah yang dipegang kelompok:**
 
@@ -121,17 +161,20 @@ GameEdu/
 ├── docker-compose.yml           # database MySQL + phpMyAdmin lokal (pengembangan saja)
 ├── docs/                        # logo.png, logo-icon.png, panduan-anggota*.md,
 │                                # agent.md, demo-rehearsal.md, screenshots/
+├── .github/workflows/           # deploy-pages.yml — build + deploy ke GitHub Pages
 ├── .gitignore  .nvmrc (Node 20)
 ├── frontend/                    # SEMUA frontend (React + Vite)
-│   ├── web/                     # Dashboard Guru — FOKUS Milestone 1
+│   ├── web/                     # Dashboard Guru — Milestone 1 dan 2
 │   │   ├── package.json  vite.config.ts  tsconfig.json  index.html
 │   │   └── src/
 │   │       ├── main.tsx         # titik masuk aplikasi web
 │   │       ├── App.tsx          # routing aplikasi web
 │   │       ├── components/      # Layout, Sidebar, TambahSoal, ConfirmDialog, Toast
-│   │       ├── pages/           # Dashboard, SoalList, SoalForm, dan halaman lain
-│   │       ├── data/            # data contoh soal
-│   │       └── lib/             # penyimpanan soal (localStorage pada Milestone 1)
+│   │       ├── pages/           # Dashboard, SoalList, SoalForm, KuisBaru,
+│   │       │                    # SesiGame, BuatSesi, KelasSiswa, Laporan, Pengaturan
+│   │       ├── data/            # data contoh soal, kuis, sesi, kelas, laporan, pengaturan
+│   │       └── lib/             # penyimpanan localStorage (soal, kuis, sesi,
+│   │                            # kelas, siswa, pengaturan)
 │   ├── smartboard/              # kerangka Milestone 2 — media interaktif kelas
 │   └── mobile/                  # kerangka Milestone 2 — PWA siswa
 ├── backend/                     # API SAJA (Node + Express + TypeScript)
@@ -153,8 +196,9 @@ GameEdu/
 │   ├── seeds/                   # 001_seed_soal.sql (3 soal contoh)
 │   └── schema.sql               # ringkasan skema untuk dibaca
 └── packages/
-    ├── types/                   # tipe bersama: Soal (+ TingkatKesulitan,
-    │                            # KunciJawaban, LevelBloom); dipakai frontend DAN backend
+    ├── types/                   # tipe bersama: Soal, Kuis, SesiGame, TipeSoal
+    │                            # (+ TingkatKesulitan, KunciJawaban, LevelBloom);
+    │                            # dipakai frontend DAN backend
     └── ui/                      # komponen bersama: Button, Card, Badge
 ```
 
@@ -175,6 +219,19 @@ kosong tersebut. File itu dihapus saat folder sudah berisi file sungguhan.
 Setiap anggota bekerja pada foldernya masing-masing agar tidak terjadi
 konflik. Jika perlu mengubah file milik anggota lain, anggota tersebut
 memberi tahu pemiliknya terlebih dahulu di grup kelompok.
+
+### Pembagian Tugas Milestone 2
+
+| No | Peran | Anggota | Tugas |
+|----|-------|---------|-------|
+| 1 | Kuis Baru dan Integrasi | Khoirul Anam | Formulir Kuis Baru (buat/edit), tipe Kuis/SesiGame di `packages/types/`, ID kuis resmi, dan penggabungan semua branch ke `main` |
+| 2 | Bank Soal | Daryanto | Kartu kuis per bab dengan bar level Bloom, tabel soal per kuis, dan tombol "Pakai di sesi" |
+| 3 | Tambah Soal v2 | Dinda Puspita Ayu | Tiga tipe soal (pilihan ganda, benar-salah, isian singkat) dan dropdown pilih kuis |
+| 4 | Sesi Game dan Buat Sesi | Yayah Tri Marpuah | Daftar sesi dengan ringkasan status dan wizard Buat Sesi 3 langkah |
+
+Tiga halaman tambahan — Kelas & Siswa, Laporan, dan Pengaturan —
+juga sudah digabung ke `main` pada 3 Des 2026, sehingga tidak ada
+lagi halaman placeholder di sidebar.
 
 ---
 
@@ -240,6 +297,20 @@ berubah menjadi sudah diserahkan.
 
 **Hasil akhir:** link repository publik GameEdu sudah terkumpul.
 
+### Tahap Milestone 2 — Menyelesaikan template tampilan PWA
+
+Setiap anggota membuat branch `fitur/<nama-fitur>` dari `main`,
+mengerjakan bagiannya sesuai tabel Milestone 2 di atas, lalu push
+minimal 1 commit perubahan. Keempat branch digabung ke `main`
+pada 3 Des 2026 (Kuis Baru, Bank Soal, Tambah Soal v2, Sesi Game),
+diikuti tiga halaman tambahan (Kelas & Siswa, Laporan, Pengaturan).
+Build diperiksa dengan `npm run build:web`, tiap halaman baru
+diperiksa tampilannya di browser, lalu build web diterbitkan ke
+GitHub Pages melalui branch `gh-pages`.
+
+**Hasil akhir:** semua halaman sidebar sudah halaman sungguhan dan
+demo dapat dibuka di https://khoirulanamid.github.io/GameEdu/.
+
 ---
 
 ## 7. Aturan Kolaborasi Git
@@ -259,6 +330,8 @@ berubah menjadi sudah diserahkan.
 ---
 
 ## 8. Cara Menjalankan Proyek
+
+Demo yang sudah online: https://khoirulanamid.github.io/GameEdu/
 
 ```bash
 git clone https://github.com/khoirulanamid/GameEdu.git
@@ -294,11 +367,23 @@ npm run build:backend
 - [x] README lengkap dan `node_modules/`, `dist/`, `backend/.env` tidak ter-push.
 - [x] Link repository sudah dikumpulkan di Google Classroom.
 
+## 10. Checklist Milestone 2
+
+- [x] Bank Soal ditata ulang menjadi kartu kuis per bab dengan bar level Bloom.
+- [x] Tambah Soal mendukung tiga tipe soal dan pilihan kuis.
+- [x] Halaman Kuis Baru, Sesi Game, dan wizard Buat Sesi selesai.
+- [x] Halaman Kelas & Siswa, Laporan, dan Pengaturan selesai; tidak ada lagi halaman placeholder.
+- [x] `npm run build:web` berhasil dan semua halaman baru diperiksa di browser.
+- [x] Demo online di https://khoirulanamid.github.io/GameEdu/ (GitHub Pages, branch `gh-pages`).
+- [ ] Link demo dan repository dikumpulkan di Google Classroom (tugas Milestone 2).
+
 ---
 
 ## Penutup
 
 Milestone 1 diselesaikan pada fondasi, bukan pada fitur lengkap.
+Milestone 2 menyelesaikan template tampilan PWA: semua halaman guru
+sudah jadi dan dapat didemokan langsung dari GitHub Pages.
 Smartboard, mobile, penyimpanan soal ke database, dan permainan yang
 dapat dimainkan bersama adalah pekerjaan milestone berikutnya, dan
 semuanya akan lebih mudah dikerjakan karena tempatnya sudah disiapkan
