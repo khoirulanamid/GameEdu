@@ -105,3 +105,37 @@ export function ambilSesiArena() {
 export function ambilDetailSesiArena(id) {
   return panggil(`/arena/sesi/${id}`, {}, ambilTokenSmartboard(), keluarSmartboard);
 }
+
+export function ambilDaftarKuis() {
+  return panggil('/kuis');
+}
+
+export function ambilDetailKuis(id) {
+  return panggil('/kuis/' + id);
+}
+
+export function buatKuis(payload) {
+  return panggil('/kuis', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export function ubahKuis(id, payload) {
+  return panggil('/kuis/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export function hapusKuis(id) {
+  return panggil('/kuis/' + id, { method: 'DELETE' });
+}
+
+export function buatSoal(payload) {
+  return panggil('/soal', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export const simpanSoal = buatSoal;
+
+export function ubahSoal(id, payload) {
+  return panggil('/soal/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export function hapusSoal(id) {
+  return panggil('/soal/' + id, { method: 'DELETE' });
+}
