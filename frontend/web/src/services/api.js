@@ -102,8 +102,8 @@ export function ambilSesiArena() {
   return panggil('/arena/sesi', {}, ambilTokenSmartboard(), keluarSmartboard);
 }
 
-export function ambilDetailSesiArena(id) {
-  return panggil(`/arena/sesi/${id}`, {}, ambilTokenSmartboard(), keluarSmartboard);
+export function ambilDetailSesiArena(kodeRoom) {
+  return panggil(`/arena/sesi/${kodeRoom}`, {}, ambilTokenSmartboard(), keluarSmartboard);
 }
 
 export function ambilDaftarKuis() {

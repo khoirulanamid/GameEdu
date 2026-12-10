@@ -74,7 +74,7 @@ export default function ArenaLoginPage() {
           </form>
         </>
       )}
-      <Link className="text-link light" to="/guru/login">Masuk sebagai guru</Link>
+      <Link className="text-link light" to="/login">Masuk sebagai guru</Link>
     </section>
   );
 }

@@ -7,7 +7,7 @@ import {
   sambungkanSocket,
 } from '../services/socket.js';
 
-export function useArena(sesiId) {
+export function useArena(kodeRoom) {
   const [sesi, setSesi] = useState(null);
   const [peserta, setPeserta] = useState([]);
   const [daftarSoal, setDaftarSoal] = useState([]);
@@ -28,7 +28,7 @@ export function useArena(sesiId) {
     setMemuat(true);
     setError('');
     try {
-      const detail = await ambilDetailSesiArena(sesiId);
+      const detail = await ambilDetailSesiArena(kodeRoom);
       setSesi(detail.sesi);
       setPeserta(detail.peserta || []);
       setDaftarSoal(detail.soal || []);
@@ -44,7 +44,7 @@ export function useArena(sesiId) {
     } finally {
       setMemuat(false);
     }
-  }, [sesiId]);
+  }, [kodeRoom]);
 
   useEffect(() => {
     muatDetail();
@@ -147,7 +147,7 @@ export function useArena(sesiId) {
       unsubs.forEach((off) => off());
       putuskanSocket();
     };
-  }, [sesiId]);
+  }, [kodeRoom]);
 
   useEffect(() => {
     if (fase !== 'soal' || sisaDetik <= 0) return undefined;
@@ -158,8 +158,8 @@ export function useArena(sesiId) {
   }, [fase, sisaDetik]);
 
   const mulaiGame = useCallback(() => {
-    return kirimEvent('game:start', { sesiId: Number(sesiId) });
-  }, [sesiId]);
+    return kirimEvent('game:start', { sesiId: sesi?.id });
+  }, [kodeRoom]);
 
   const bukaJawaban = useCallback(
     (soalId) => {

@@ -68,7 +68,7 @@ export default function FormSesiPage() {
     try {
       if (modeEdit) await ubahSesi(id, payload);
       else await buatSesi(payload);
-      navigate('/guru/sesi-game');
+      navigate('/guru/sesi');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -81,7 +81,7 @@ export default function FormSesiPage() {
       <section className="card empty">
         <strong>Data sesi tidak tersedia</strong>
         <p>Buka halaman ubah dari daftar sesi supaya data awal terbawa.</p>
-        <Link className="button primary" to="/guru/sesi-game">Kembali ke daftar sesi</Link>
+        <Link className="button primary" to="/guru/sesi">Kembali ke daftar sesi</Link>
       </section>
     );
   }
@@ -158,7 +158,7 @@ export default function FormSesiPage() {
           </div>
           {error && <div className="alert error">{error}</div>}
           <div className="actions">
-            <Link className="button" to="/guru/sesi-game">Batal</Link>
+            <Link className="button" to="/guru/sesi">Batal</Link>
             <button className="button primary" disabled={memproses}>
               {memproses ? 'Menyimpan…' : 'Simpan sesi'}
             </button>

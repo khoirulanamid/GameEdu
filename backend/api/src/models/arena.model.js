@@ -31,7 +31,7 @@ export async function daftarSesiSmartboard(guruId) {
   return baris;
 }
 
-export async function cariSesiArena(guruId, sesiId) {
+export async function cariSesiArena(guruId, kodeRoom) {
   const [baris] = await db.execute(
     `SELECT
        s.id,
@@ -53,9 +53,9 @@ export async function cariSesiArena(guruId, sesiId) {
      FROM sesi s
      JOIN kuis k ON k.id = s.kuis_id
      JOIN kelas kl ON kl.id = s.kelas_id
-     WHERE s.id = :sesiId AND s.guru_id = :guruId
+     WHERE (s.kode_room = :kodeRoom OR s.id = :kodeRoom) AND s.guru_id = :guruId
      LIMIT 1`,
-    { sesiId, guruId },
+    { kodeRoom, guruId },
   );
   const sesi = baris[0];
   if (!sesi) return null;
@@ -74,7 +74,7 @@ export async function cariSesiArena(guruId, sesiId) {
        JOIN siswa sw ON sw.id = ps.siswa_id
        WHERE ps.sesi_id = :sesiId
        ORDER BY ps.poin DESC, sw.nama ASC`,
-      { sesiId },
+      { sesiId: sesi.id },
     ),
     daftarSoalTanpaKunci(sesi.kuis_id),
     db.execute(
@@ -82,7 +82,7 @@ export async function cariSesiArena(guruId, sesiId) {
        FROM petak_sawah
        WHERE sesi_id = :sesiId
        ORDER BY baris ASC, kolom ASC`,
-      { sesiId },
+      { sesiId: sesi.id },
     ),
   ]);
 

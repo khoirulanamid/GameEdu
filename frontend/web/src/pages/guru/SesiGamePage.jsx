@@ -62,7 +62,7 @@ export default function SesiGamePage() {
           <h1>Sesi game</h1>
           <p>Data sesi dibaca langsung dari MySQL melalui API DOLAN.</p>
         </div>
-        <Link className="button primary" to="/guru/sesi-game/baru">+ Buat sesi</Link>
+        <Link className="button primary" to="/guru/sesi/baru">+ Buat sesi</Link>
       </header>
 
       <div className="filter-row">
@@ -114,7 +114,7 @@ export default function SesiGamePage() {
                     <td><code className="room-code">{item.kodeRoom}</code></td>
                     <td>
                       <div className="actions">
-                        <Link className="button small" to={`/guru/sesi-game/${item.id}/edit`} state={{ sesi: item }}>
+                        <Link className="button small" to={`/guru/sesi/${item.id}/edit`} state={{ sesi: item }}>
                           Ubah
                         </Link>
                         <button type="button" className="button small danger" onClick={() => hapus(item)}>

@@ -25,7 +25,7 @@ Handler realtime server berasal dari starter kit dosen (`backend/api/src/realtim
 ## Alur Sesi Speed Clash
 
 1. Guru membuat sesi via `POST /api/sesi` dan mendapatkan `kodeRoom` (6 digit).
-2. Smartboard terhubung lewat `POST /api/auth/pairing`, membuka `/arena/speed-clash/:id`, lalu menyambung Socket.io.
+2. Smartboard terhubung lewat `POST /api/auth/pairing`, membuka `/arena/speed/:kodeRoom`, lalu menyambung Socket.io.
 3. Siswa masuk room lewat REST (`POST /api/mobile/sesi/gabung`) dan realtime (`room:join` `{ kodeRoom, token }`).
 4. Server mengirim `room:player-joined` `{ nama, tim }` ke smartboard.
 5. Smartboard mengirim `game:start` `{ sesiId }`.

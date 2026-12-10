@@ -59,7 +59,7 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
               <td>
                 <div className="dolan-table-aksi">
                   <Link
-                    to={`/guru/bank-soal/edit/${soal.id}?kuisId=${kuisId}`}
+                    to={`/guru/soal/${soal.id}/edit?kuisId=${kuisId}`}
                     state={{ soal, kuisId }}
                     className="dolan-link-edit"
                     aria-label={`Edit soal nomor ${index + 1}`}

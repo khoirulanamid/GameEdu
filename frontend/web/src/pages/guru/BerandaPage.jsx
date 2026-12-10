@@ -99,7 +99,7 @@ export default function BerandaPage() {
             <Link to="/guru/bank-soal" className="dolan-btn-primary">
               Buka Bank Soal →
             </Link>
-            <Link to="/guru/bank-soal/tambah" className="dolan-btn-secondary">
+            <Link to="/guru/soal/baru" className="dolan-btn-secondary">
               + Tambah Soal
             </Link>
           </div>
@@ -267,7 +267,7 @@ export default function BerandaPage() {
               <p className="dolan-empty-desc">
                 Tambahkan soal ke salah satu kuis agar langsung muncul di sini.
               </p>
-              <Link to="/guru/bank-soal/tambah" className="dolan-btn-primary">
+              <Link to="/guru/soal/baru" className="dolan-btn-primary">
                 + Tambah soal
               </Link>
             </div>
@@ -285,7 +285,7 @@ export default function BerandaPage() {
                   <div className="dolan-list-row-actions">
                     <BloomBadge bloom={soal.bloom} />
                     <Link
-                      to={`/guru/bank-soal/edit/${soal.id}?kuisId=${soal.kuis_id}`}
+                      to={`/guru/soal/${soal.id}/edit?kuisId=${soal.kuis_id}`}
                       state={{ soal, kuisId: soal.kuis_id }}
                       className="dolan-btn-outline-sm"
                     >

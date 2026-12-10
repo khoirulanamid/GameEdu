@@ -221,7 +221,7 @@ test('endpoint mobile: masuk, gabung room, latihan tanpa membocorkan kunci, jawa
 
 test('endpoint arena wajib token smartboard dan tidak membocorkan kunci jawaban', async () => {
   mock.method(db, 'execute', async (sql) => {
-    if (sql.includes('WHERE s.id = :sesiId AND s.guru_id = :guruId')) {
+    if (sql.includes('WHERE (s.kode_room = :kodeRoom OR s.id = :kodeRoom) AND s.guru_id = :guruId')) {
       return [[{
         id: 7, guru_id: 1, kuis_id: 1, kelas_id: 2, nama: 'Rebut Sawah Bab 3',
         template: 'rebut_sawah', mode: 'arena', kode_room: '482913', status: 'terjadwal',
@@ -247,12 +247,12 @@ test('endpoint arena wajib token smartboard dan tidak membocorkan kunci jawaban'
     const tokenSmartboard = buatToken({ sub: 3, peran: 'smartboard', guruId: 1 });
 
     await denganServer(async (base) => {
-      const tolakSiswa = await fetch(`${base}/api/arena/sesi/7`, {
+      const tolakSiswa = await fetch(`${base}/api/arena/sesi/482913`, {
         headers: { Authorization: `Bearer ${tokenSiswa}` },
       });
       assert.equal(tolakSiswa.status, 403);
 
-      const res = await fetch(`${base}/api/arena/sesi/7`, {
+      const res = await fetch(`${base}/api/arena/sesi/482913`, {
         headers: { Authorization: `Bearer ${tokenSmartboard}` },
       });
       assert.equal(res.status, 200);

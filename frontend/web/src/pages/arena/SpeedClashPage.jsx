@@ -13,7 +13,7 @@ function labelStatusSocket(status) {
 }
 
 export default function SpeedClashPage() {
-  const { id } = useParams();
+  const { kodeRoom } = useParams();
   const {
     sesi,
     peserta,
@@ -31,7 +31,7 @@ export default function SpeedClashPage() {
     mulaiGame,
     bukaJawaban,
     soalBerikutnya,
-  } = useArena(id);
+  } = useArena(kodeRoom);
 
   if (memuat) {
     return (

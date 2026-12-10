@@ -6,7 +6,7 @@
 ## Platform Game Edukasi Web, Smartboard, dan Mobile Terintegrasi
 
 **Demo langsung:** https://khoirulanamid.github.io/GameEdu/ (GitHub Pages, branch `gh-pages`)
-**Status:** Milestone 1 selesai dan dikumpulkan 26 Nov 2026; Milestone 2 selesai digabung ke `main` dan dikumpulkan 3 Des 2026.
+**Status:** Milestone 1 selesai dan dikumpulkan 26 Nov 2026; Milestone 2 selesai digabung ke `main` dan dikumpulkan 3 Des 2026. Backend, database, API mobile, dan integrasi frontend DOLAN sudah digabung ke `main`; realtime server menunggu starter kit dosen.
 
 **Mata Kuliah:** Pemrograman Web II
 **Dosen Pembimbing:** Uli Rizki, M.Kom
@@ -131,25 +131,24 @@ tersebut dipakai sebagai isi contoh pada template.
 
 | Keputusan | Pilihan | Alasan |
 |-----------|---------|--------|
-| Library antarmuka | React 18 + TypeScript | Satu library untuk ketiga tampilan frontend |
+| Library antarmuka | React 18 | Dashboard guru dan arena memakai React; kerangka smartboard/mobile memakai TypeScript |
 | Build tool frontend | Vite 5 | Cepat dan merupakan cara standar membuat proyek React baru |
 | Struktur proyek | Monorepo Opsi B: `frontend/` + `backend/` + `sql/` | Frontend, backend, dan SQL masing-masing punya folder sendiri |
-| Backend | Node + Express + TypeScript | Bahasa sama dengan frontend, satu `npm install` untuk semua |
-| Database | MySQL 8.0, raw SQL migration | SQL dapat dibaca langsung pada file `.sql` di folder `sql/` |
+| Backend | Node + Express | API di `backend/api/`, satu `npm install` untuk semua workspace |
+| Database | MySQL 8.0 | Schema dan seed ada di `sql/schema.sql` dan `sql/seed.sql` |
 | Routing frontend | react-router-dom 6 | Berpindah halaman Dashboard, Soal, Kelas, Sesi, dan Laporan |
-| Data Milestone 1–2 | LocalStorage + data contoh (frontend); kerangka backend dan SQL | Belum ada backend penuh; tampilan guru tetap dapat didemokan |
+| Data sekarang | MySQL melalui REST API | Dashboard guru, arena, dan API mobile membaca data dari backend |
 | Demo online | GitHub Pages, branch `gh-pages` | Build web diterbitkan ke branch `gh-pages`; workflow deploy otomatis tiap push ke `main` masih disiapkan |
 
 **Aturan pemisah yang dipegang kelompok:**
 
-- Frontend tidak mengakses database secara langsung dan tidak mengimpor
-  dari `backend/`. Pada Milestone 1 frontend memakai localStorage dan
-  belum memanggil API; saat API soal siap, frontend memanggilnya,
-  misalnya `http://localhost:3001/api/soal`.
-- Backend tidak mengimpor komponen React. Backend hanya memakai tipe
-  dari `packages/types/`.
-- SQL tidak ditulis di route, controller, atau service. Semua SQL berada
-  di `sql/migrations/`, dan backend memanggilnya melalui `repositories/`.
+- Frontend tidak mengakses database secara langsung. Semua panggilan API
+  dari `frontend/web/` melewati `frontend/web/src/services/api.js`, dan
+  koneksi Socket.io melewati `frontend/web/src/services/socket.js`.
+- Backend tidak mengimpor komponen React. Route, controller, dan model API
+  ada di `backend/api/src/`.
+- Schema dan seed database ada di `sql/schema.sql` dan `sql/seed.sql`.
+  Query SQL aplikasi berada di `backend/api/src/models/`.
 
 ---
 
@@ -157,57 +156,47 @@ tersebut dipakai sebagai isi contoh pada template.
 
 ```text
 GameEdu/
-├── package.json                 # workspaces: frontend/* + backend + packages/*
-├── docker-compose.yml           # database MySQL + phpMyAdmin lokal (pengembangan saja)
-├── docs/                        # logo.png, logo-icon.png, panduan-anggota*.md,
-│                                # agent.md, demo-rehearsal.md, screenshots/
-├── .github/workflows/           # deploy-pages.yml — build + deploy ke GitHub Pages
-├── .gitignore  .nvmrc (Node 20)
-├── frontend/                    # SEMUA frontend (React + Vite)
-│   ├── web/                     # Dashboard Guru — Milestone 1 dan 2
-│   │   ├── package.json  vite.config.ts  tsconfig.json  index.html
+├── package.json                 # workspaces dan perintah root
+├── docker-compose.yml           # MySQL + phpMyAdmin lokal (pengembangan saja)
+├── docs/                        # API.md, EVENTS.md, Postman, panduan, screenshots/
+├── .gitignore  .nvmrc           # Node 20
+├── frontend/
+│   ├── web/                     # dashboard guru /guru dan arena /arena
+│   │   ├── .env.example
 │   │   └── src/
-│   │       ├── main.tsx         # titik masuk aplikasi web
-│   │       ├── App.tsx          # routing aplikasi web
-│   │       ├── components/      # Layout, Sidebar, TambahSoal, ConfirmDialog, Toast
-│   │       ├── pages/           # Dashboard, SoalList, SoalForm, KuisBaru,
-│   │       │                    # SesiGame, BuatSesi, KelasSiswa, Laporan, Pengaturan
-│   │       ├── data/            # data contoh soal, kuis, sesi, kelas, laporan, pengaturan
-│   │       └── lib/             # penyimpanan localStorage (soal, kuis, sesi,
-│   │                            # kelas, siswa, pengaturan)
-│   ├── smartboard/              # kerangka Milestone 2 — media interaktif kelas
-│   └── mobile/                  # kerangka Milestone 2 — PWA siswa
-├── backend/                     # API SAJA (Node + Express + TypeScript)
-│   ├── package.json  tsconfig.json  .env.example
-│   └── src/
-│       ├── index.ts             # menjalankan server (port 3001)
-│       ├── app.ts               # aplikasi Express dan pendaftaran route
-│       ├── routes/              # kosong — kerangka Milestone 2
-│       ├── controllers/         # kosong — kerangka Milestone 2
-│       ├── services/            # kosong — kerangka Milestone 2
-│       ├── repositories/        # satu-satunya lapisan yang berisi SQL;
-│       │                        # soal.repository.ts masih kosong
-│       ├── config/              # env dan koneksi database (mysql2 Pool)
-│       ├── middlewares/         # kosong — kerangka Milestone 2
-│       └── scripts/             # migrate dan seed
-├── sql/                         # SQL SAJA (raw SQL, MySQL)
-│   ├── migrations/              # 001_create_soal.sql, 002_create_kelas_siswa.sql,
-│   │                            # 003_create_sesi_jawaban.sql
-│   ├── seeds/                   # 001_seed_soal.sql (3 soal contoh)
-│   └── schema.sql               # ringkasan skema untuk dibaca
-└── packages/
-    ├── types/                   # tipe bersama: Soal, Kuis, SesiGame, TipeSoal
-    │                            # (+ TingkatKesulitan, KunciJawaban, LevelBloom);
-    │                            # dipakai frontend DAN backend
-    └── ui/                      # komponen bersama: Button, Card, Badge
+│   │       ├── router.jsx
+│   │       ├── layouts/         # GuruLayout dan ArenaLayout
+│   │       ├── pages/guru/      # login, beranda, bank soal, sesi, kelas, laporan
+│   │       ├── pages/arena/     # pairing, beranda, Speed Clash, Rebut Sawah
+│   │       ├── components/      # komponen guru dan arena
+│   │       ├── services/        # api.js dan socket.js
+│   │       ├── hooks/           # useArena.js
+│   │       └── theme/tokens.js  # warna tim A-D
+│   ├── smartboard/              # kerangka frontend smartboard
+│   └── mobile/                  # kerangka frontend mobile
+├── backend/
+│   └── api/                     # REST API Express + MySQL, port 3000
+│       ├── .env.example
+│       ├── scripts/             # migrate, seed, hash password
+│       ├── test/
+│       └── src/
+│           ├── config/          # koneksi MySQL
+│           ├── middleware/      # auth guru, auth siswa, error handler
+│           ├── routes/
+│           ├── controllers/
+│           ├── models/
+│           └── realtime/        # daftar event; handler server menunggu starter kit
+├── sql/
+│   ├── schema.sql               # 12 tabel DOLAN
+│   └── seed.sql                 # data awal
+└── README.md
 ```
-
-File `.gitkeep` pada folder kosong hanya penanda agar Git melacak folder
-kosong tersebut. File itu dihapus saat folder sudah berisi file sungguhan.
 
 ---
 
 ## 5. Pembagian Tugas
+
+Tabel berikut adalah catatan pembagian tugas Milestone 1 dan 2.
 
 | No | Peran | Anggota | Tugas |
 |----|-------|---------|-------|
@@ -277,13 +266,13 @@ sampai akhir: membuka Dashboard, melihat soal contoh, menambah soal
 baru, memeriksa soal tersebut muncul di Daftar Soal, memuat ulang
 browser, mengedit satu soal, dan menghapus satu soal (dengan
 konfirmasi). Backend diperiksa melalui
-`GET /api/health` yang harus menjawab `{"status":"ok"}`.
+`GET /api/health` yang harus menjawab format `{ data, pesan }`.
 
 **Hasil akhir:** alur guru dan backend kerangka berjalan tanpa error.
 
 ### Tahap 6 — Rapikan repository sebelum pengumpulan
 
-Memastikan `node_modules/`, `dist/`, dan `backend/.env` tidak ikut
+Memastikan `node_modules/`, `dist/`, dan `backend/api/.env` tidak ikut
 ter-commit, README sudah lengkap, dan push terakhir ke `main` sudah
 merupakan hasil yang telah diuji.
 
@@ -331,27 +320,44 @@ demo dapat dibuka di https://khoirulanamid.github.io/GameEdu/.
 
 ## 8. Cara Menjalankan Proyek
 
-Demo yang sudah online: https://khoirulanamid.github.io/GameEdu/
+Demo lama Milestone 2: https://khoirulanamid.github.io/GameEdu/
+
+Struktur sekarang:
+
+- `frontend/web/` — dashboard guru dan arena smartboard
+- `frontend/smartboard/` — kerangka frontend smartboard
+- `frontend/mobile/` — kerangka frontend mobile
+- `backend/api/` — API Express, port 3000
+- `sql/schema.sql` dan `sql/seed.sql` — database di root
 
 ```bash
 git clone https://github.com/khoirulanamid/GameEdu.git
 cd GameEdu
-npm install          # sekali saja, memasang semua workspace
+npm install
 
-# Frontend Guru (Milestone 1)
-npm run dev:web      # http://localhost:5173
+# Salin contoh konfigurasi, lalu sesuaikan dengan MySQL masing-masing
+cp backend/api/.env.example backend/api/.env
+cp frontend/web/.env.example frontend/web/.env
 
-# Backend dan database (kerangka Milestone 1)
-docker compose up -d db
-cp backend/.env.example backend/.env
-npm run db:migrate   # menjalankan sql/migrations/ secara berurutan
-npm run db:seed      # mengisi 3 soal contoh
-npm run dev:backend  # http://localhost:3001/api/health
+# Buat database + 12 tabel dan isi data awal
+npm run db:setup
 
-# Pemeriksaan build sebelum push
-npm run build:web
-npm run build:backend
+# Terminal pertama: backend
+npm run dev:backend
+
+# Terminal kedua: frontend guru dan arena
+npm run dev:web
 ```
+
+Buka `http://localhost:5173/login` untuk guru dan
+`http://localhost:5173/arena` untuk smartboard.
+
+Akun contoh: `guru@sekolah.sch.id` / `password`.
+
+File `.env` tidak ikut di-push. Isi `DB_HOST`, `DB_PORT`, `DB_USER`,
+`DB_PASS`, dan `DB_NAME` di `backend/api/.env` sesuai MySQL masing-masing.
+`JWT_SECRET` diisi teks acak panjang dan rahasia. `CORS_ORIGIN` diisi
+alamat frontend, misalnya `http://localhost:5173`.
 
 ---
 
@@ -363,8 +369,8 @@ npm run build:backend
 - [x] Dashboard Guru tampil (soal, sesi, kelas, siswa, laporan).
 - [x] Tambah Soal dapat menyimpan dan muncul di Daftar Soal.
 - [x] `npm run build:web` dan `npm run build:backend` berhasil.
-- [x] `GET /api/health` menjawab `{"status":"ok"}`.
-- [x] README lengkap dan `node_modules/`, `dist/`, `backend/.env` tidak ter-push.
+- [x] `GET /api/health` menjawab format `{ data, pesan }`.
+- [x] README lengkap dan `node_modules/`, `dist/`, `backend/api/.env` tidak ter-push.
 - [x] Link repository sudah dikumpulkan di Google Classroom.
 
 ## 10. Checklist Milestone 2
@@ -381,33 +387,25 @@ npm run build:backend
 
 ## Penutup
 
-Milestone 1 diselesaikan pada fondasi, bukan pada fitur lengkap.
-Milestone 2 menyelesaikan template tampilan PWA: semua halaman guru
-sudah jadi dan dapat didemokan langsung dari GitHub Pages.
-Smartboard, mobile, penyimpanan soal ke database, dan permainan yang
-dapat dimainkan bersama adalah pekerjaan milestone berikutnya, dan
-semuanya akan lebih mudah dikerjakan karena tempatnya sudah disiapkan
-dalam monorepo ini.
+Milestone 1 diselesaikan pada fondasi dan Milestone 2 menyelesaikan
+template tampilan. Setelah itu GameEdu dilanjutkan sebagai DOLAN:
+backend Express, database MySQL, API mobile, dashboard guru, dan arena
+smartboard sudah terhubung.
+
+Realtime server Socket.io masih menunggu starter kit dosen. Klien
+smartboard, hook arena, dan dokumentasi event sudah disiapkan di
+`frontend/web/src/services/socket.js`, `frontend/web/src/hooks/useArena.js`,
+dan `docs/EVENTS.md`.
 
 ## DOLAN
 
-DOLAN adalah nama baru GameEdu. Frontend ada di frontend/web/, API ada di backend/api/, dan dokumentasi ada di docs/.
+DOLAN adalah kelanjutan GameEdu. Frontend ada di `frontend/web/`,
+`frontend/smartboard/`, dan `frontend/mobile/`; API ada di `backend/api/`;
+schema dan seed ada di `sql/`; dokumentasi ada di `docs/`.
 
-Yang sudah tersedia: API Express di port 3000, login guru dengan JWT, pairing smartboard, CRUD sesi, kuis/soal, kelas/siswa, laporan, API mobile siswa, dashboard guru /guru, arena /arena, serta dokumentasi docs/API.md dan docs/EVENTS.md.
+Yang sudah tersedia: API Express di port 3000, login guru dengan JWT,
+pairing smartboard, CRUD sesi, kuis/soal, kelas/siswa, laporan, API mobile
+siswa, dashboard guru `/guru`, arena `/arena`, serta dokumentasi
+`docs/API.md` dan `docs/EVENTS.md`.
 
-Menjalankan DOLAN:
-
-1. Salin backend/api/.env.example menjadi backend/api/.env dan isi koneksi MySQL serta JWT_SECRET.
-2. Salin frontend/web/.env.example menjadi frontend/web/.env.
-3. Jalankan npm install.
-4. Terminal pertama: npm run dev:backend.
-5. Terminal kedua: npm run dev:web, lalu buka http://localhost:5173/guru.
-
-Schema dan seed database ada di sql/schema.sql dan sql/seed.sql. Setelah backend/api/.env terisi, jalankan dari folder root:
-
-```bash
-npm run db:migrate
-npm run db:seed
-```
-
-Atau sekaligus dengan `npm run db:setup`. Migrate membuat database dan tabel tanpa menghapus data yang sudah ada. Seed hanya mengisi data awal jika database masih kosong.
+Menjalankan DOLAN mengikuti bagian **8. Cara Menjalankan Proyek** di atas.

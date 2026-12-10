@@ -17,7 +17,7 @@ import SesiGamePage from './pages/guru/SesiGamePage.jsx';
 import { ambilTokenGuru, ambilTokenSmartboard } from './services/api.js';
 
 function WajibLoginGuru({ children }) {
-  if (!ambilTokenGuru()) return <Navigate to="/guru/login" replace />;
+  if (!ambilTokenGuru()) return <Navigate to="/login" replace />;
   return children;
 }
 
@@ -30,7 +30,7 @@ export default function Router() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/guru" replace />} />
-      <Route path="/guru/login" element={<LoginPage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route
         path="/guru"
         element={
@@ -41,14 +41,14 @@ export default function Router() {
       >
         <Route index element={<BerandaPage />} />
         <Route path="bank-soal" element={<BankSoalPage />} />
-        <Route path="bank-soal/tambah" element={<FormSoalPage />} />
-        <Route path="bank-soal/edit/:id" element={<FormSoalPage />} />
-        <Route path="kelas-siswa" element={<KelasSiswaPage />} />
+        <Route path="soal/baru" element={<FormSoalPage />} />
+        <Route path="soal/:id/edit" element={<FormSoalPage />} />
+        <Route path="kelas" element={<KelasSiswaPage />} />
         <Route path="laporan" element={<LaporanPage />} />
         <Route path="pengaturan" element={<PengaturanPage />} />
-        <Route path="sesi-game" element={<SesiGamePage />} />
-        <Route path="sesi-game/baru" element={<FormSesiPage />} />
-        <Route path="sesi-game/:id/edit" element={<FormSesiPage />} />
+        <Route path="sesi" element={<SesiGamePage />} />
+        <Route path="sesi/baru" element={<FormSesiPage />} />
+        <Route path="sesi/:id/edit" element={<FormSesiPage />} />
       </Route>
       <Route path="/arena" element={<ArenaLayout />}>
         <Route index element={<ArenaLoginPage />} />
@@ -61,7 +61,7 @@ export default function Router() {
           }
         />
         <Route
-          path="speed-clash/:id"
+          path="speed/:kodeRoom"
           element={
             <WajibPairingSmartboard>
               <SpeedClashPage />
@@ -69,7 +69,7 @@ export default function Router() {
           }
         />
         <Route
-          path="rebut-sawah/:id"
+          path="sawah/:kodeRoom"
           element={
             <WajibPairingSmartboard>
               <RebutSawahPage />

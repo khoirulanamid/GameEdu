@@ -230,7 +230,7 @@ export default function BankSoalPage() {
         </div>
 
         <div className="dolan-header-actions">
-          <Link to="/guru/bank-soal/tambah" className="dolan-btn-secondary">
+          <Link to="/guru/soal/baru" className="dolan-btn-secondary">
             + Tambah soal
           </Link>
           <button
@@ -374,14 +374,14 @@ export default function BankSoalPage() {
 
                 <div className="dolan-header-actions">
                   <Link
-                    to={`/guru/sesi-game/baru?kuisId=${kuisTerpilih.id}`}
+                    to={`/guru/sesi/baru?kuisId=${kuisTerpilih.id}`}
                     state={{ kuisId: kuisTerpilih.id }}
                     className="dolan-btn-mint"
                   >
                     Pakai di sesi
                   </Link>
                   <Link
-                    to={`/guru/bank-soal/tambah?kuisId=${kuisTerpilih.id}`}
+                    to={`/guru/soal/baru?kuisId=${kuisTerpilih.id}`}
                     state={{ kuisId: kuisTerpilih.id }}
                     className="dolan-btn-primary"
                   >
@@ -402,7 +402,7 @@ export default function BankSoalPage() {
                     dipakai di sesi game maupun latihan.
                   </p>
                   <Link
-                    to={`/guru/bank-soal/tambah?kuisId=${kuisTerpilih.id}`}
+                    to={`/guru/soal/baru?kuisId=${kuisTerpilih.id}`}
                     state={{ kuisId: kuisTerpilih.id }}
                     className="dolan-btn-primary"
                   >

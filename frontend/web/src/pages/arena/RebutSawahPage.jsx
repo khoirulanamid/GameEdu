@@ -31,7 +31,7 @@ function hitungSkorTim(petakSawah, peserta) {
 }
 
 export default function RebutSawahPage() {
-  const { id } = useParams();
+  const { kodeRoom } = useParams();
   const {
     sesi,
     peserta,
@@ -49,7 +49,7 @@ export default function RebutSawahPage() {
     mulaiGame,
     bukaJawaban,
     soalBerikutnya,
-  } = useArena(id);
+  } = useArena(kodeRoom);
 
   if (memuat) {
     return (
