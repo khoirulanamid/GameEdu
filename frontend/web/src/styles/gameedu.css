@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-app: #f4f6fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8faff;
+  --border-soft: #e6ebf5;
+  --border-strong: #d5ddf0;
+  --text-primary: #141c33;
+  --text-secondary: #52607a;
+  --text-muted: #7f8ca3;
+  --brand-primary: #2b45d8;
+  --brand-primary-hover: #2137b8;
+  --brand-soft: #eef3ff;
+  --brand-border: #c5d4ff;
+  --mint-bg: #e6faf3;
+  --mint-text: #059669;
+  --mint-solid: #12b886;
+  --peach-bg: #fff2e6;
+  --peach-text: #d95d16;
+  --peach-solid: #f97316;
+  --indigo-bg: #eef2ff;
+  --indigo-text: #4338ca;
+  --indigo-solid: #4f46e5;
+  --rose-bg: #ffeef4;
+  --rose-text: #d62865;
+  --rose-border: #fecdd9;
+  --lavender-bg: #f3efff;
+  --lavender-text: #6d28d9;
+  --shadow-card: 0 4px 20px rgba(20, 28, 51, 0.04);
+  --shadow-hover: 0 10px 28px rgba(43, 69, 216, 0.08);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-primary);
+  background: var(--bg-app);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 248px; flex-shrink: 0; background: var(--bg-surface);
+  border-right: 1px solid var(--border-soft); padding: 24px 16px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: sticky; top: 0; height: 100vh; color: var(--text-primary);
+}
+.brand-box { display: flex; align-items: center; gap: 12px; padding: 4px 8px 24px; }
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--brand-primary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(43, 69, 216, 0.24);
+}
+.brand-title { font-size: 1.05rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; line-height: 1.15; }
+.brand-subtitle { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  border-radius: 14px; font-size: 0.92rem; font-weight: 600;
+  color: var(--text-secondary); border: 1.5px solid transparent; text-decoration: none;
+  transition: all 0.18s ease;
+}
+.nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.nav-item.active { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand-primary); }
+.nav-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-footer { margin-top: auto; padding-top: 16px; }
+.teacher-card {
+  background: linear-gradient(135deg, #12b886 0%, #0ca678 100%);
+  border-radius: 18px; padding: 16px; color: #fff;
+  box-shadow: 0 8px 20px rgba(18, 184, 134, 0.2);
+}
+.teacher-card-badge {
+  display: inline-flex; background: rgba(255,255,255,.2); padding: 4px 10px;
+  border-radius: 999px; font-size: .72rem; font-weight: 700; margin-bottom: 10px;
+}
+.teacher-card-name { font-size: .95rem; font-weight: 700; }
+.teacher-card-meta { font-size: .78rem; opacity: .9; overflow-wrap: anywhere; }
+.teacher-logout {
+  width: 100%; margin-top: 14px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.45);
+  border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-weight: 700;
+}
+.mobile-topbar, .sidebar-backdrop { display: none; }
+.mobile-brand { display: flex; align-items: center; gap: 10px; }
+.menu-toggle-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border-radius: 10px; border: 1px solid var(--border-soft); background: var(--bg-surface); color: var(--text-primary);
+}
+.main-content { flex: 1; min-width: 0; padding: 26px 28px 36px; }
+.page-container { max-width: 1260px; margin: 0 auto; }
+
+.card, .dolan-card {
+  background: var(--bg-surface); border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+}
+.button, .dolan-btn-primary, .dolan-btn-secondary, .dolan-btn-outline-sm {
+  border-radius: 14px; font-weight: 700;
+}
+.button.primary, .dolan-btn-primary {
+  border-color: var(--brand-primary); background: var(--brand-primary); color: #fff;
+  box-shadow: 0 8px 18px rgba(43, 69, 216, 0.22);
+}
+.button.primary:hover, .dolan-btn-primary:hover { background: var(--brand-primary-hover); }
+.button:not(.primary):not(.ghost), .dolan-btn-secondary, .dolan-btn-outline-sm {
+  background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary);
+}
+.text-link, .eyebrow { color: var(--brand-primary); }
+.page-header p, small { color: var(--text-secondary); }
+.chip.active { border-color: var(--brand-primary); background: var(--brand-primary); }
+.badge { background: var(--brand-soft); color: var(--brand-primary); }
+.form input, .form select { border-color: var(--border-strong); border-radius: 14px; }
+.form input:focus, .form select:focus { outline: 3px solid var(--brand-soft); border-color: var(--brand-primary); }
+
+.login-shell { background: var(--bg-app); }
+.login-card {
+  border: 1px solid var(--border-soft); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+.login-brand { display: flex; align-items: center; gap: 12px; }
+.login-brand-copy { display: grid; }
+
+@media (max-width: 820px) {
+  .app-shell { display: block; }
+  .mobile-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-surface); border-bottom: 1px solid var(--border-soft);
+    padding: 12px 18px; position: sticky; top: 0; z-index: 30;
+  }
+  .sidebar {
+    position: fixed; left: 0; top: 0; z-index: 40; transform: translateX(-105%);
+    transition: transform .2s ease; box-shadow: 0 18px 50px rgba(20,28,51,.18);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop.open {
+    display: block; position: fixed; inset: 0; z-index: 35; background: rgba(20,28,51,.35);
+  }
+  .main-content { padding: 22px 18px 32px; }
+}

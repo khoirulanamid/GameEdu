@@ -26,11 +26,18 @@ export default function LoginPage() {
   return (
     <main className="login-shell">
       <section className="login-card">
-        <div className="brand login-brand">
-          <span className="brand-mark">D</span>
-          <span>
-            <strong>DOLAN</strong>
-            <small>Digital Olah Logika Ajar Nusantara</small>
+        <div className="login-brand">
+          <div className="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" rx="2.5" fill="#F8B878" />
+              <rect x="13" y="3" width="8" height="8" rx="2.5" fill="#DCE4FF" />
+              <rect x="3" y="13" width="8" height="8" rx="2.5" fill="#5BE3B8" />
+              <rect x="13" y="13" width="8" height="8" rx="2.5" fill="#F598CB" />
+            </svg>
+          </div>
+          <span className="login-brand-copy">
+            <span className="brand-title">GameEdu</span>
+            <span className="brand-subtitle">Dashboard Guru</span>
           </span>
         </div>
         <h1>Masuk sebagai guru</h1>
