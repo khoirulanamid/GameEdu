@@ -1,0 +1,15 @@
+export const EVENT_REALTIME = [
+  'room:join',
+  'room:player-joined',
+  'game:start',
+  'question:show',
+  'answer:submit',
+  'answer:count',
+  'answer:reveal',
+  'answer:result',
+  'leaderboard:update',
+  'sawah:pick',
+  'sawah:update',
+  'question:next',
+  'game:end',
+];

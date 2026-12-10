@@ -1,0 +1,80 @@
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+export function ambilTokenGuru() {
+  return localStorage.getItem('dolan-token-guru');
+}
+
+export function ambilGuru() {
+  try {
+    return JSON.parse(localStorage.getItem('dolan-guru') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function keluarGuru() {
+  localStorage.removeItem('dolan-token-guru');
+  localStorage.removeItem('dolan-guru');
+}
+
+async function panggil(url, opsi = {}, token = ambilTokenGuru()) {
+  let response;
+  try {
+    response = await fetch(`${BASE}/api${url}`, {
+      ...opsi,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(opsi.headers || {}),
+      },
+    });
+  } catch {
+    throw new Error('API belum bisa dihubungi. Pastikan API berjalan di port 3000.');
+  }
+
+  const json = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401) keluarGuru();
+    throw new Error(json?.pesan || 'Permintaan ke API gagal');
+  }
+  return json.data;
+}
+
+export async function loginGuru(email, password) {
+  const data = await panggil(
+    '/auth/login',
+    { method: 'POST', body: JSON.stringify({ email, password }) },
+    null,
+  );
+  localStorage.setItem('dolan-token-guru', data.token);
+  localStorage.setItem('dolan-guru', JSON.stringify(data.guru));
+  return data;
+}
+
+export async function pairingSmartboard(kodePairing) {
+  const data = await panggil(
+    '/auth/pairing',
+    { method: 'POST', body: JSON.stringify({ kodePairing }) },
+    null,
+  );
+  localStorage.setItem('dolan-token-smartboard', data.token);
+  localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
+  return data;
+}
+
+export function ambilDaftarSesi(status) {
+  const query = status ? `?status=${encodeURIComponent(status)}` : '';
+  return panggil(`/sesi${query}`);
+}
+
+export function buatSesi(sesi) {
+  return panggil('/sesi', { method: 'POST', body: JSON.stringify(sesi) });
+}
+
+export function ubahSesi(id, sesi) {
+  return panggil(`/sesi/${id}`, { method: 'PUT', body: JSON.stringify(sesi) });
+}
+
+export function hapusSesi(id) {
+  return panggil(`/sesi/${id}`, { method: 'DELETE' });
+}
