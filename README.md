@@ -403,4 +403,4 @@ Menjalankan DOLAN:
 4. Terminal pertama: npm run dev:backend.
 5. Terminal kedua: npm run dev:web, lalu buka http://localhost:5173/guru.
 
-Schema dan seed database DOLAN ada di backend/api/database/schema.sql dan backend/api/database/seed.sql. Isi database MySQL dengan kedua file itu sebelum login dan memakai CRUD.
+Schema dan seed database DOLAN ada di sql/schema.sql dan sql/seed.sql. Isi database MySQL dengan kedua file itu sebelum login dan memakai CRUD.
