@@ -17,7 +17,24 @@ export function keluarGuru() {
   localStorage.removeItem('dolan-guru');
 }
 
-async function panggil(url, opsi = {}, token = ambilTokenGuru()) {
+export function ambilTokenSmartboard() {
+  return localStorage.getItem('dolan-token-smartboard');
+}
+
+export function ambilSmartboard() {
+  try {
+    return JSON.parse(localStorage.getItem('dolan-smartboard') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function keluarSmartboard() {
+  localStorage.removeItem('dolan-token-smartboard');
+  localStorage.removeItem('dolan-smartboard');
+}
+
+async function panggil(url, opsi = {}, token = ambilTokenGuru(), onUnauthorized = keluarGuru) {
   let response;
   try {
     response = await fetch(`${BASE}/api${url}`, {
@@ -34,7 +51,9 @@ async function panggil(url, opsi = {}, token = ambilTokenGuru()) {
 
   const json = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401) keluarGuru();
+    if (response.status === 401 && typeof onUnauthorized === 'function') {
+      onUnauthorized();
+    }
     throw new Error(json?.pesan || 'Permintaan ke API gagal');
   }
   return json.data;
@@ -77,4 +96,12 @@ export function ubahSesi(id, sesi) {
 
 export function hapusSesi(id) {
   return panggil(`/sesi/${id}`, { method: 'DELETE' });
+}
+
+export function ambilSesiArena() {
+  return panggil('/arena/sesi', {}, ambilTokenSmartboard(), keluarSmartboard);
+}
+
+export function ambilDetailSesiArena(id) {
+  return panggil(`/arena/sesi/${id}`, {}, ambilTokenSmartboard(), keluarSmartboard);
 }
