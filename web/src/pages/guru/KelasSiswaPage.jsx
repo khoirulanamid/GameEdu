@@ -10,6 +10,7 @@ import {
   ubahSiswa,
 } from '../../services/api.js';
 import { TIM } from '../../theme/tokens.js';
+import '../../styles/kelas-laporan.css';
 
 const DAFTAR_TAHUN_AJARAN = [
   '2026/2027',

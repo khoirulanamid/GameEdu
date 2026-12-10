@@ -5,7 +5,7 @@
 -- 1. Guru (1 guru)
 -- Password contoh untuk hash di bawah: "password"
 INSERT INTO guru (id, nama, email, password_hash, mapel, sekolah) VALUES
-  (1, 'Rahmawati Zahra', 'guru@sekolah.sch.id', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Matematika', 'SMA Negeri 1 Nusantara');
+  (1, 'Rahmawati Zahra', 'guru@sekolah.sch.id', 'scrypt$e76316e2c3b5e9d8d809ad9d45b6823e$c20c3f3024e3d0d574656c530a00c2ecf412318c257f8d1bd84b18c35c420678290a6baac0de54e13566937349c777250ea4edb9ac8e5c8117560bbfb9a7f303', 'Matematika', 'SMA Negeri 1 Nusantara');
 
 -- 2. Kelas (2 kelas)
 INSERT INTO kelas (id, guru_id, nama, tahun_ajaran, kode_gabung) VALUES
@@ -43,11 +43,11 @@ INSERT INTO kuis (id, guru_id, judul, mapel, bab, kelas_sasaran, status) VALUES
 
 -- 5. Soal pendukung untuk laporan Bloom (C1-C5)
 INSERT INTO soal (id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan) VALUES
-  (1, 1, 'pg', 'Suku pertama pada barisan aritmetika 3, 7, 11, 15, ... adalah?', 'C1', 'mudah', 20, 'Suku pertama (U1) adalah bilangan paling awal yaitu 3.'),
-  (2, 1, 'bs', 'Pada barisan 2, 6, 18, 54, ..., rasio antar suku berturut-turut adalah 3.', 'C2', 'mudah', 25, 'Benar, karena 6/2 = 18/6 = 54/18 = 3.'),
-  (3, 1, 'pg', 'Jumlah 10 suku pertama deret 2 + 4 + 6 + ... adalah?', 'C3', 'sedang', 30, 'S10 = 10/2 * (2*2 + 9*2) = 5 * 22 = 110.'),
-  (4, 1, 'pg', 'Tabungan naik Rp5.000 per minggu dari saldo awal Rp20.000. Pada minggu keberapa tabungan mencapai Rp100.000?', 'C4', 'sulit', 45, 'Un = 20.000 + (n - 1)*5.000 = 100.000 -> n - 1 = 16 -> n = 17.'),
-  (5, 1, 'pg', 'Model mana yang paling tepat untuk pertumbuhan bakteri yang membelah diri dua kali lipat setiap jam?', 'C5', 'sulit', 45, 'Pertumbuhan dengan faktor pengali tetap mengikuti barisan/deret geometri.'),
+  (1, 1, 'pilihan_ganda', 'Suku pertama pada barisan aritmetika 3, 7, 11, 15, ... adalah?', 'C1', 'mudah', 20, 'Suku pertama (U1) adalah bilangan paling awal yaitu 3.'),
+  (2, 1, 'benar_salah', 'Pada barisan 2, 6, 18, 54, ..., rasio antar suku berturut-turut adalah 3.', 'C2', 'mudah', 25, 'Benar, karena 6/2 = 18/6 = 54/18 = 3.'),
+  (3, 1, 'pilihan_ganda', 'Jumlah 10 suku pertama deret 2 + 4 + 6 + ... adalah?', 'C3', 'sedang', 30, 'S10 = 10/2 * (2*2 + 9*2) = 5 * 22 = 110.'),
+  (4, 1, 'pilihan_ganda', 'Tabungan naik Rp5.000 per minggu dari saldo awal Rp20.000. Pada minggu keberapa tabungan mencapai Rp100.000?', 'C4', 'sulit', 45, 'Un = 20.000 + (n - 1)*5.000 = 100.000 -> n - 1 = 16 -> n = 17.'),
+  (5, 1, 'pilihan_ganda', 'Model mana yang paling tepat untuk pertumbuhan bakteri yang membelah diri dua kali lipat setiap jam?', 'C5', 'sulit', 45, 'Pertumbuhan dengan faktor pengali tetap mengikuti barisan/deret geometri.'),
   (6, 1, 'isian', 'Tentukan beda (b) dari barisan aritmetika 5, 9, 13, 17, ...', 'C3', 'sedang', 30, 'Beda = 9 - 5 = 4.');
 
 -- 6. Opsi jawaban untuk soal pg & bs (soal 6 isian tidak memiliki baris opsi)

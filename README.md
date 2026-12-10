@@ -389,13 +389,13 @@ dapat dimainkan bersama adalah pekerjaan milestone berikutnya, dan
 semuanya akan lebih mudah dikerjakan karena tempatnya sudah disiapkan
 dalam monorepo ini.
 
-## Fondasi DOLAN
+## DOLAN
 
-Struktur target DOLAN mulai dibangun di folder api/, web/, dan docs/. Hasil Milestone 2 di frontend/web tetap dipertahankan selama halaman lain dipindahkan bertahap oleh pemilik bagiannya.
+Struktur DOLAN ada di folder api/, web/, dan docs/. Hasil Milestone 2 di frontend/web tetap dipertahankan sebagai versi lama.
 
-Fondasi yang sudah tersedia: API Express di port 3000, login guru dengan JWT, pairing smartboard, CRUD sesi dengan kode room unik, dashboard guru /guru, arena /arena, serta dokumentasi docs/API.md dan docs/EVENTS.md.
+Yang sudah tersedia: API Express di port 3000, login guru dengan JWT, pairing smartboard, CRUD sesi, kuis/soal, kelas/siswa, laporan, API mobile siswa, dashboard guru /guru, arena /arena, serta dokumentasi docs/API.md dan docs/EVENTS.md.
 
-Menjalankan fondasi:
+Menjalankan DOLAN:
 
 1. Salin api/.env.example menjadi api/.env dan isi koneksi MySQL serta JWT_SECRET.
 2. Salin web/.env.example menjadi web/.env.
@@ -403,4 +403,4 @@ Menjalankan fondasi:
 4. Terminal pertama: npm run dev:api.
 5. Terminal kedua: npm run dev:web, lalu buka http://localhost:5173/guru.
 
-Schema dan seed database DOLAN dikerjakan terpisah sesuai ERD. Login dan CRUD sesi membutuhkan tabel guru, smartboard, kuis, kelas, dan sesi dari schema tersebut.
+Schema dan seed database DOLAN ada di api/database/schema.sql dan api/database/seed.sql. Isi database MySQL dengan kedua file itu sebelum login dan memakai CRUD.

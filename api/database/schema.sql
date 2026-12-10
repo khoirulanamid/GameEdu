@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS kuis (
 CREATE TABLE IF NOT EXISTS soal (
   id INT AUTO_INCREMENT PRIMARY KEY,
   kuis_id INT NOT NULL,
-  tipe ENUM('pg', 'bs', 'isian') NOT NULL DEFAULT 'pg',
+  tipe ENUM('pilihan_ganda', 'benar_salah', 'isian') NOT NULL DEFAULT 'pilihan_ganda',
   teks TEXT NOT NULL,
   bloom ENUM('C1', 'C2', 'C3', 'C4', 'C5', 'C6') NOT NULL DEFAULT 'C3',
   kesulitan ENUM('mudah', 'sedang', 'sulit') NOT NULL DEFAULT 'sedang',

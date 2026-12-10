@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import '../../styles/kelas-laporan.css';
 
 function bacaProfilGuruDasar() {
   try {
-    const tersimpan = JSON.parse(localStorage.getItem('guru') ?? 'null');
+    const tersimpan = JSON.parse(localStorage.getItem('dolan-guru') ?? 'null');
     if (tersimpan && typeof tersimpan === 'object') {
       return {
         nama: tersimpan.nama ?? 'Rahmawati Zahra',

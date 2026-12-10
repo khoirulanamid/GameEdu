@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { buatSesi, ubahSesi } from '../../services/api.js';
+import {
+  ambilDaftarKelas,
+  ambilDaftarKuis,
+  buatSesi,
+  ubahSesi,
+} from '../../services/api.js';
 
 function nilaiJadwal(value) {
   if (!value) return '';
@@ -25,8 +30,26 @@ export default function FormSesiPage() {
     status: sesiLama?.status || 'draf',
     jadwal: nilaiJadwal(sesiLama?.jadwal),
   });
+  const [daftarKuis, setDaftarKuis] = useState([]);
+  const [daftarKelas, setDaftarKelas] = useState([]);
   const [error, setError] = useState('');
   const [memproses, setMemproses] = useState(false);
+
+  useEffect(() => {
+    let aktif = true;
+    Promise.all([ambilDaftarKuis(), ambilDaftarKelas()])
+      .then(([kuis, kelas]) => {
+        if (!aktif) return;
+        setDaftarKuis(kuis);
+        setDaftarKelas(kelas);
+      })
+      .catch((err) => {
+        if (aktif) setError(err.message);
+      });
+    return () => {
+      aktif = false;
+    };
+  }, []);
 
   function ubahField(event) {
     setForm((sebelumnya) => ({ ...sebelumnya, [event.target.name]: event.target.value }));
@@ -80,14 +103,26 @@ export default function FormSesiPage() {
           </label>
           <div className="form-grid">
             <label>
-              ID kuis
-              <input name="kuisId" type="number" min="1" value={form.kuisId} onChange={ubahField} required />
-              <small>Sementara memakai ID dari database; dropdown menyusul setelah API kuis selesai.</small>
+              Kuis
+              <select name="kuisId" value={form.kuisId} onChange={ubahField} required>
+                <option value="">Pilih kuis</option>
+                {daftarKuis.map((kuis) => (
+                  <option key={kuis.id} value={kuis.id}>
+                    {kuis.judul}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
-              ID kelas
-              <input name="kelasId" type="number" min="1" value={form.kelasId} onChange={ubahField} required />
-              <small>Sementara memakai ID dari database; dropdown menyusul setelah API kelas selesai.</small>
+              Kelas
+              <select name="kelasId" value={form.kelasId} onChange={ubahField} required>
+                <option value="">Pilih kelas</option>
+                {daftarKelas.map((kelas) => (
+                  <option key={kelas.id} value={kelas.id}>
+                    {kelas.nama}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           <div className="form-grid">

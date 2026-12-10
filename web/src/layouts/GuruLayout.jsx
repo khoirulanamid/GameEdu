@@ -23,9 +23,10 @@ export default function GuruLayout() {
         <nav className="nav">
           <NavLink to="/guru" end>Beranda</NavLink>
           <NavLink to="/guru/sesi-game">Sesi Game</NavLink>
-          <span className="nav-disabled">Bank Soal · menyusul</span>
-          <span className="nav-disabled">Kelas &amp; Siswa · menyusul</span>
-          <span className="nav-disabled">Laporan · menyusul</span>
+          <NavLink to="/guru/bank-soal">Bank Soal</NavLink>
+          <NavLink to="/guru/kelas-siswa">Kelas &amp; Siswa</NavLink>
+          <NavLink to="/guru/laporan">Laporan</NavLink>
+          <NavLink to="/guru/pengaturan">Pengaturan</NavLink>
           <NavLink to="/arena">Arena Smartboard</NavLink>
         </nav>
         <div className="sidebar-footer">

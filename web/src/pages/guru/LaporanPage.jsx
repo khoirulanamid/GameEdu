@@ -5,6 +5,7 @@ import {
   ambilDaftarKuis,
   ambilLaporanKelas,
 } from '../../services/api.js';
+import '../../styles/kelas-laporan.css';
 
 function escapeCsv(nilai) {
   const teks = String(nilai ?? '').replace(/"/g, '""');

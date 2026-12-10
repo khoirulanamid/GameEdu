@@ -5,7 +5,12 @@ import ArenaBerandaPage from './pages/arena/ArenaBerandaPage.jsx';
 import ArenaLoginPage from './pages/arena/ArenaLoginPage.jsx';
 import RebutSawahPage from './pages/arena/RebutSawahPage.jsx';
 import SpeedClashPage from './pages/arena/SpeedClashPage.jsx';
+import BankSoalPage from './pages/guru/BankSoalPage.jsx';
 import BerandaPage from './pages/guru/BerandaPage.jsx';
+import FormSoalPage from './pages/guru/FormSoalPage.jsx';
+import KelasSiswaPage from './pages/guru/KelasSiswaPage.jsx';
+import LaporanPage from './pages/guru/LaporanPage.jsx';
+import PengaturanPage from './pages/guru/PengaturanPage.jsx';
 import FormSesiPage from './pages/guru/FormSesiPage.jsx';
 import LoginPage from './pages/guru/LoginPage.jsx';
 import SesiGamePage from './pages/guru/SesiGamePage.jsx';
@@ -35,6 +40,12 @@ export default function Router() {
         }
       >
         <Route index element={<BerandaPage />} />
+        <Route path="bank-soal" element={<BankSoalPage />} />
+        <Route path="bank-soal/tambah" element={<FormSoalPage />} />
+        <Route path="bank-soal/edit/:id" element={<FormSoalPage />} />
+        <Route path="kelas-siswa" element={<KelasSiswaPage />} />
+        <Route path="laporan" element={<LaporanPage />} />
+        <Route path="pengaturan" element={<PengaturanPage />} />
         <Route path="sesi-game" element={<SesiGamePage />} />
         <Route path="sesi-game/baru" element={<FormSesiPage />} />
         <Route path="sesi-game/:id/edit" element={<FormSesiPage />} />

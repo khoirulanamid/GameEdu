@@ -3,8 +3,13 @@ import express from 'express';
 import { errorHandler, tidakDitemukan } from './middleware/errorHandler.js';
 import arenaRoutes from './routes/arena.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import kelasRoutes from './routes/kelas.routes.js';
+import kuisRoutes from './routes/kuis.routes.js';
+import laporanRoutes from './routes/laporan.routes.js';
 import mobileRoutes from './routes/mobile.routes.js';
 import sesiRoutes from './routes/sesi.routes.js';
+import siswaRoutes from './routes/siswa.routes.js';
+import soalRoutes from './routes/soal.routes.js';
 
 const app = express();
 const asalDiizinkan = (process.env.CORS_ORIGIN || 'http://localhost:5173')
@@ -29,6 +34,11 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/sesi', sesiRoutes);
+app.use('/api/kuis', kuisRoutes);
+app.use('/api/soal', soalRoutes);
+app.use('/api/kelas', kelasRoutes);
+app.use('/api/siswa', siswaRoutes);
+app.use('/api/laporan', laporanRoutes);
 app.use('/api/mobile', mobileRoutes);
 app.use('/api/arena', arenaRoutes);
 

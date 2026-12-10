@@ -1355,12 +1355,9 @@ Mendukung query opsional `?kuisId=<id>` untuk menyaring jawaban berdasarkan satu
 }
 ```
 
-## Endpoint berikutnya
-
-- Kuis dan soal: Anggota 2.
-- Kelas, siswa, dan laporan: Anggota 3.
 
 ## Riwayat perubahan
 
 - 10 Des 2026: fondasi API, login guru, pairing smartboard, dan CRUD sesi dibuat.
 - 10 Des 2026: endpoint `/api/mobile/*` (8 endpoint siswa) dan `/api/arena/*` (2 endpoint smartboard) ditambahkan beserta kontrak warna tim A–D.
+- 10 Des 2026: endpoint kuis/soal, kelas/siswa, dan laporan digabungkan ke API utama.

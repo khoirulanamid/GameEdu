@@ -139,3 +139,44 @@ export function ubahSoal(id, payload) {
 export function hapusSoal(id) {
   return panggil('/soal/' + id, { method: 'DELETE' });
 }
+
+
+export function ambilDaftarKelas() {
+  return panggil('/kelas');
+}
+
+export function buatKelas(payload) {
+  return panggil('/kelas', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export function ubahKelas(id, payload) {
+  return panggil('/kelas/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export function hapusKelas(id) {
+  return panggil('/kelas/' + id, { method: 'DELETE' });
+}
+
+export function ambilDaftarSiswa(kelasId) {
+  return panggil('/kelas/' + kelasId + '/siswa');
+}
+
+export function tambahSiswa(kelasId, payload) {
+  return panggil('/kelas/' + kelasId + '/siswa', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function ubahSiswa(id, payload) {
+  return panggil('/siswa/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export function hapusSiswa(id) {
+  return panggil('/siswa/' + id, { method: 'DELETE' });
+}
+
+export function ambilLaporanKelas(kelasId, kuisId) {
+  const query = kuisId ? '?kuisId=' + encodeURIComponent(kuisId) : '';
+  return panggil('/laporan/kelas/' + kelasId + query);
+}
