@@ -17,10 +17,24 @@ const asalDiizinkan = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .map((asal) => asal.trim())
   .filter(Boolean);
 
+function originLokal(origin) {
+  try {
+    const url = new URL(origin);
+    return ['localhost', '127.0.0.1'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || asalDiizinkan.includes('*') || asalDiizinkan.includes(origin)) {
+      if (
+        !origin ||
+        asalDiizinkan.includes('*') ||
+        asalDiizinkan.includes(origin) ||
+        originLokal(origin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Origin tidak diizinkan oleh CORS'));
