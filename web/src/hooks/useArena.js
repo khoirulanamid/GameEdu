@@ -1,0 +1,196 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ambilDetailSesiArena, ambilTokenSmartboard } from '../services/api.js';
+import {
+  dengarkanEvent,
+  kirimEvent,
+  putuskanSocket,
+  sambungkanSocket,
+} from '../services/socket.js';
+
+export function useArena(sesiId) {
+  const [sesi, setSesi] = useState(null);
+  const [peserta, setPeserta] = useState([]);
+  const [daftarSoal, setDaftarSoal] = useState([]);
+  const [soalAktif, setSoalAktif] = useState(null);
+  const [petakSawah, setPetakSawah] = useState([]);
+  const [timGiliran, setTimGiliran] = useState('A');
+  const [sudahJawab, setSudahJawab] = useState({ sudah: 0, total: 0 });
+  const [kunciTerbuka, setKunciTerbuka] = useState(null);
+  const [pembahasanTerbuka, setPembahasanTerbuka] = useState('');
+  const [sisaDetik, setSisaDetik] = useState(0);
+  const [fase, setFase] = useState('lobi');
+  const [hasilAkhir, setHasilAkhir] = useState(null);
+  const [statusSocket, setStatusSocket] = useState('menghubungkan');
+  const [memuat, setMemuat] = useState(true);
+  const [error, setError] = useState('');
+
+  const muatDetail = useCallback(async () => {
+    setMemuat(true);
+    setError('');
+    try {
+      const detail = await ambilDetailSesiArena(sesiId);
+      setSesi(detail.sesi);
+      setPeserta(detail.peserta || []);
+      setDaftarSoal(detail.soal || []);
+      setPetakSawah(detail.petakSawah || []);
+      setSudahJawab((prev) => ({ ...prev, total: (detail.peserta || []).length }));
+      if (detail.sesi?.status === 'selesai') {
+        setFase('selesai');
+      } else if (detail.sesi?.status === 'berlangsung' && (detail.soal || []).length > 0) {
+        setFase('lobi');
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMemuat(false);
+    }
+  }, [sesiId]);
+
+  useEffect(() => {
+    muatDetail();
+  }, [muatDetail]);
+
+  useEffect(() => {
+    const token = ambilTokenSmartboard();
+    if (!token) return undefined;
+
+    const sock = sambungkanSocket(token);
+    setStatusSocket(sock.connected ? 'tersambung' : 'menghubungkan');
+
+    const unsubs = [
+      dengarkanEvent('connect', () => {
+        setStatusSocket('tersambung');
+      }),
+      dengarkanEvent('connect_error', () => {
+        setStatusSocket('menunggu_starter_kit');
+      }),
+      dengarkanEvent('disconnect', () => {
+        setStatusSocket((prev) => (prev === 'menunggu_starter_kit' ? prev : 'terputus'));
+      }),
+      dengarkanEvent('room:player-joined', (data) => {
+        if (!data?.nama) return;
+        setPeserta((prev) => {
+          const sudahAda = prev.some((p) => p.nama === data.nama && p.tim === data.tim);
+          if (sudahAda) return prev;
+          const baru = [
+            ...prev,
+            {
+              id: `live-${data.nama}-${Date.now()}`,
+              nama: data.nama,
+              tim: data.tim || 'A',
+              poin: 0,
+              tereliminasi: false,
+            },
+          ];
+          setSudahJawab((hitung) => ({ ...hitung, total: baru.length }));
+          return baru;
+        });
+      }),
+      dengarkanEvent('question:show', (data) => {
+        if (!data) return;
+        setFase('soal');
+        setKunciTerbuka(null);
+        setPembahasanTerbuka('');
+        setSoalAktif({
+          id: data.soalId || data.id || null,
+          nomor: data.nomor || 1,
+          teks: data.teks,
+          opsi: data.opsi || [],
+          durasiDetik: Number(data.durasiDetik || 30),
+        });
+        setSisaDetik(Number(data.durasiDetik || 30));
+        setSudahJawab((prev) => ({ sudah: 0, total: prev.total }));
+      }),
+      dengarkanEvent('answer:count', (data) => {
+        if (!data) return;
+        setSudahJawab({
+          sudah: Number(data.sudah || 0),
+          total: Number(data.total || 0),
+        });
+      }),
+      dengarkanEvent('answer:result', (data) => {
+        if (!data) return;
+        setFase('reveal');
+        setKunciTerbuka(data.kunci || null);
+        setPembahasanTerbuka(data.pembahasan || '');
+      }),
+      dengarkanEvent('leaderboard:update', (daftar) => {
+        if (!Array.isArray(daftar)) return;
+        setPeserta((prev) =>
+          daftar.map((item, idx) => {
+            const cocok = prev.find((p) => p.nama === item.nama);
+            return {
+              id: item.id || cocok?.id || `lb-${idx}`,
+              nama: item.nama,
+              tim: item.tim || cocok?.tim || 'A',
+              poin: Number(item.poin || 0),
+              tereliminasi: Boolean(item.tereliminasi ?? cocok?.tereliminasi),
+            };
+          }),
+        );
+      }),
+      dengarkanEvent('sawah:update', (data) => {
+        if (!data) return;
+        if (Array.isArray(data.petak)) setPetakSawah(data.petak);
+        if (data.timGiliran) setTimGiliran(data.timGiliran);
+      }),
+      dengarkanEvent('game:end', (data) => {
+        setFase('selesai');
+        setHasilAkhir(data || null);
+        if (Array.isArray(data?.skorAkhir)) {
+          setPeserta(data.skorAkhir);
+        }
+      }),
+    ];
+
+    return () => {
+      unsubs.forEach((off) => off());
+      putuskanSocket();
+    };
+  }, [sesiId]);
+
+  useEffect(() => {
+    if (fase !== 'soal' || sisaDetik <= 0) return undefined;
+    const timer = setInterval(() => {
+      setSisaDetik((detik) => (detik > 0 ? detik - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [fase, sisaDetik]);
+
+  const mulaiGame = useCallback(() => {
+    return kirimEvent('game:start', { sesiId: Number(sesiId) });
+  }, [sesiId]);
+
+  const bukaJawaban = useCallback(
+    (soalId) => {
+      return kirimEvent('answer:reveal', { soalId: soalId ?? soalAktif?.id });
+    },
+    [soalAktif],
+  );
+
+  const soalBerikutnya = useCallback(() => {
+    return kirimEvent('question:next', {});
+  }, []);
+
+  return {
+    sesi,
+    peserta,
+    daftarSoal,
+    soalAktif,
+    petakSawah,
+    timGiliran,
+    sudahJawab,
+    kunciTerbuka,
+    pembahasanTerbuka,
+    sisaDetik,
+    fase,
+    hasilAkhir,
+    statusSocket,
+    memuat,
+    error,
+    muatDetail,
+    mulaiGame,
+    bukaJawaban,
+    soalBerikutnya,
+  };
+}

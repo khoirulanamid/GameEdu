@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { pairingSmartboard } from '../../services/api.js';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ambilSmartboard,
+  ambilTokenSmartboard,
+  keluarSmartboard,
+  pairingSmartboard,
+} from '../../services/api.js';
 
 export default function ArenaLoginPage() {
+  const navigate = useNavigate();
   const [kodePairing, setKodePairing] = useState('');
   const [error, setError] = useState('');
-  const [terhubung, setTerhubung] = useState(null);
+  const [terhubung, setTerhubung] = useState(() =>
+    ambilTokenSmartboard() ? ambilSmartboard() : null,
+  );
   const [memproses, setMemproses] = useState(false);
 
   async function submit(event) {
@@ -15,11 +23,18 @@ export default function ArenaLoginPage() {
     try {
       const data = await pairingSmartboard(kodePairing);
       setTerhubung(data.smartboard);
+      navigate('/arena/beranda', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
       setMemproses(false);
     }
+  }
+
+  function putuskan() {
+    keluarSmartboard();
+    setTerhubung(null);
+    setKodePairing('');
   }
 
   return (
@@ -30,6 +45,14 @@ export default function ArenaLoginPage() {
         <>
           <p>{terhubung.nama} siap dipakai untuk arena.</p>
           <div className="arena-ready">Terhubung</div>
+          <div className="arena-login-actions">
+            <Link className="button primary" to="/arena/beranda">
+              Buka Beranda Arena
+            </Link>
+            <button type="button" className="button ghost" onClick={putuskan}>
+              Ganti Smartboard
+            </button>
+          </div>
         </>
       ) : (
         <>
