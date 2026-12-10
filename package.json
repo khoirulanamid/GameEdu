@@ -5,6 +5,8 @@
   "description": "DOLAN, kelanjutan GameEdu: frontend/web terhubung ke backend/api dan MySQL.",
   "workspaces": [
     "frontend/web",
+    "frontend/smartboard",
+    "frontend/mobile",
     "backend/api"
   ],
   "scripts": {
@@ -14,6 +16,10 @@
     "build:web": "npm run build --workspace=@dolan/web",
     "build:backend": "npm run check --workspace=@dolan/api",
     "preview:web": "npm run preview --workspace=@dolan/web",
-    "test:backend": "npm run test --workspace=@dolan/api"
+    "test:backend": "npm run test --workspace=@dolan/api",
+    "dev:smartboard": "npm run dev --workspace=@gameedu/smartboard",
+    "dev:mobile": "npm run dev --workspace=@gameedu/mobile",
+    "build:smartboard": "npm run build --workspace=@gameedu/smartboard",
+    "build:mobile": "npm run build --workspace=@gameedu/mobile"
   }
 }
