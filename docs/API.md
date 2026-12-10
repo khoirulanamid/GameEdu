@@ -127,7 +127,7 @@ Menghapus sesi milik guru.
 
 ## Warna Tim (Kontrak Web & Mobile)
 
-Aplikasi mobile wajib memakai warna tim yang sama dengan `web/src/theme/tokens.js`:
+Aplikasi mobile wajib memakai warna tim yang sama dengan `frontend/web/src/theme/tokens.js`:
 
 | Kode | Nama | Background (`bg`) | Teks (`fg`) |
 |---|---|---|---|

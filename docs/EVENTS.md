@@ -1,8 +1,8 @@
 # Event Realtime DOLAN
 
-Handler realtime server berasal dari starter kit dosen (`api/src/realtime/`). Dokumen ini mencatat daftar event, arah, payload, dan alur permainan yang dipakai oleh Smartboard (`/arena`) dan Aplikasi Mobile Siswa agar tidak berubah diam-diam.
+Handler realtime server berasal dari starter kit dosen (`backend/api/src/realtime/`). Dokumen ini mencatat daftar event, arah, payload, dan alur permainan yang dipakai oleh Smartboard (`/arena`) dan Aplikasi Mobile Siswa agar tidak berubah diam-diam.
 
-> **Status starter kit server:** Saat ini `api/src/realtime/events.js` berisi daftar konstanta `EVENT_REALTIME`, dan `web/src/services/socket.js` serta `web/src/hooks/useArena.js` sudah terhubung ke seluruh event di bawah ini. Handler server Socket.io (`api/src/realtime/index.js`) **menunggu starter kit dari dosen**.
+> **Status starter kit server:** Saat ini `backend/api/src/realtime/events.js` berisi daftar konstanta `EVENT_REALTIME`, dan `frontend/web/src/services/socket.js` serta `frontend/web/src/hooks/useArena.js` sudah terhubung ke seluruh event di bawah ini. Handler server Socket.io (`backend/api/src/realtime/index.js`) **menunggu starter kit dari dosen**.
 
 ## Daftar Event
 

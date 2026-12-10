@@ -391,16 +391,16 @@ dalam monorepo ini.
 
 ## DOLAN
 
-Struktur DOLAN ada di folder api/, web/, dan docs/. Hasil Milestone 2 di frontend/web tetap dipertahankan sebagai versi lama.
+DOLAN adalah nama baru GameEdu. Frontend ada di frontend/web/, API ada di backend/api/, dan dokumentasi ada di docs/.
 
 Yang sudah tersedia: API Express di port 3000, login guru dengan JWT, pairing smartboard, CRUD sesi, kuis/soal, kelas/siswa, laporan, API mobile siswa, dashboard guru /guru, arena /arena, serta dokumentasi docs/API.md dan docs/EVENTS.md.
 
 Menjalankan DOLAN:
 
-1. Salin api/.env.example menjadi api/.env dan isi koneksi MySQL serta JWT_SECRET.
-2. Salin web/.env.example menjadi web/.env.
+1. Salin backend/api/.env.example menjadi backend/api/.env dan isi koneksi MySQL serta JWT_SECRET.
+2. Salin frontend/web/.env.example menjadi frontend/web/.env.
 3. Jalankan npm install.
-4. Terminal pertama: npm run dev:api.
+4. Terminal pertama: npm run dev:backend.
 5. Terminal kedua: npm run dev:web, lalu buka http://localhost:5173/guru.
 
-Schema dan seed database DOLAN ada di api/database/schema.sql dan api/database/seed.sql. Isi database MySQL dengan kedua file itu sebelum login dan memakai CRUD.
+Schema dan seed database DOLAN ada di backend/api/database/schema.sql dan backend/api/database/seed.sql. Isi database MySQL dengan kedua file itu sebelum login dan memakai CRUD.

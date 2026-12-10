@@ -7,7 +7,7 @@ function base64Url(value) {
 
 function secret() {
   if (!process.env.JWT_SECRET) {
-    throw new HttpError(500, 'JWT_SECRET belum dikonfigurasi di api/.env');
+    throw new HttpError(500, 'JWT_SECRET belum dikonfigurasi di backend/api/.env');
   }
   return process.env.JWT_SECRET;
 }
