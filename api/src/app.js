@@ -1,7 +1,9 @@
 import cors from 'cors';
 import express from 'express';
 import { errorHandler, tidakDitemukan } from './middleware/errorHandler.js';
+import arenaRoutes from './routes/arena.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import mobileRoutes from './routes/mobile.routes.js';
 import sesiRoutes from './routes/sesi.routes.js';
 
 const app = express();
@@ -27,6 +29,8 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/sesi', sesiRoutes);
+app.use('/api/mobile', mobileRoutes);
+app.use('/api/arena', arenaRoutes);
 
 app.use(tidakDitemukan);
 app.use(errorHandler);

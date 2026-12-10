@@ -1,0 +1,310 @@
+{
+  "info": {
+    "name": "DOLAN API — Mobile & Arena Collection",
+    "_postman_id": "d01a4b2c-8c9a-4e20-9f51-dolanmobile01",
+    "description": "Koleksi Postman resmi untuk menguji API DOLAN (Pemrograman Web II, Universitas Nurul Huda), termasuk alur lengkap aplikasi mobile siswa: masuk -> beranda -> gabung room -> daftar latihan -> mulai -> jawab -> hasil -> peringkat, serta auth & arena smartboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "kodeKelas", "value": "KLS-7Q2" },
+    { "key": "nis", "value": "20261040" },
+    { "key": "kodeRoom", "value": "482913" },
+    { "key": "kodePairing", "value": "ABC123" },
+    { "key": "tokenSiswa", "value": "" },
+    { "key": "tokenSmartboard", "value": "" },
+    { "key": "kuisId", "value": "1" },
+    { "key": "percobaanId", "value": "1" },
+    { "key": "soalId", "value": "1" },
+    { "key": "opsiId", "value": "1" },
+    { "key": "sesiId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mobile Siswa (Alur Lengkap)",
+      "item": [
+        {
+          "name": "1. Masuk Siswa (Kode Kelas + NIS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('tokenSiswa', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kodeKelas\": \"{{kodeKelas}}\",\n  \"nis\": \"{{nis}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/masuk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "masuk"]
+            }
+          }
+        },
+        {
+          "name": "2. Beranda Siswa",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/beranda",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "beranda"]
+            }
+          }
+        },
+        {
+          "name": "3. Gabung Sesi Room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.sesi && res.data.sesi.id) {",
+                  "  pm.collectionVariables.set('sesiId', String(res.data.sesi.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kodeRoom\": \"{{kodeRoom}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/sesi/gabung",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "sesi", "gabung"]
+            }
+          }
+        },
+        {
+          "name": "4. Daftar Latihan Kelas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && Array.isArray(res.data) && res.data.length > 0) {",
+                  "  pm.collectionVariables.set('kuisId', String(res.data[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/latihan",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "latihan"]
+            }
+          }
+        },
+        {
+          "name": "5. Mulai Percobaan Latihan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.percobaan) {",
+                  "  pm.collectionVariables.set('percobaanId', String(res.data.percobaan.id));",
+                  "}",
+                  "if (res && res.data && Array.isArray(res.data.soal) && res.data.soal.length > 0) {",
+                  "  pm.collectionVariables.set('soalId', String(res.data.soal[0].id));",
+                  "  if (Array.isArray(res.data.soal[0].opsi) && res.data.soal[0].opsi.length > 0) {",
+                  "    pm.collectionVariables.set('opsiId', String(res.data.soal[0].opsi[0].id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/latihan/{{kuisId}}/mulai",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "latihan", "{{kuisId}}", "mulai"]
+            }
+          }
+        },
+        {
+          "name": "6. Kirim Jawaban Latihan (+ Keyakinan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soalId\": {{soalId}},\n  \"opsiId\": {{opsiId}},\n  \"waktuMs\": 4200,\n  \"yakin\": \"yakin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/latihan/percobaan/{{percobaanId}}/jawab",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "latihan", "percobaan", "{{percobaanId}}", "jawab"]
+            }
+          }
+        },
+        {
+          "name": "7. Hasil Percobaan Latihan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/latihan/percobaan/{{percobaanId}}/hasil",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "latihan", "percobaan", "{{percobaanId}}", "hasil"]
+            }
+          }
+        },
+        {
+          "name": "8. Peringkat Kelas & Tim",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSiswa}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/peringkat?periode=minggu",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mobile", "peringkat"],
+              "query": [{ "key": "periode", "value": "minggu" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smartboard Arena",
+      "item": [
+        {
+          "name": "1. Pairing Smartboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('tokenSmartboard', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kodePairing\": \"{{kodePairing}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/pairing",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "pairing"]
+            }
+          }
+        },
+        {
+          "name": "2. Daftar Sesi Arena",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && Array.isArray(res.data) && res.data.length > 0) {",
+                  "  pm.collectionVariables.set('sesiId', String(res.data[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSmartboard}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/arena/sesi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "arena", "sesi"]
+            }
+          }
+        },
+        {
+          "name": "3. Detail Sesi Arena (Tanpa Kunci)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenSmartboard}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/arena/sesi/{{sesiId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "arena", "sesi", "{{sesiId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
