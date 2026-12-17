@@ -359,6 +359,18 @@ File `.env` tidak ikut di-push. Isi `DB_HOST`, `DB_PORT`, `DB_USER`,
 `JWT_SECRET` diisi teks acak panjang dan rahasia. `CORS_ORIGIN` diisi
 alamat frontend, misalnya `http://localhost:5173`.
 
+Catatan: perintah `npm run dev` tidak tersedia di folder utama. Backend
+dijalankan dengan `npm run dev:backend` dan frontend dengan
+`npm run dev:web` pada terminal terpisah.
+
+### Jika error modul atau frontend blank putih
+
+Setelah `git pull`, error modul atau halaman frontend blank putih biasanya
+terjadi karena `node_modules` lama tidak cocok dengan kode terbaru. Hapus
+folder `node_modules` di folder utama, lalu jalankan lagi `npm install`.
+Jangan memperbarui modul satu per satu secara manual karena versinya bisa
+tidak cocok. Setelah itu restart backend dan frontend, lalu refresh browser.
+
 ---
 
 ## 9. Checklist Milestone 1
