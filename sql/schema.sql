@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS guru (
   password_hash VARCHAR(255) NOT NULL,
   mapel VARCHAR(60) NULL,
   sekolah VARCHAR(120) NULL,
+  peran ENUM('admin', 'guru') NOT NULL DEFAULT 'guru',
+  status ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_guru_email UNIQUE (email)
 ) ENGINE=InnoDB;
