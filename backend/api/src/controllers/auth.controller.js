@@ -16,8 +16,12 @@ export async function loginGuru(req, res, next) {
     if (!guru || !cocokPassword(password, guru.password_hash)) {
       throw new HttpError(401, 'Email atau kata sandi salah');
     }
+    if (guru.status !== 'aktif') {
+      throw new HttpError(403, 'Akun dinonaktifkan, hubungi admin');
+    }
+    const peran = guru.peran === 'admin' ? 'admin' : 'guru';
 
-    const token = buatToken({ sub: guru.id, peran: 'guru', email: guru.email });
+    const token = buatToken({ sub: guru.id, peran, email: guru.email });
     return res.json({
       data: {
         token,
@@ -27,6 +31,8 @@ export async function loginGuru(req, res, next) {
           email: guru.email,
           mapel: guru.mapel,
           sekolah: guru.sekolah,
+          peran,
+          status: guru.status,
         },
       },
       pesan: 'Berhasil masuk',
