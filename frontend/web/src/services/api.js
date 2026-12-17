@@ -71,9 +71,11 @@ async function panggil(url, opsi = {}, token = ambilTokenGuru(), onUnauthorized 
     if (response.status === 401 && typeof onUnauthorized === 'function') {
       onUnauthorized();
     }
-    throw new Error(json?.pesan || 'Permintaan ke API gagal');
+    throw new Error(
+      json?.pesan || json?.message || json?.error || 'Permintaan ke API gagal',
+    );
   }
-  return json.data;
+  return json?.data !== undefined ? json.data : json;
 }
 
 export async function loginGuru(email, password) {
@@ -226,4 +228,76 @@ export function hapusSiswa(id) {
 export function ambilLaporanKelas(kelasId, kuisId) {
   const query = kuisId ? '?kuisId=' + encodeURIComponent(kuisId) : '';
   return panggil('/laporan/kelas/' + kelasId + query);
+}
+
+function normalisasiGuruAdmin(item) {
+  if (!item || typeof item !== 'object') return null;
+  return {
+    id: item.id,
+    nama: item.nama ?? '',
+    email: item.email ?? '',
+    mapel: item.mapel ?? item.mata_pelajaran ?? item.mataPelajaran ?? '',
+    sekolah: item.sekolah ?? '',
+    peran: item.peran === 'admin' ? 'admin' : 'guru',
+    status: item.status === 'nonaktif' ? 'nonaktif' : 'aktif',
+    created_at: item.created_at ?? item.createdAt ?? null,
+  };
+}
+
+function payloadGuruAdmin(payload) {
+  const mapel = String(payload?.mapel ?? payload?.mata_pelajaran ?? '').trim();
+  const data = {
+    nama: String(payload?.nama ?? '').trim(),
+    email: String(payload?.email ?? '').trim(),
+    mapel,
+    mata_pelajaran: mapel,
+    sekolah: String(payload?.sekolah ?? '').trim(),
+    peran: payload?.peran === 'admin' ? 'admin' : 'guru',
+  };
+  if (payload?.password !== undefined) {
+    data.password = String(payload.password);
+  }
+  return data;
+}
+
+export async function ambilDaftarGuruAdmin() {
+  const hasil = await panggil('/admin/guru');
+  const daftar = Array.isArray(hasil)
+    ? hasil
+    : Array.isArray(hasil?.guru)
+      ? hasil.guru
+      : [];
+  return daftar.map(normalisasiGuruAdmin).filter(Boolean);
+}
+
+export async function tambahGuruAdmin(payload) {
+  const hasil = await panggil('/admin/guru', {
+    method: 'POST',
+    body: JSON.stringify(payloadGuruAdmin(payload)),
+  });
+  return normalisasiGuruAdmin(hasil?.guru ?? hasil);
+}
+
+export async function ubahGuruAdmin(id, payload) {
+  const { password: _abaikan, ...tanpaPassword } = payloadGuruAdmin(payload);
+  const hasil = await panggil(`/admin/guru/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(tanpaPassword),
+  });
+  return normalisasiGuruAdmin(hasil?.guru ?? hasil);
+}
+
+export async function ubahStatusGuruAdmin(id, status) {
+  const hasil = await panggil(`/admin/guru/${id}/status`, {
+    method: 'PUT',
+    body: JSON.stringify({ status }),
+  });
+  return normalisasiGuruAdmin(hasil?.guru ?? hasil);
+}
+
+export function resetPasswordGuruAdmin(id, password) {
+  return panggil(`/admin/guru/${id}/reset-password`, {
+    method: 'PUT',
+    body: JSON.stringify({ password }),
+  });
 }

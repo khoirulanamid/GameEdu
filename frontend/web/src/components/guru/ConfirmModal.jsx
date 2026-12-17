@@ -7,6 +7,8 @@ export default function ConfirmModal({
   itemMeta,
   warningText,
   confirmLabel = 'Hapus',
+  submittingLabel = 'Menghapus...',
+  confirmButtonClass = 'dolan-btn-danger',
   submitting = false,
   onBatal,
   onKonfirmasi,
@@ -52,12 +54,12 @@ export default function ConfirmModal({
           </button>
           <button
             type="button"
-            className="dolan-btn-danger"
+            className={confirmButtonClass}
             onClick={onKonfirmasi}
             disabled={submitting}
             autoFocus
           >
-            {submitting ? 'Menghapus...' : confirmLabel}
+            {submitting ? submittingLabel : confirmLabel}
           </button>
         </div>
       </div>
