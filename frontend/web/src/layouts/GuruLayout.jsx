@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ambilGuru, keluarGuru } from '../services/api.js';
 
@@ -25,8 +25,20 @@ function Logo() {
 
 export default function GuruLayout() {
   const navigate = useNavigate();
-  const guru = ambilGuru();
+  const [guru, setGuru] = useState(() => ambilGuru());
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const perbaruiGuru = (event) => {
+      setGuru(event?.detail ?? ambilGuru());
+    };
+    window.addEventListener('dolan-guru-updated', perbaruiGuru);
+    window.addEventListener('storage', perbaruiGuru);
+    return () => {
+      window.removeEventListener('dolan-guru-updated', perbaruiGuru);
+      window.removeEventListener('storage', perbaruiGuru);
+    };
+  }, []);
 
   function keluar() {
     keluarGuru();

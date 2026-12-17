@@ -89,6 +89,96 @@ Body:
 
 Berhasil (200) mengembalikan token smartboard dan data smartboard. Gagal (404) bila kode tidak ditemukan.
 
+### GET /api/auth/profil
+
+Mengambil profil akun (`guru` atau `admin`) yang sedang login berdasarkan ID dari token JWT. Tidak menerima parameter `guru_id` dari klien dan tidak pernah mengembalikan `password_hash`. Akun berstatus `nonaktif` ditolak (`403`).
+
+Header: `Authorization: Bearer <token>`
+
+Berhasil (`200 OK`):
+
+```json
+{
+  "data": {
+    "id": 1,
+    "nama": "Rahmawati Zahra",
+    "email": "guru@sekolah.sch.id",
+    "mapel": "Matematika",
+    "sekolah": "SMA Negeri 1 Nusantara",
+    "peran": "guru",
+    "status": "aktif",
+    "created_at": "2026-12-10T06:00:00.000Z"
+  },
+  "pesan": "Profil berhasil diambil"
+}
+```
+
+Gagal (`401` / `403`):
+
+```json
+{
+  "data": null,
+  "pesan": "Akun Anda berstatus nonaktif dan tidak dapat mengakses profil"
+}
+```
+
+### PUT /api/auth/profil
+
+Mengubah profil akun pemilik token (`nama`, `mapel`, `sekolah`). Kolom `peran`, `status`, dan `email` tidak dapat diubah melalui endpoint ini, dan upaya mengirim `id` / `guru_id` akun lain ditolak (`403`).
+
+Body:
+
+```json
+{
+  "nama": "Rahmawati Zahra, S.Pd.",
+  "mapel": "Matematika",
+  "sekolah": "SMA Negeri 1 Nusantara"
+}
+```
+
+Berhasil (`200 OK`): mengembalikan objek profil terbaru (tanpa `password_hash`) dengan `pesan: "Profil berhasil diperbarui"`.
+
+Gagal (`400 Bad Request` — validasi / mencoba ubah `peran`/`status`/`email`):
+
+```json
+{
+  "data": null,
+  "pesan": "Peran, status, email, dan kata sandi tidak dapat diubah lewat endpoint profil"
+}
+```
+
+### PUT /api/auth/ganti-password
+
+Mengganti kata sandi akun pemilik token setelah memverifikasi kata sandi lama terhadap `password_hash` di database. Kata sandi baru minimal 6 karakter, harus sama dengan konfirmasi, dan tidak boleh sama dengan kata sandi lama.
+
+Body:
+
+```json
+{
+  "passwordLama": "<kata-sandi-lama>",
+  "passwordBaru": "<kata-sandi-baru>",
+  "konfirmasiPassword": "<kata-sandi-baru>"
+}
+```
+
+Berhasil (`200 OK`):
+
+```json
+{
+  "data": { "diperbarui": true },
+  "pesan": "Kata sandi berhasil diperbarui"
+}
+```
+
+Gagal (`400 Bad Request`):
+
+```json
+{
+  "data": null,
+  "pesan": "Kata sandi lama tidak sesuai"
+}
+```
+
 ## Sesi
 
 Semua endpoint sesi wajib token guru. Guru hanya dapat melihat dan mengubah sesi miliknya. Kuis dan kelas yang dipilih juga harus milik guru tersebut.

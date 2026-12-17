@@ -1,8 +1,32 @@
 import * as Guru from '../models/guru.model.js';
 import * as Smartboard from '../models/smartboard.model.js';
 import { HttpError } from '../utils/httpError.js';
-import { cocokPassword } from '../utils/password.js';
+import { cocokPassword, hashPassword } from '../utils/password.js';
 import { buatToken } from '../utils/token.js';
+
+function formatProfil(guru) {
+  return {
+    id: guru.id,
+    nama: guru.nama,
+    email: guru.email,
+    mapel: guru.mapel ?? '',
+    sekolah: guru.sekolah ?? '',
+    peran: guru.peran || 'guru',
+    status: guru.status || 'aktif',
+    created_at: guru.created_at,
+  };
+}
+
+function pastikanTidakManipulasiId(req, guruIdToken) {
+  const kandidat = [req.body?.id, req.body?.guru_id, req.body?.guruId, req.query?.guru_id, req.query?.guruId];
+  for (const nilai of kandidat) {
+    if (nilai !== undefined && nilai !== null && String(nilai).trim() !== '') {
+      if (Number(nilai) !== Number(guruIdToken)) {
+        throw new HttpError(403, 'Tidak dapat mengakses atau mengubah profil akun lain');
+      }
+    }
+  }
+}
 
 export async function loginGuru(req, res, next) {
   try {
@@ -59,6 +83,134 @@ export async function pairingSmartboard(req, res, next) {
         },
       },
       pesan: 'Smartboard berhasil terhubung',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function ambilProfil(req, res, next) {
+  try {
+    const guru = await Guru.cariGuruDariId(req.guru.id);
+    if (!guru) {
+      throw new HttpError(404, 'Akun guru tidak ditemukan');
+    }
+    if (guru.status !== 'aktif') {
+      throw new HttpError(403, 'Akun Anda berstatus nonaktif dan tidak dapat mengakses profil');
+    }
+
+    return res.json({
+      data: formatProfil(guru),
+      pesan: 'Profil berhasil diambil',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function ubahProfil(req, res, next) {
+  try {
+    pastikanTidakManipulasiId(req, req.guru.id);
+
+    const body = req.body ?? {};
+    const fieldTerlarang = ['peran', 'status', 'email', 'password', 'password_hash'];
+    for (const field of fieldTerlarang) {
+      if (body[field] !== undefined) {
+        throw new HttpError(400, 'Peran, status, email, dan kata sandi tidak dapat diubah lewat endpoint profil');
+      }
+    }
+
+    const guruSaatIni = await Guru.cariGuruDariId(req.guru.id);
+    if (!guruSaatIni) {
+      throw new HttpError(404, 'Akun guru tidak ditemukan');
+    }
+    if (guruSaatIni.status !== 'aktif') {
+      throw new HttpError(403, 'Akun Anda berstatus nonaktif dan tidak dapat mengubah profil');
+    }
+
+    const nama = typeof body.nama === 'string' ? body.nama.trim() : '';
+    if (!nama) {
+      throw new HttpError(400, 'Nama lengkap wajib diisi');
+    }
+    if (nama.length > 100) {
+      throw new HttpError(400, 'Nama lengkap maksimal 100 karakter');
+    }
+
+    if (body.mapel !== undefined && body.mapel !== null && typeof body.mapel !== 'string') {
+      throw new HttpError(400, 'Mata pelajaran harus berupa teks');
+    }
+    const mapel = typeof body.mapel === 'string' ? body.mapel.trim() : '';
+    if (mapel.length > 60) {
+      throw new HttpError(400, 'Mata pelajaran maksimal 60 karakter');
+    }
+
+    if (body.sekolah !== undefined && body.sekolah !== null && typeof body.sekolah !== 'string') {
+      throw new HttpError(400, 'Nama sekolah harus berupa teks');
+    }
+    const sekolah = typeof body.sekolah === 'string' ? body.sekolah.trim() : '';
+    if (sekolah.length > 120) {
+      throw new HttpError(400, 'Nama sekolah maksimal 120 karakter');
+    }
+
+    const terbaru = await Guru.ubahProfilGuru(req.guru.id, {
+      nama,
+      mapel: mapel || null,
+      sekolah: sekolah || null,
+    });
+
+    return res.json({
+      data: formatProfil(terbaru),
+      pesan: 'Profil berhasil diperbarui',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function gantiPassword(req, res, next) {
+  try {
+    pastikanTidakManipulasiId(req, req.guru.id);
+
+    const body = req.body ?? {};
+    const passwordLama = String(body.passwordLama ?? body.password_lama ?? '');
+    const passwordBaru = String(body.passwordBaru ?? body.password_baru ?? '');
+    const konfirmasiPassword = String(
+      body.konfirmasiPassword ?? body.konfirmasi_password ?? '',
+    );
+
+    if (!passwordLama || !passwordBaru || !konfirmasiPassword) {
+      throw new HttpError(400, 'Kata sandi lama, kata sandi baru, dan konfirmasi wajib diisi');
+    }
+    if (passwordBaru.length < 6) {
+      throw new HttpError(400, 'Kata sandi baru minimal 6 karakter');
+    }
+    if (passwordBaru.length > 100) {
+      throw new HttpError(400, 'Kata sandi baru maksimal 100 karakter');
+    }
+    if (passwordBaru !== konfirmasiPassword) {
+      throw new HttpError(400, 'Konfirmasi kata sandi baru tidak sama');
+    }
+    if (passwordBaru === passwordLama) {
+      throw new HttpError(400, 'Kata sandi baru tidak boleh sama dengan kata sandi lama');
+    }
+
+    const guru = await Guru.cariGuruDenganPasswordDariId(req.guru.id);
+    if (!guru) {
+      throw new HttpError(404, 'Akun guru tidak ditemukan');
+    }
+    if (guru.status !== 'aktif') {
+      throw new HttpError(403, 'Akun Anda berstatus nonaktif dan tidak dapat mengganti kata sandi');
+    }
+    if (!cocokPassword(passwordLama, guru.password_hash)) {
+      throw new HttpError(400, 'Kata sandi lama tidak sesuai');
+    }
+
+    const passwordHashBaru = hashPassword(passwordBaru);
+    await Guru.ubahPasswordGuru(req.guru.id, passwordHashBaru);
+
+    return res.json({
+      data: { diperbarui: true },
+      pesan: 'Kata sandi berhasil diperbarui',
     });
   } catch (error) {
     return next(error);

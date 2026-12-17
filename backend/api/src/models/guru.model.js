@@ -2,11 +2,54 @@ import { db } from '../config/db.js';
 
 export async function cariGuruDariEmail(email) {
   const [baris] = await db.execute(
-    `SELECT id, nama, email, password_hash, mapel, sekolah, created_at
+    `SELECT id, nama, email, password_hash, mapel, sekolah, peran, status, created_at
      FROM guru
      WHERE email = :email
      LIMIT 1`,
     { email },
   );
   return baris[0] || null;
+}
+
+export async function cariGuruDariId(id) {
+  const [baris] = await db.execute(
+    `SELECT id, nama, email, mapel, sekolah, peran, status, created_at
+     FROM guru
+     WHERE id = :id
+     LIMIT 1`,
+    { id },
+  );
+  return baris[0] || null;
+}
+
+export async function cariGuruDenganPasswordDariId(id) {
+  const [baris] = await db.execute(
+    `SELECT id, nama, email, password_hash, mapel, sekolah, peran, status, created_at
+     FROM guru
+     WHERE id = :id
+     LIMIT 1`,
+    { id },
+  );
+  return baris[0] || null;
+}
+
+export async function ubahProfilGuru(id, { nama, mapel, sekolah }) {
+  await db.execute(
+    `UPDATE guru
+     SET nama = :nama,
+         mapel = :mapel,
+         sekolah = :sekolah
+     WHERE id = :id`,
+    { id, nama, mapel, sekolah },
+  );
+  return cariGuruDariId(id);
+}
+
+export async function ubahPasswordGuru(id, passwordHash) {
+  await db.execute(
+    `UPDATE guru
+     SET password_hash = :passwordHash
+     WHERE id = :id`,
+    { id, passwordHash },
+  );
 }
