@@ -12,11 +12,12 @@ export function wajibPeran(peran) {
 
       const payload = verifikasiToken(token);
       if (payload.peran !== peran) {
-        throw new HttpError(403, 'Token tidak punya akses ke endpoint ini');
+        throw new HttpError(403, peran === 'admin' ? 'Akses khusus admin' : 'Token tidak punya akses ke endpoint ini');
       }
 
       req.auth = payload;
-      if (peran === 'guru') req.guru = { id: payload.sub };
+      if (peran === 'guru') req.guru = { id: payload.sub, peran: payload.peran };
+      if (peran === 'admin') req.admin = { id: payload.sub, peran: payload.peran };
       if (peran === 'siswa') req.siswa = { id: payload.sub };
       if (peran === 'smartboard') req.smartboard = { id: payload.sub };
       return next();

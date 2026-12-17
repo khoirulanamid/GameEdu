@@ -14,11 +14,28 @@ import PengaturanPage from './pages/guru/PengaturanPage.jsx';
 import FormSesiPage from './pages/guru/FormSesiPage.jsx';
 import LoginPage from './pages/guru/LoginPage.jsx';
 import SesiGamePage from './pages/guru/SesiGamePage.jsx';
-import { ambilTokenGuru, ambilTokenSmartboard } from './services/api.js';
+import { ambilGuru, ambilTokenGuru, ambilTokenSmartboard } from './services/api.js';
 
 function WajibLoginGuru({ children }) {
   if (!ambilTokenGuru()) return <Navigate to="/login" replace />;
   return children;
+}
+
+function WajibAdmin({ children }) {
+  if (!ambilTokenGuru()) return <Navigate to="/login" replace />;
+  if (ambilGuru()?.peran !== 'admin') {
+    return <Navigate to="/guru" replace state={{ pesan: 'Halaman itu khusus admin.' }} />;
+  }
+  return children;
+}
+
+function HalamanAdminMenunggu() {
+  return (
+    <section className="dolan-page">
+      <h1>Kelola Guru</h1>
+      <p>Halaman kelola guru sedang dikerjakan. Akses admin sudah aktif.</p>
+    </section>
+  );
 }
 
 function WajibPairingSmartboard({ children }) {
@@ -46,6 +63,14 @@ export default function Router() {
         <Route path="kelas" element={<KelasSiswaPage />} />
         <Route path="laporan" element={<LaporanPage />} />
         <Route path="pengaturan" element={<PengaturanPage />} />
+        <Route
+          path="admin/guru"
+          element={
+            <WajibAdmin>
+              <HalamanAdminMenunggu />
+            </WajibAdmin>
+          }
+        />
         <Route path="sesi" element={<SesiGamePage />} />
         <Route path="sesi/baru" element={<FormSesiPage />} />
         <Route path="sesi/:id/edit" element={<FormSesiPage />} />

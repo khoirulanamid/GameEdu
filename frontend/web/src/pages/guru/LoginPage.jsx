@@ -14,8 +14,8 @@ export default function LoginPage() {
     setError('');
     setMemproses(true);
     try {
-      await loginGuru(email, password);
-      navigate('/guru', { replace: true });
+      const data = await loginGuru(email, password);
+      navigate(data.guru?.peran === 'admin' ? '/guru/admin/guru' : '/guru', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -40,8 +40,8 @@ export default function LoginPage() {
             <span className="brand-subtitle">Dashboard Guru</span>
           </span>
         </div>
-        <h1>Masuk sebagai guru</h1>
-        <p>Gunakan akun guru yang dibuat melalui data awal database.</p>
+        <h1>Masuk ke GameEdu</h1>
+        <p>Gunakan akun admin atau guru yang terdaftar.</p>
         <form onSubmit={submit} className="form">
           <label>
             Email
