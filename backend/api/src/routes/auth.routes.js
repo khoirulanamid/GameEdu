@@ -1,9 +1,19 @@
 import { Router } from 'express';
-import { loginGuru, pairingSmartboard } from '../controllers/auth.controller.js';
+import {
+  ambilProfil,
+  gantiPassword,
+  loginGuru,
+  pairingSmartboard,
+  ubahProfil,
+} from '../controllers/auth.controller.js';
+import { authProfil } from '../middleware/authProfil.js';
 
 const router = Router();
 
 router.post('/login', loginGuru);
 router.post('/pairing', pairingSmartboard);
+router.get('/profil', authProfil, ambilProfil);
+router.put('/profil', authProfil, ubahProfil);
+router.put('/ganti-password', authProfil, gantiPassword);
 
 export default router;

@@ -5,8 +5,8 @@ import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
 
 const mode = process.argv[2] || 'migrate';
-if (!['migrate', 'seed'].includes(mode)) {
-  throw new Error('Mode harus migrate atau seed');
+if (!['migrate', 'migrate-akun', 'seed'].includes(mode)) {
+  throw new Error('Mode harus migrate, migrate-akun, atau seed');
 }
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -17,6 +17,64 @@ dotenv.config({ path: path.join(apiDir, '.env') });
 const database = process.env.DB_NAME || 'dolan';
 if (!/^[A-Za-z0-9_]+$/.test(database)) {
   throw new Error('DB_NAME hanya boleh berisi huruf, angka, dan garis bawah');
+}
+
+async function hitungDataPenting(connection, dbName) {
+  const tabelTarget = ['guru', 'kelas', 'kuis', 'sesi'];
+  const [adaTabel] = await connection.query(
+    `SELECT TABLE_NAME
+     FROM INFORMATION_SCHEMA.TABLES
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ('guru', 'kelas', 'kuis', 'sesi')`,
+    [dbName],
+  );
+  const setTabel = new Set(adaTabel.map((row) => row.TABLE_NAME));
+  const hasil = {};
+  for (const nama of tabelTarget) {
+    if (!setTabel.has(nama)) {
+      hasil[nama] = null;
+      continue;
+    }
+    const [rows] = await connection.query(`SELECT COUNT(*) AS jumlah FROM \`${nama}\``);
+    hasil[nama] = Number(rows[0]?.jumlah ?? 0);
+  }
+  return hasil;
+}
+
+async function jalankanMigrasiAkunGuru(connection, dbName) {
+  const [kolomRows] = await connection.query(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'guru' AND COLUMN_NAME IN ('peran', 'status')`,
+    [dbName],
+  );
+  const kolomAda = new Set(kolomRows.map((row) => row.COLUMN_NAME));
+  const perubahan = [];
+
+  if (!kolomAda.has('peran')) {
+    await connection.query(
+      "ALTER TABLE guru ADD COLUMN peran ENUM('admin', 'guru') NOT NULL DEFAULT 'guru' AFTER sekolah",
+    );
+    perubahan.push('peran');
+  }
+
+  if (!kolomAda.has('status')) {
+    await connection.query(
+      "ALTER TABLE guru ADD COLUMN status ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif' AFTER peran",
+    );
+    perubahan.push('status');
+  }
+
+  await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
+  await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");
+  await connection.query(
+    "UPDATE guru SET peran = 'admin', status = 'aktif' WHERE email = 'admin@sekolah.sch.id'",
+  );
+
+  if (perubahan.length > 0) {
+    console.log(`Migrasi kolom guru selesai: kolom [${perubahan.join(', ')}] ditambahkan.`);
+  } else {
+    console.log('Migrasi kolom guru dilewati: kolom peran dan status sudah ada.');
+  }
 }
 
 const connection = await mysql.createConnection({
@@ -34,13 +92,27 @@ try {
   await connection.query(`USE \`${database}\``);
 
   if (mode === 'migrate') {
+    const sebelum = await hitungDataPenting(connection, database);
     const schemaFile = await readFile(path.join(rootDir, 'sql', 'schema.sql'), 'utf8');
     const schema = schemaFile
       .replace(/CREATE DATABASE IF NOT EXISTS\s+\w+[^;]*;/i, '')
       .replace(/^\s*USE\s+\w+\s*;/im, '');
     await connection.query(schema);
+    await jalankanMigrasiAkunGuru(connection, database);
+    const sesudah = await hitungDataPenting(connection, database);
     const [tables] = await connection.query('SHOW TABLES');
     console.log(`Migrate selesai: database ${database}, ${tables.length} tabel siap.`);
+    console.log(`Ringkasan baris sebelum: ${JSON.stringify(sebelum)}`);
+    console.log(`Ringkasan baris sesudah: ${JSON.stringify(sesudah)}`);
+  } else if (mode === 'migrate-akun') {
+    const sebelum = await hitungDataPenting(connection, database);
+    if (sebelum.guru === null) {
+      throw new Error(`Tabel guru belum ditemukan di database ${database}. Jalankan db:migrate terlebih dahulu.`);
+    }
+    await jalankanMigrasiAkunGuru(connection, database);
+    const sesudah = await hitungDataPenting(connection, database);
+    console.log(`Ringkasan baris sebelum: ${JSON.stringify(sebelum)}`);
+    console.log(`Ringkasan baris sesudah: ${JSON.stringify(sesudah)}`);
   } else {
     const [rows] = await connection.query('SELECT COUNT(*) AS jumlah FROM guru');
     if (rows[0].jumlah > 0) {

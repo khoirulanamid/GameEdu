@@ -22,6 +22,7 @@
     "build:smartboard": "npm run build --workspace=@gameedu/smartboard",
     "build:mobile": "npm run build --workspace=@gameedu/mobile",
     "db:migrate": "npm run db:migrate --workspace=@dolan/api",
+    "db:migrate:akun": "npm run db:migrate:akun --workspace=@dolan/api",
     "db:seed": "npm run db:seed --workspace=@dolan/api",
     "db:setup": "npm run db:migrate && npm run db:seed"
   }

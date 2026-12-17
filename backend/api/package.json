@@ -14,6 +14,7 @@
     "start": "node src/index.js",
     "test": "node --test test/*.test.js",
     "db:migrate": "node scripts/migrate.js migrate",
+    "db:migrate:akun": "node scripts/migrate.js migrate-akun",
     "db:seed": "node scripts/migrate.js seed"
   },
   "type": "module",

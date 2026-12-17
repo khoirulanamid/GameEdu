@@ -1,37 +1,60 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ambilGuru,
+  ambilProfilGuru,
+  gantiPasswordGuru,
+  ubahProfilGuru,
+} from '../../services/api.js';
 import '../../styles/kelas-laporan.css';
 
-function bacaProfilGuruDasar() {
-  try {
-    const tersimpan = JSON.parse(localStorage.getItem('dolan-guru') ?? 'null');
-    if (tersimpan && typeof tersimpan === 'object') {
-      return {
-        nama: tersimpan.nama ?? 'Rahmawati Zahra',
-        email: tersimpan.email ?? 'guru@sekolah.sch.id',
-        mapel: tersimpan.mapel ?? 'Matematika',
-        sekolah: tersimpan.sekolah ?? 'SMA Negeri 1 Nusantara',
-      };
-    }
-  } catch {
-    // abaikan jika JSON tidak valid
-  }
-  return {
-    nama: 'Rahmawati Zahra',
-    email: 'guru@sekolah.sch.id',
-    mapel: 'Matematika',
-    sekolah: 'SMA Negeri 1 Nusantara',
-  };
-}
-
 function ambilInisial(nama) {
-  const bagian = String(nama ?? '').trim().split(/\s+/).filter(Boolean);
+  const bagian = String(nama ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (bagian.length === 0) return 'GR';
   if (bagian.length === 1) return bagian[0].slice(0, 2).toUpperCase();
   return `${bagian[0][0]}${bagian[1][0]}`.toUpperCase();
 }
 
+function labelPeran(peran) {
+  return peran === 'admin' ? 'Admin' : 'Guru';
+}
+
+function labelStatus(status) {
+  return status === 'nonaktif' ? 'Nonaktif' : 'Aktif';
+}
+
 export default function PengaturanPage() {
-  const [profil] = useState(() => bacaProfilGuruDasar());
+  const [profil, setProfil] = useState(() => {
+    const tersimpan = ambilGuru();
+    return {
+      nama: tersimpan?.nama ?? '',
+      email: tersimpan?.email ?? '',
+      mapel: tersimpan?.mapel ?? '',
+      sekolah: tersimpan?.sekolah ?? '',
+      peran: tersimpan?.peran ?? 'guru',
+      status: tersimpan?.status ?? 'aktif',
+    };
+  });
+
+  const [nama, setNama] = useState(profil.nama);
+  const [mapel, setMapel] = useState(profil.mapel);
+  const [sekolah, setSekolah] = useState(profil.sekolah);
+  const [memuatProfil, setMemuatProfil] = useState(true);
+  const [errorMuat, setErrorMuat] = useState('');
+
+  const [menyimpanProfil, setMenyimpanProfil] = useState(false);
+  const [pesanProfil, setPesanProfil] = useState('');
+  const [errorProfil, setErrorProfil] = useState('');
+
+  const [passwordLama, setPasswordLama] = useState('');
+  const [passwordBaru, setPasswordBaru] = useState('');
+  const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
+  const [menyimpanPassword, setMenyimpanPassword] = useState(false);
+  const [pesanPassword, setPesanPassword] = useState('');
+  const [errorPassword, setErrorPassword] = useState('');
+
   const [preferensi, setPreferensi] = useState(() => {
     try {
       const saved = JSON.parse(
@@ -48,19 +71,150 @@ export default function PengaturanPage() {
       efekSuara: true,
     };
   });
-  const [pesan, setPesan] = useState('');
+  const [pesanPreferensi, setPesanPreferensi] = useState('');
+
+  const muatProfil = useCallback(async () => {
+    setMemuatProfil(true);
+    setErrorMuat('');
+    try {
+      const data = await ambilProfilGuru();
+      setProfil(data);
+      setNama(data.nama ?? '');
+      setMapel(data.mapel ?? '');
+      setSekolah(data.sekolah ?? '');
+    } catch (err) {
+      setErrorMuat(err.message || 'Gagal memuat profil akun dari server.');
+    } finally {
+      setMemuatProfil(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    muatProfil();
+  }, [muatProfil]);
+
+  const handleSimpanProfil = async (event) => {
+    event.preventDefault();
+    setPesanProfil('');
+    setErrorProfil('');
+
+    const namaTrim = nama.trim();
+    const mapelTrim = mapel.trim();
+    const sekolahTrim = sekolah.trim();
+
+    if (!namaTrim) {
+      setErrorProfil('Nama lengkap wajib diisi.');
+      return;
+    }
+    if (namaTrim.length > 100) {
+      setErrorProfil('Nama lengkap maksimal 100 karakter.');
+      return;
+    }
+    if (mapelTrim.length > 60) {
+      setErrorProfil('Mata pelajaran maksimal 60 karakter.');
+      return;
+    }
+    if (sekolahTrim.length > 120) {
+      setErrorProfil('Nama sekolah maksimal 120 karakter.');
+      return;
+    }
+
+    setMenyimpanProfil(true);
+    try {
+      const terbaru = await ubahProfilGuru({
+        nama: namaTrim,
+        mapel: mapelTrim,
+        sekolah: sekolahTrim,
+      });
+      setProfil(terbaru);
+      setNama(terbaru.nama ?? '');
+      setMapel(terbaru.mapel ?? '');
+      setSekolah(terbaru.sekolah ?? '');
+      setPesanProfil('Profil akun berhasil diperbarui.');
+    } catch (err) {
+      setErrorProfil(err.message || 'Gagal menyimpan perubahan profil.');
+    } finally {
+      setMenyimpanProfil(false);
+    }
+  };
+
+  const resetFieldPassword = () => {
+    setPasswordLama('');
+    setPasswordBaru('');
+    setKonfirmasiPassword('');
+  };
+
+  const handleGantiPassword = async (event) => {
+    event.preventDefault();
+    setPesanPassword('');
+    setErrorPassword('');
+
+    if (!passwordLama || !passwordBaru || !konfirmasiPassword) {
+      setErrorPassword('Kata sandi lama, kata sandi baru, dan konfirmasi wajib diisi.');
+      resetFieldPassword();
+      return;
+    }
+    if (passwordBaru.length < 6) {
+      setErrorPassword('Kata sandi baru minimal 6 karakter.');
+      resetFieldPassword();
+      return;
+    }
+    if (passwordBaru.length > 100) {
+      setErrorPassword('Kata sandi baru maksimal 100 karakter.');
+      resetFieldPassword();
+      return;
+    }
+    if (passwordBaru !== konfirmasiPassword) {
+      setErrorPassword('Konfirmasi kata sandi baru tidak sama.');
+      resetFieldPassword();
+      return;
+    }
+    if (passwordBaru === passwordLama) {
+      setErrorPassword('Kata sandi baru tidak boleh sama dengan kata sandi lama.');
+      resetFieldPassword();
+      return;
+    }
+
+    setMenyimpanPassword(true);
+    try {
+      await gantiPasswordGuru({
+        passwordLama,
+        passwordBaru,
+        konfirmasiPassword,
+      });
+      setPesanPassword('Kata sandi berhasil diperbarui.');
+    } catch (err) {
+      setErrorPassword(err.message || 'Gagal mengganti kata sandi.');
+    } finally {
+      resetFieldPassword();
+      setMenyimpanPassword(false);
+    }
+  };
 
   const simpanPreferensiLokal = (berikutnya) => {
     setPreferensi(berikutnya);
     localStorage.setItem('dolan-preferensi-lokal', JSON.stringify(berikutnya));
-    setPesan('Preferensi tampilan lokal disimpan.');
+    setPesanPreferensi('Preferensi tampilan lokal disimpan.');
   };
 
   return (
     <div>
       <h1 className="pengaturan-page-title">Pengaturan</h1>
 
-      {pesan && (
+      {errorMuat && (
+        <div className="form-error" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+          <span>{errorMuat}</span>
+          <button
+            type="button"
+            className="btn-secondary btn-sm-form"
+            onClick={muatProfil}
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
+      {pesanPreferensi && (
         <div
           className="card"
           role="status"
@@ -72,11 +226,11 @@ export default function PengaturanPage() {
             alignItems: 'center',
           }}
         >
-          <span>{pesan}</span>
+          <span>{pesanPreferensi}</span>
           <button
             type="button"
             className="btn-secondary btn-sm-form"
-            onClick={() => setPesan('')}
+            onClick={() => setPesanPreferensi('')}
           >
             Tutup
           </button>
@@ -84,73 +238,310 @@ export default function PengaturanPage() {
       )}
 
       <div className="pengaturan-stack">
-        <section className="card pengaturan-card">
+        <section className="card pengaturan-card" aria-labelledby="judul-profil-guru">
           <div className="pengaturan-card-header">
-            <h2 className="pengaturan-section-title">Profil guru</h2>
+            <h2 id="judul-profil-guru" className="pengaturan-section-title">
+              Profil akun
+            </h2>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="badge badge-materi">
+                Peran: {labelPeran(profil.peran)}
+              </span>
+              <span className="badge">
+                Status: {labelStatus(profil.status)}
+              </span>
+            </div>
           </div>
 
-          <div className="profil-avatar-row">
-            <div className="profil-avatar" aria-hidden="true">
-              {ambilInisial(profil.nama)}
-            </div>
-            <div>
-              <div style={{ fontWeight: 700 }}>{profil.nama}</div>
-              <div style={{ fontSize: '0.88rem', opacity: 0.75 }}>
-                {profil.email}
+          {memuatProfil ? (
+            <p className="page-subtitle" style={{ marginBottom: '12px' }}>
+              Memuat profil akun...
+            </p>
+          ) : (
+            <>
+              <div className="profil-avatar-row">
+                <div className="profil-avatar" aria-hidden="true">
+                  {ambilInisial(profil.nama)}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700 }}>
+                    {profil.nama || 'Pengguna DOLAN'}
+                  </div>
+                  <div style={{ fontSize: '0.88rem', opacity: 0.75 }}>
+                    {profil.email || '-'}
+                  </div>
+                </div>
+              </div>
+
+              <form onSubmit={handleSimpanProfil}>
+                <div className="form-grid-2">
+                  <div className="form-field">
+                    <label className="form-label" htmlFor="profil-nama">
+                      Nama lengkap
+                    </label>
+                    <input
+                      id="profil-nama"
+                      type="text"
+                      className="form-input"
+                      maxLength={100}
+                      value={nama}
+                      onChange={(e) => {
+                        setNama(e.target.value);
+                        setErrorProfil('');
+                        setPesanProfil('');
+                      }}
+                      disabled={menyimpanProfil}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label" htmlFor="profil-email">
+                      Email (hanya baca)
+                    </label>
+                    <input
+                      id="profil-email"
+                      type="email"
+                      className="form-input"
+                      value={profil.email}
+                      readOnly
+                      aria-readonly="true"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label" htmlFor="profil-mapel">
+                      Mata pelajaran
+                    </label>
+                    <input
+                      id="profil-mapel"
+                      type="text"
+                      className="form-input"
+                      maxLength={60}
+                      value={mapel}
+                      onChange={(e) => {
+                        setMapel(e.target.value);
+                        setErrorProfil('');
+                        setPesanProfil('');
+                      }}
+                      disabled={menyimpanProfil}
+                      placeholder="Contoh: Matematika"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label" htmlFor="profil-sekolah">
+                      Sekolah
+                    </label>
+                    <input
+                      id="profil-sekolah"
+                      type="text"
+                      className="form-input"
+                      maxLength={120}
+                      value={sekolah}
+                      onChange={(e) => {
+                        setSekolah(e.target.value);
+                        setErrorProfil('');
+                        setPesanProfil('');
+                      }}
+                      disabled={menyimpanProfil}
+                      placeholder="Contoh: SMA Negeri 1 Nusantara"
+                    />
+                  </div>
+
+                  <div className="form-field" style={{ marginBottom: 0 }}>
+                    <label className="form-label" htmlFor="profil-peran">
+                      Peran akun (hanya baca)
+                    </label>
+                    <input
+                      id="profil-peran"
+                      type="text"
+                      className="form-input"
+                      value={labelPeran(profil.peran)}
+                      readOnly
+                      aria-readonly="true"
+                    />
+                  </div>
+
+                  <div className="form-field" style={{ marginBottom: 0 }}>
+                    <label className="form-label" htmlFor="profil-status">
+                      Status akun (hanya baca)
+                    </label>
+                    <input
+                      id="profil-status"
+                      type="text"
+                      className="form-input"
+                      value={labelStatus(profil.status)}
+                      readOnly
+                      aria-readonly="true"
+                    />
+                  </div>
+                </div>
+
+                {errorProfil && (
+                  <p
+                    className="form-error"
+                    role="alert"
+                    style={{ marginTop: '14px', marginBottom: 0 }}
+                  >
+                    {errorProfil}
+                  </p>
+                )}
+
+                {pesanProfil && (
+                  <div
+                    role="status"
+                    style={{
+                      marginTop: '14px',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
+                      background: '#dcfce7',
+                      color: '#166534',
+                      fontWeight: 600,
+                      fontSize: '0.88rem',
+                    }}
+                  >
+                    {pesanProfil}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    marginTop: '16px',
+                  }}
+                >
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    disabled={menyimpanProfil}
+                  >
+                    {menyimpanProfil ? 'Menyimpan...' : 'Simpan profil'}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+        </section>
+
+        <section className="card pengaturan-card" aria-labelledby="judul-ganti-sandi">
+          <div className="pengaturan-card-header">
+            <h2 id="judul-ganti-sandi" className="pengaturan-section-title">
+              Ganti kata sandi
+            </h2>
+          </div>
+
+          <form onSubmit={handleGantiPassword}>
+            <div className="form-grid-2">
+              <div className="form-field">
+                <label className="form-label" htmlFor="password-lama">
+                  Kata sandi lama
+                </label>
+                <input
+                  id="password-lama"
+                  type="password"
+                  className="form-input"
+                  value={passwordLama}
+                  onChange={(e) => {
+                    setPasswordLama(e.target.value);
+                    setErrorPassword('');
+                    setPesanPassword('');
+                  }}
+                  autoComplete="current-password"
+                  disabled={menyimpanPassword}
+                  required
+                />
+              </div>
+
+              <div className="form-field">
+                <label className="form-label" htmlFor="password-baru">
+                  Kata sandi baru
+                </label>
+                <input
+                  id="password-baru"
+                  type="password"
+                  className="form-input"
+                  value={passwordBaru}
+                  onChange={(e) => {
+                    setPasswordBaru(e.target.value);
+                    setErrorPassword('');
+                    setPesanPassword('');
+                  }}
+                  autoComplete="new-password"
+                  minLength={6}
+                  maxLength={100}
+                  disabled={menyimpanPassword}
+                  required
+                />
+              </div>
+
+              <div className="form-field" style={{ marginBottom: 0 }}>
+                <label className="form-label" htmlFor="password-konfirmasi">
+                  Konfirmasi kata sandi baru
+                </label>
+                <input
+                  id="password-konfirmasi"
+                  type="password"
+                  className="form-input"
+                  value={konfirmasiPassword}
+                  onChange={(e) => {
+                    setKonfirmasiPassword(e.target.value);
+                    setErrorPassword('');
+                    setPesanPassword('');
+                  }}
+                  autoComplete="new-password"
+                  minLength={6}
+                  maxLength={100}
+                  disabled={menyimpanPassword}
+                  required
+                />
               </div>
             </div>
-          </div>
 
-          <div className="form-grid-2">
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="profil-nama">
-                Nama lengkap
-              </label>
-              <input
-                id="profil-nama"
-                className="form-input"
-                value={profil.nama}
-                readOnly
-              />
-            </div>
+            {errorPassword && (
+              <p
+                className="form-error"
+                role="alert"
+                style={{ marginTop: '14px', marginBottom: 0 }}
+              >
+                {errorPassword}
+              </p>
+            )}
 
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="profil-email">
-                Email
-              </label>
-              <input
-                id="profil-email"
-                type="email"
-                className="form-input"
-                value={profil.email}
-                readOnly
-              />
-            </div>
+            {pesanPassword && (
+              <div
+                role="status"
+                style={{
+                  marginTop: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
+                  background: '#dcfce7',
+                  color: '#166534',
+                  fontWeight: 600,
+                  fontSize: '0.88rem',
+                }}
+              >
+                {pesanPassword}
+              </div>
+            )}
 
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="profil-mapel">
-                Mapel utama
-              </label>
-              <input
-                id="profil-mapel"
-                className="form-input"
-                value={profil.mapel}
-                readOnly
-              />
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                marginTop: '16px',
+              }}
+            >
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={menyimpanPassword}
+              >
+                {menyimpanPassword ? 'Menyimpan...' : 'Simpan kata sandi'}
+              </button>
             </div>
-
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="profil-sekolah">
-                Sekolah
-              </label>
-              <input
-                id="profil-sekolah"
-                className="form-input"
-                value={profil.sekolah}
-                readOnly
-              />
-            </div>
-          </div>
+          </form>
         </section>
 
         <section className="card pengaturan-card">

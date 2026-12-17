@@ -339,8 +339,12 @@ npm install
 cp backend/api/.env.example backend/api/.env
 cp frontend/web/.env.example frontend/web/.env
 
-# Buat database + 12 tabel dan isi data awal
+# Buat database baru + 12 tabel dan isi data awal
 npm run db:setup
+
+# Atau jika database lama sudah berisi data (menambah kolom peran & status tanpa menghapus data):
+npm run db:migrate:akun
+# Alternatif SQL manual di MySQL: mysql -u root -p dolan < sql/migration-admin-akun-guru.sql
 
 # Terminal pertama: backend
 npm run dev:backend
@@ -352,7 +356,10 @@ npm run dev:web
 Buka `http://localhost:5173/login` untuk guru dan
 `http://localhost:5173/arena` untuk smartboard.
 
-Akun contoh: `guru@sekolah.sch.id` / `password`.
+Akun contoh dibuat oleh `npm run db:seed`:
+- Guru contoh (`peran: guru`, `status: aktif`): `guru@sekolah.sch.id` (kata sandi demo disampaikan melalui jalur internal kelompok).
+- Admin contoh (`peran: admin`, `status: aktif`): `admin@sekolah.sch.id` (kata sandi demo disampaikan melalui jalur internal kelompok).
+- Peringatan: wajib mengganti kata sandi, menonaktifkan, atau menghapus akun contoh sebelum aplikasi dipakai produksi.
 
 File `.env` tidak ikut di-push. Isi `DB_HOST`, `DB_PORT`, `DB_USER`,
 `DB_PASS`, dan `DB_NAME` di `backend/api/.env` sesuai MySQL masing-masing.

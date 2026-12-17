@@ -2,10 +2,12 @@
 -- Minimal sesuai dokumen: 1 guru, 2 kelas, 3 kuis, 20 siswa
 -- Ditambah data pendukung (soal, opsi, sesi, peserta_sesi, latihan, jawaban, smartboard)
 
--- 1. Guru (1 guru)
--- Password contoh untuk hash di bawah: "password"
-INSERT INTO guru (id, nama, email, password_hash, mapel, sekolah) VALUES
-  (1, 'Rahmawati Zahra', 'guru@sekolah.sch.id', 'scrypt$e76316e2c3b5e9d8d809ad9d45b6823e$c20c3f3024e3d0d574656c530a00c2ecf412318c257f8d1bd84b18c35c420678290a6baac0de54e13566937349c777250ea4edb9ac8e5c8117560bbfb9a7f303', 'Matematika', 'SMA Negeri 1 Nusantara');
+-- 1. Akun guru dan admin demo (1 guru contoh + 1 admin contoh)
+-- Hash kata sandi dibuat dengan npm run hash-password --workspace=@dolan/api.
+-- Kata sandi demo disampaikan lewat jalur internal kelompok dan wajib diganti sebelum produksi.
+INSERT INTO guru (id, nama, email, password_hash, mapel, sekolah, peran, status) VALUES
+  (1, 'Rahmawati Zahra', 'guru@sekolah.sch.id', 'scrypt$e76316e2c3b5e9d8d809ad9d45b6823e$c20c3f3024e3d0d574656c530a00c2ecf412318c257f8d1bd84b18c35c420678290a6baac0de54e13566937349c777250ea4edb9ac8e5c8117560bbfb9a7f303', 'Matematika', 'SMA Negeri 1 Nusantara', 'guru', 'aktif'),
+  (2, 'Admin GameEdu', 'admin@sekolah.sch.id', 'scrypt$babf5ad391d601a694da1b6a9271a54b$9a5d855fd869b4f905dbf918301d7eaee5a21da6002f20cea8a29fe023fd54a4a8fbdda90786148f4d49c7d6fad9ff2b9f98bf11cbe2c1ecb2fcf2e7a44083ac', NULL, 'SMA Negeri 1 Nusantara', 'admin', 'aktif');
 
 -- 2. Kelas (2 kelas)
 INSERT INTO kelas (id, guru_id, nama, tahun_ajaran, kode_gabung) VALUES

@@ -12,6 +12,23 @@ export function ambilGuru() {
   }
 }
 
+function simpanGuruLokal(guru) {
+  if (!guru || typeof guru !== 'object') return;
+  const aman = {
+    id: guru.id,
+    nama: guru.nama,
+    email: guru.email,
+    mapel: guru.mapel ?? '',
+    sekolah: guru.sekolah ?? '',
+    peran: guru.peran || 'guru',
+    status: guru.status || 'aktif',
+  };
+  localStorage.setItem('dolan-guru', JSON.stringify(aman));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('dolan-guru-updated', { detail: aman }));
+  }
+}
+
 export function keluarGuru() {
   localStorage.removeItem('dolan-token-guru');
   localStorage.removeItem('dolan-guru');
@@ -66,8 +83,38 @@ export async function loginGuru(email, password) {
     null,
   );
   localStorage.setItem('dolan-token-guru', data.token);
-  localStorage.setItem('dolan-guru', JSON.stringify(data.guru));
+  simpanGuruLokal(data.guru);
   return data;
+}
+
+export async function ambilProfilGuru() {
+  const data = await panggil('/auth/profil');
+  simpanGuruLokal(data);
+  return data;
+}
+
+export async function ubahProfilGuru(payload) {
+  const data = await panggil('/auth/profil', {
+    method: 'PUT',
+    body: JSON.stringify({
+      nama: payload.nama,
+      mapel: payload.mapel,
+      sekolah: payload.sekolah,
+    }),
+  });
+  simpanGuruLokal(data);
+  return data;
+}
+
+export async function gantiPasswordGuru(payload) {
+  return panggil('/auth/ganti-password', {
+    method: 'PUT',
+    body: JSON.stringify({
+      passwordLama: payload.passwordLama,
+      passwordBaru: payload.passwordBaru,
+      konfirmasiPassword: payload.konfirmasiPassword,
+    }),
+  });
 }
 
 export async function pairingSmartboard(kodePairing) {
