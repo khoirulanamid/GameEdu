@@ -71,8 +71,8 @@ export async function detailSesiArena(req, res, next) {
       throw new HttpError(403, 'Token smartboard tidak memiliki guruId');
     }
 
-    const sesiId = Number(req.params.id);
-    if (!Number.isInteger(sesiId) || sesiId <= 0) {
+    const sesiId = String(req.params.id || "").trim();
+    if (!sesiId) {
       throw new HttpError(400, 'ID sesi tidak valid');
     }
 

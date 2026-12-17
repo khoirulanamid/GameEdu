@@ -17,8 +17,8 @@ function formatJadwal(value) {
 
 function ruteTemplate(item) {
   return item.template === 'rebut_sawah'
-    ? `/arena/sawah/${item.kode_room}`
-    : `/arena/speed/${item.kode_room}`;
+    ? `/arena/sawah/${item.kodeRoom}`
+    : `/arena/speed/${item.kodeRoom}`;
 }
 
 export default function ArenaBerandaPage() {
