@@ -1,4 +1,4 @@
-import { TIM } from '../../theme/tokens.js';
+import { TIM } from '../theme/tokens.js';
 import SawahPlot from './SawahPlot.jsx';
 import TeamBadge from './TeamBadge.jsx';
 

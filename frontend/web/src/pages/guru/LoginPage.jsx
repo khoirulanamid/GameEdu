@@ -68,7 +68,7 @@ export default function LoginPage() {
             {memproses ? 'Memeriksa…' : 'Masuk'}
           </button>
         </form>
-        <Link className="text-link" to="/arena">Buka arena smartboard</Link>
+        <a className="text-link" href={import.meta.env.VITE_SMARTBOARD_URL || 'http://localhost:5174'}>Buka arena smartboard</a>
       </section>
     </main>
   );

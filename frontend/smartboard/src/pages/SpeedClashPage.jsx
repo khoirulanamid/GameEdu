@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { useArena } from '../../hooks/useArena.js';
-import '../../styles/arena-speed.css';
+import { useArena } from '../hooks/useArena.js';
+import '../styles/arena-speed.css';
 
 const warnaOpsi = ['#a5b4fc', '#fdba74', '#5eead4', '#f9a8d4'];
 
@@ -16,7 +16,7 @@ export default function SpeedClashPage() {
   if (error || !sesi) return (
     <section className="arena-speed">
       <div className="arena-speed-error">{error || 'Sesi tidak ditemukan'}</div>
-      <Link className="arena-speed-back" to="/arena/beranda">Kembali ke Beranda Arena</Link>
+      <Link className="arena-speed-back" to="/beranda">Kembali ke Beranda Arena</Link>
     </section>
   );
 

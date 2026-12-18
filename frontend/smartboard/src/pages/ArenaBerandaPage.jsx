@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ambilSesiArena, keluarSmartboard } from '../../services/api.js';
-import '../../styles/arena-beranda.css';
+import { ambilSesiArena, keluarSmartboard } from '../services/api.js';
+import '../styles/arena-beranda.css';
 
 function namaTemplate(item) {
   return item.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash';
@@ -61,7 +61,7 @@ export default function ArenaBerandaPage() {
   function keluar() {
     keluarSmartboard();
     localStorage.removeItem('dolan-smartboard-keluar-pada');
-    navigate('/arena', { replace: true });
+    navigate('/', { replace: true });
   }
 
   return (

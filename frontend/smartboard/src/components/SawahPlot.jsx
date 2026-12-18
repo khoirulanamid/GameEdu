@@ -1,4 +1,4 @@
-import { TIM } from '../../theme/tokens.js';
+import { TIM } from '../theme/tokens.js';
 
 export default function SawahPlot({ petak, sorot = false }) {
   const pemilik = petak?.timPemilik ? TIM[petak.timPemilik] : null;

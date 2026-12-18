@@ -1,12 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
-import Leaderboard from '../../components/arena/Leaderboard.jsx';
-import OptionTile from '../../components/arena/OptionTile.jsx';
-import RoomCode from '../../components/arena/RoomCode.jsx';
-import SawahBoard from '../../components/arena/SawahBoard.jsx';
-import TeamBadge from '../../components/arena/TeamBadge.jsx';
-import Timer from '../../components/arena/Timer.jsx';
-import { useArena } from '../../hooks/useArena.js';
-import { TIM } from '../../theme/tokens.js';
+import Leaderboard from '../components/Leaderboard.jsx';
+import OptionTile from '../components/OptionTile.jsx';
+import RoomCode from '../components/RoomCode.jsx';
+import SawahBoard from '../components/SawahBoard.jsx';
+import TeamBadge from '../components/TeamBadge.jsx';
+import Timer from '../components/Timer.jsx';
+import { useArena } from '../hooks/useArena.js';
+import { TIM } from '../theme/tokens.js';
 
 function hitungSkorTim(petakSawah, peserta) {
   const skor = { A: 0, B: 0, C: 0, D: 0 };
@@ -65,7 +65,7 @@ export default function RebutSawahPage() {
     return (
       <section className="arena-board">
         <div className="alert error">{error || 'Sesi tidak ditemukan'}</div>
-        <Link className="button ghost" to="/arena/beranda">
+        <Link className="button ghost" to="/beranda">
           Kembali ke Beranda Arena
         </Link>
       </section>
@@ -80,7 +80,7 @@ export default function RebutSawahPage() {
     <section className="arena-board">
       <header className="arena-topbar">
         <div>
-          <Link className="text-link light" to="/arena/beranda">
+          <Link className="text-link light" to="/beranda">
             ← Beranda Arena
           </Link>
           <p className="eyebrow light">Rebut Sawah · {sesi.namaKelas}</p>

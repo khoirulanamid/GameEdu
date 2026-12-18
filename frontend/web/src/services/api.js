@@ -34,23 +34,6 @@ export function keluarGuru() {
   localStorage.removeItem('dolan-guru');
 }
 
-export function ambilTokenSmartboard() {
-  return localStorage.getItem('dolan-token-smartboard');
-}
-
-export function ambilSmartboard() {
-  try {
-    return JSON.parse(localStorage.getItem('dolan-smartboard') || 'null');
-  } catch {
-    return null;
-  }
-}
-
-export function keluarSmartboard() {
-  localStorage.removeItem('dolan-token-smartboard');
-  localStorage.removeItem('dolan-smartboard');
-}
-
 async function panggil(url, opsi = {}, token = ambilTokenGuru(), onUnauthorized = keluarGuru) {
   let response;
   try {
@@ -119,17 +102,6 @@ export async function gantiPasswordGuru(payload) {
   });
 }
 
-export async function pairingSmartboard(kodePairing) {
-  const data = await panggil(
-    '/auth/pairing',
-    { method: 'POST', body: JSON.stringify({ kodePairing }) },
-    null,
-  );
-  localStorage.setItem('dolan-token-smartboard', data.token);
-  localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
-  return data;
-}
-
 export function ambilDaftarSesi(status) {
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
   return panggil(`/sesi${query}`);
@@ -145,14 +117,6 @@ export function ubahSesi(id, sesi) {
 
 export function hapusSesi(id) {
   return panggil(`/sesi/${id}`, { method: 'DELETE' });
-}
-
-export function ambilSesiArena() {
-  return panggil('/arena/sesi', {}, ambilTokenSmartboard(), keluarSmartboard);
-}
-
-export function ambilDetailSesiArena(kodeRoom) {
-  return panggil(`/arena/sesi/${kodeRoom}`, {}, ambilTokenSmartboard(), keluarSmartboard);
 }
 
 export function ambilDaftarKuis() {
@@ -339,28 +303,4 @@ export function ubahFotoProfilGuru(fotoProfil) {
 
 export function ubahAcakOpsiGuru(aktif) {
   return panggil('/auth/acak-opsi', { method: 'PUT', body: JSON.stringify({ aktif }) });
-}
-
-
-export function buatKodePairingSementara() {
-  return panggil('/auth/pairing-sementara', { method: 'POST' }, null);
-}
-
-export async function statusKodePairingSementara(kode) {
-  const data = await panggil('/auth/pairing-sementara/' + encodeURIComponent(kode), {}, null);
-  if (data.terhubung && data.token) {
-    localStorage.setItem('dolan-token-smartboard', data.token);
-    localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
-  }
-  return data;
-}
-
-export async function loginGuruSmartboard(email, password) {
-  const data = await panggil('/auth/login-smartboard', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  }, null);
-  localStorage.setItem('dolan-token-smartboard', data.token);
-  localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
-  return data;
 }

@@ -1,4 +1,4 @@
-import { TIM } from '../../theme/tokens.js';
+import { TIM } from '../theme/tokens.js';
 
 export default function TeamBadge({ tim, ukuran = 'md' }) {
   const kode = String(tim || 'A').toUpperCase();

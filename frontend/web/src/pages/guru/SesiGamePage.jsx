@@ -127,9 +127,9 @@ export default function SesiGamePage() {
   function aksiUtama(item) {
     if (item.status === 'berlangsung') {
       const tujuan = item.template === 'rebut_sawah'
-        ? `/arena/sawah/${item.kodeRoom}`
-        : `/arena/speed/${item.kodeRoom}`;
-      return <Link className="sesi-aksi-utama hijau" to={tujuan}>Buka di smartboard</Link>;
+        ? `${import.meta.env.VITE_SMARTBOARD_URL || 'http://localhost:5174'}/sawah/${item.kodeRoom}`
+        : `${import.meta.env.VITE_SMARTBOARD_URL || 'http://localhost:5174'}/speed/${item.kodeRoom}`;
+      return <a className="sesi-aksi-utama hijau" href={tujuan} target="_blank" rel="noreferrer">Buka di smartboard</a>;
     }
     if (item.status === 'terjadwal') {
       return (

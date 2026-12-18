@@ -8,8 +8,8 @@ import {
   keluarSmartboard,
   loginGuruSmartboard,
   statusKodePairingSementara,
-} from '../../services/api.js';
-import '../../styles/arena-login.css';
+} from '../services/api.js';
+import '../styles/arena-login.css';
 
 export default function ArenaLoginPage() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export default function ArenaLoginPage() {
     } else {
       localStorage.removeItem('dolan-smartboard-keluar-pada');
     }
-    navigate('/arena/beranda', { replace: true });
+    navigate('/beranda', { replace: true });
   }, [keluarOtomatis, navigate]);
 
   const buatKodeBaru = useCallback(async () => {
@@ -46,7 +46,7 @@ export default function ArenaLoginPage() {
     const keluarPada = Number(localStorage.getItem('dolan-smartboard-keluar-pada') || 0);
     if (keluarPada && keluarPada < Date.now()) keluarSmartboard();
     if (ambilTokenSmartboard() && ambilSmartboard()) {
-      navigate('/arena/beranda', { replace: true });
+      navigate('/beranda', { replace: true });
       return;
     }
     buatKodeBaru();
@@ -87,7 +87,7 @@ export default function ArenaLoginPage() {
   }
 
   const tautanHubungkan = kode
-    ? `${window.location.origin}/guru/pengaturan?kodeSmartboard=${encodeURIComponent(kode)}`
+    ? `${import.meta.env.VITE_WEB_URL || 'http://localhost:5173'}/guru/pengaturan?kodeSmartboard=${encodeURIComponent(kode)}`
     : window.location.origin;
 
   return (
