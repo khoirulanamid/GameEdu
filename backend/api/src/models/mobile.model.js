@@ -236,9 +236,11 @@ export async function daftarSoalTanpaKunci(kuisId) {
   if (soalRows.length === 0) return [];
 
   const [opsiRows] = await db.execute(
-    `SELECT o.id, o.soal_id, o.huruf, o.teks
+    `SELECT o.id, o.soal_id, o.huruf, o.teks, g.acak_opsi_jawaban
      FROM opsi o
      JOIN soal s ON s.id = o.soal_id
+     JOIN kuis k ON k.id = s.kuis_id
+     JOIN guru g ON g.id = k.guru_id
      WHERE s.kuis_id = :kuisId
      ORDER BY o.soal_id ASC, o.huruf ASC, o.id ASC`,
     { kuisId },
@@ -254,16 +256,27 @@ export async function daftarSoalTanpaKunci(kuisId) {
     });
   }
 
-  return soalRows.map((s, idx) => ({
-    id: s.id,
-    nomor: idx + 1,
-    tipe: s.tipe,
-    teks: s.teks,
-    bloom: s.bloom,
-    kesulitan: s.kesulitan,
-    durasiDetik: s.durasi_detik,
-    opsi: opsiPerSoal.get(s.id) || [],
-  }));
+  const acakOpsi = opsiRows.length === 0 || Boolean(opsiRows[0].acak_opsi_jawaban);
+  return soalRows.map((s, idx) => {
+    const opsi = [...(opsiPerSoal.get(s.id) || [])];
+    if (acakOpsi) {
+      for (let i = opsi.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opsi[i], opsi[j]] = [opsi[j], opsi[i]];
+      }
+      opsi.forEach((item, urutan) => { item.huruf = String.fromCharCode(65 + urutan); });
+    }
+    return {
+      id: s.id,
+      nomor: idx + 1,
+      tipe: s.tipe,
+      teks: s.teks,
+      bloom: s.bloom,
+      kesulitan: s.kesulitan,
+      durasiDetik: s.durasi_detik,
+      opsi,
+    };
+  });
 }
 
 export async function buatPercobaanLatihan({ siswaId, kuisId }) {

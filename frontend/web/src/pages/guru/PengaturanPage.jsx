@@ -10,6 +10,7 @@ import {
   hapusAkunGuru,
   putuskanSmartboard,
   tambahSmartboard,
+  ubahAcakOpsiGuru,
   ubahFotoProfilGuru,
   ubahProfilGuru,
 } from '../../services/api.js';
@@ -105,6 +106,7 @@ export default function PengaturanPage() {
       const data = await ambilProfilGuru();
       setProfil(data);
       setFotoProfil(data.fotoProfil || '');
+      setPreferensi((prev) => ({ ...prev, acakOpsiJawaban: data.acakOpsiJawaban ?? true }));
       setNama(data.nama ?? '');
       setMapel(data.mapel ?? '');
       setSekolah(data.sekolah ?? '');
@@ -306,10 +308,17 @@ export default function PengaturanPage() {
     } catch (err) { setErrorPrivasi(err.message || 'Gagal menghapus akun.'); }
   };
 
-  const saklar = (kunci, judul, keterangan) => (
+  const saklar = (kunci, judul, keterangan, belumAktif = false) => (
     <div className="pengaturan-saklar-row">
-      <div><strong>{judul}</strong><small>{keterangan}</small></div>
-      <button type="button" role="switch" aria-checked={Boolean(preferensi[kunci])} className={preferensi[kunci] ? 'pengaturan-saklar aktif' : 'pengaturan-saklar'} onClick={() => simpanPreferensiLokal({ ...preferensi, [kunci]: !preferensi[kunci] })}>
+      <div><strong>{judul}{belumAktif && <span className="pengaturan-belum-aktif">Belum aktif</span>}</strong><small>{keterangan}</small></div>
+      <button type="button" role="switch" aria-checked={Boolean(preferensi[kunci])} className={preferensi[kunci] ? 'pengaturan-saklar aktif' : 'pengaturan-saklar'} onClick={async () => {
+        const berikutnya = { ...preferensi, [kunci]: !preferensi[kunci] };
+        simpanPreferensiLokal(berikutnya);
+        if (kunci === 'acakOpsiJawaban') {
+          try { await ubahAcakOpsiGuru(berikutnya[kunci]); }
+          catch (err) { setErrorProfil(err.message || 'Gagal menyimpan pengaturan acak opsi.'); }
+        }
+      }}>
         <span />
       </button>
     </div>
@@ -772,8 +781,8 @@ export default function PengaturanPage() {
             </div>
           </div>
           <div className="pengaturan-saklar-list">
-            {saklar('tampilkanPembahasan', 'Tampilkan pembahasan', 'Pembahasan muncul di HP siswa setelah jawaban dibuka')}
-            {saklar('efekSuara', 'Efek suara di smartboard', 'Bunyi saat timer habis dan saat petak direbut')}
+            {saklar('tampilkanPembahasan', 'Tampilkan pembahasan', 'Pembahasan muncul di HP siswa setelah jawaban dibuka', true)}
+            {saklar('efekSuara', 'Efek suara di smartboard', 'Bunyi saat timer habis dan saat petak direbut', true)}
             {saklar('acakOpsiJawaban', 'Acak urutan opsi jawaban', 'Mengurangi siswa saling menyontek pilihan huruf')}
           </div>
         </section>
@@ -781,7 +790,7 @@ export default function PengaturanPage() {
         <section className="card pengaturan-card">
           <div className="pengaturan-card-header"><h2 className="pengaturan-section-title">Keamanan dan notifikasi</h2></div>
           <div className="form-field">
-            <label className="form-label" htmlFor="pref-keluar-otomatis">Keluar otomatis di smartboard</label>
+            <label className="form-label" htmlFor="pref-keluar-otomatis">Keluar otomatis di smartboard <span className="pengaturan-belum-aktif">Belum aktif</span></label>
             <select id="pref-keluar-otomatis" className="form-input" value={preferensi.keluarOtomatisMenit ?? 30} onChange={(e) => simpanPreferensiLokal({ ...preferensi, keluarOtomatisMenit: Number(e.target.value) })}>
               <option value={15}>15 menit tidak aktif</option>
               <option value={30}>30 menit tidak aktif</option>
@@ -790,8 +799,8 @@ export default function PengaturanPage() {
             </select>
           </div>
           <div className="pengaturan-saklar-list">
-            {saklar('pengingatSesi', 'Pengingat sebelum sesi terjadwal', 'Notifikasi 10 menit sebelum sesi dimulai')}
-            {saklar('ringkasanMingguanEmail', 'Ringkasan mingguan lewat email', 'Rekap capaian kelas setiap Senin pagi')}
+            {saklar('pengingatSesi', 'Pengingat sebelum sesi terjadwal', 'Notifikasi 10 menit sebelum sesi dimulai', true)}
+            {saklar('ringkasanMingguanEmail', 'Ringkasan mingguan lewat email', 'Rekap capaian kelas setiap Senin pagi', true)}
           </div>
         </section>
 
@@ -799,7 +808,7 @@ export default function PengaturanPage() {
           <div className="pengaturan-card-header"><h2 className="pengaturan-section-title">Data dan privasi</h2></div>
           <p>Data siswa adalah data anak di bawah umur. Simpan seperlunya, sesuai UU Pelindungan Data Pribadi.</p>
           <div className="pengaturan-saklar-list">
-            {saklar('hapusDataAkhirTahunAjaran', 'Hapus data siswa di akhir tahun ajaran', 'Nama dan jawaban siswa dihapus, rekap kelas anonim tetap disimpan')}
+            {saklar('hapusDataAkhirTahunAjaran', 'Hapus data siswa di akhir tahun ajaran', 'Nama dan jawaban siswa dihapus, rekap kelas anonim tetap disimpan', true)}
           </div>
           {errorPrivasi && <p className="form-error" role="alert">{errorPrivasi}</p>}
           <div className="pengaturan-privasi-actions">

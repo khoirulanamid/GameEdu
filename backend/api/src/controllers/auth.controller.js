@@ -14,6 +14,7 @@ function formatProfil(guru) {
     peran: guru.peran || 'guru',
     status: guru.status || 'aktif',
     fotoProfil: guru.foto_profil ?? '',
+    acakOpsiJawaban: guru.acak_opsi_jawaban === undefined ? true : Boolean(guru.acak_opsi_jawaban),
     created_at: guru.created_at,
   };
 }
@@ -255,4 +256,13 @@ export async function ubahFotoProfil(req, res, next) {
   } catch (error) {
     return next(error);
   }
+}
+
+
+export async function ubahAcakOpsi(req, res, next) {
+  try {
+    if (typeof req.body?.aktif !== 'boolean') throw new HttpError(400, 'Pilihan acak opsi harus true atau false');
+    const terbaru = await Guru.ubahAcakOpsiGuru(req.guru.id, req.body.aktif);
+    return res.json({ data: formatProfil(terbaru), pesan: 'Pengaturan acak opsi berhasil disimpan' });
+  } catch (error) { return next(error); }
 }

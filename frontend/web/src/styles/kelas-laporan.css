@@ -1011,3 +1011,5 @@
 .pengaturan-smartboard-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#e0e7ff;color:#4338ca;font-size:24px}
 .pengaturan-putuskan-btn{border:1.5px solid #fda4af;border-radius:10px;background:#fff;color:#e11d48;font-weight:700;padding:9px 18px;cursor:pointer}
 @media(max-width:640px){.pengaturan-smartboard-header{align-items:flex-start;flex-direction:column}.pengaturan-smartboard-connect form{flex-direction:column}.pengaturan-smartboard-connect button{padding:13px}.pengaturan-smartboard-row{align-items:flex-start}}
+
+.pengaturan-belum-aktif{display:inline-block;margin-left:8px;border-radius:999px;background:#fef3c7;color:#92400e;padding:2px 8px;font-size:.72rem;font-weight:700;vertical-align:middle}

@@ -1493,3 +1493,5 @@ menurunkan peran akunnya sendiri. Tambah, ubah, ubah status, dan reset kata sand
 - `DELETE /api/auth/akun` dengan `{ "password": "..." }` menghapus akun guru yang login setelah kata sandi diverifikasi.
 
 - `PUT /api/auth/foto-profil` dengan `{ "fotoProfil": "data:image/png;base64,..." }` menyimpan foto profil ke akun guru (maksimal 1 MB).
+
+- `PUT /api/auth/acak-opsi` dengan `{ "aktif": true }` mengatur pengacakan urutan opsi jawaban pada latihan mobile.

@@ -335,3 +335,8 @@ export function hapusAkunGuru(password) {
 export function ubahFotoProfilGuru(fotoProfil) {
   return panggil('/auth/foto-profil', { method: 'PUT', body: JSON.stringify({ fotoProfil }) });
 }
+
+
+export function ubahAcakOpsiGuru(aktif) {
+  return panggil('/auth/acak-opsi', { method: 'PUT', body: JSON.stringify({ aktif }) });
+}

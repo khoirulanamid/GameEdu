@@ -6,6 +6,7 @@ import {
   buatSesi,
   ubahSesi,
 } from '../../services/api.js';
+import { ambilPreferensiLokal } from '../../utils/preferensiLokal.js';
 import '../../styles/sesi-game.css';
 
 function nilaiJadwal(value) {
@@ -44,7 +45,7 @@ export default function FormSesiPage() {
     kuisId: sesiLama?.kuisId || '',
     kelasId: sesiLama?.kelasId || '',
     template: sesiLama?.template || 'speed_clash',
-    mode: sesiLama?.mode || 'latihan',
+    mode: sesiLama?.mode || ambilPreferensiLokal().modeDefault || 'latihan',
     status: sesiLama?.status || 'draf',
     jadwal: nilaiJadwal(sesiLama?.jadwal),
   });

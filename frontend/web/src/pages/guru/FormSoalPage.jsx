@@ -14,6 +14,7 @@ import {
 } from '../../services/api';
 import ConfirmModal from '../../components/guru/ConfirmModal';
 import OpsiInput from '../../components/guru/OpsiInput';
+import { ambilPreferensiLokal } from '../../utils/preferensiLokal.js';
 import '../../styles/kuis-soal.css';
 
 const LEVEL_BLOOM = [
@@ -48,7 +49,7 @@ function buatFormSoalKosong() {
     tipe: 'pilihan_ganda',
     bloom: 'C3',
     kesulitan: 'mudah',
-    durasiDetik: '30',
+    durasiDetik: String(ambilPreferensiLokal().durasiDefaultDetik ?? 30),
     teks: '',
     opsiPg: buatOpsiPgKosong(),
     opsiBs: buatOpsiBsDefault(),
