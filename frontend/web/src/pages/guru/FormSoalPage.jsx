@@ -251,6 +251,17 @@ export default function FormSoalPage() {
     setPesanSalin(`Soal ${index + 1} berhasil disalin menjadi Soal ${index + 2}.`);
   };
 
+  const pindahSoal = (index, arah) => {
+    const tujuan = index + arah;
+    if (tujuan < 0 || tujuan >= daftarFormSoal.length) return;
+    setDaftarFormSoal((prev) => {
+      const berikutnya = [...prev];
+      [berikutnya[index], berikutnya[tujuan]] = [berikutnya[tujuan], berikutnya[index]];
+      return berikutnya;
+    });
+    setPesanSalin(`Soal ${index + 1} dipindah menjadi Soal ${tujuan + 1}.`);
+  };
+
   const hapusSoal = (kunciForm) => {
     setDaftarFormSoal((prev) => prev.length === 1 ? prev : prev.filter((item) => item.kunciForm !== kunciForm));
   };
@@ -392,6 +403,8 @@ export default function FormSoalPage() {
               <h2 className="dolan-section-title">Soal {index + 1}</h2>
               {!isEditMode && (
                 <div className="dolan-soal-form-tools">
+                  <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, -1)} disabled={index === 0}>↑ Naik</button>
+                  <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, 1)} disabled={index === daftarFormSoal.length - 1}>↓ Turun</button>
                   <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form, index)}>Salin soal</button>
                   <button type="button" className="dolan-btn-danger" onClick={() => setSoalAkanDihapus({ form, nomor: index + 1 })} disabled={daftarFormSoal.length === 1}>Hapus soal</button>
                 </div>
