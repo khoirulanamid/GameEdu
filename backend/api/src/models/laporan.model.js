@@ -4,9 +4,11 @@ const db = dbModule.default ?? dbModule.db ?? dbModule.pool;
 
 const URUTAN_BLOOM = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
 
-export async function ambilRekapKelas(kelasId, kuisId = null) {
+export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
   const filterKuisSql = kuisId ? ' AND s.kuis_id = ?' : '';
-  const paramsJawaban = kuisId ? [kelasId, kuisId] : [kelasId];
+  const filterPeriodeSql = periode ? " AND j.created_at >= ? AND j.created_at < DATE_ADD(?, INTERVAL 1 MONTH)" : '';
+  const awalPeriode = periode ? `${periode}-01` : null;
+  const paramsJawaban = [kelasId, ...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : [])];
 
   // 1. Akurasi per level Bloom + jumlah jawaban + miskonsepsi (yakin tapi salah)
   const [bloomRows] = await db.query(
@@ -19,7 +21,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
      FROM jawaban j
      JOIN soal s ON s.id = j.soal_id
      JOIN siswa sw ON sw.id = j.siswa_id
-     WHERE sw.kelas_id = ?${filterKuisSql}
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
      GROUP BY s.bloom
      ORDER BY s.bloom`,
     paramsJawaban,
@@ -60,7 +62,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
      FROM jawaban j
      JOIN soal s ON s.id = j.soal_id
      JOIN siswa sw ON sw.id = j.siswa_id
-     WHERE sw.kelas_id = ?${filterKuisSql}`,
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}`,
     paramsJawaban,
   );
 
@@ -69,8 +71,8 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
     [kelasId],
   );
 
-  const sesiFilterSql = kuisId ? ' AND kuis_id = ?' : '';
-  const sesiParams = kuisId ? [kelasId, kuisId] : [kelasId];
+  const sesiFilterSql = `${kuisId ? ' AND kuis_id = ?' : ''}${periode ? ' AND COALESCE(selesai_at, mulai_at, jadwal) >= ? AND COALESCE(selesai_at, mulai_at, jadwal) < DATE_ADD(?, INTERVAL 1 MONTH)' : ''}`;
+  const sesiParams = [kelasId, ...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : [])];
   const [[{ total_sesi = 0 } = {}]] = await db.query(
     `SELECT COUNT(*) AS total_sesi
      FROM sesi
@@ -111,7 +113,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
      FROM jawaban j
      JOIN soal s ON s.id = j.soal_id
      JOIN siswa sw ON sw.id = j.siswa_id
-     WHERE sw.kelas_id = ?${filterKuisSql}
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
      GROUP BY s.id, s.teks, s.bloom
      HAVING jumlah_miskonsepsi > 0
      ORDER BY jumlah_miskonsepsi DESC, jumlah_jawaban DESC
@@ -128,7 +130,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
   }));
 
   // 4. Siswa perlu perhatian (akurasi < 60% atau belum punya jawaban)
-  const siswaParams = kuisId ? [kuisId, kelasId] : [kelasId];
+  const siswaParams = [...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : []), kelasId];
   const [siswaRows] = await db.query(
     `SELECT
        sw.id,
@@ -143,7 +145,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
        SELECT j.id, j.siswa_id, j.benar, j.yakin
        FROM jawaban j
        JOIN soal s ON s.id = j.soal_id
-       ${kuisId ? 'WHERE s.kuis_id = ?' : ''}
+       ${kuisId || periode ? `WHERE ${[kuisId ? 's.kuis_id = ?' : '', periode ? 'j.created_at >= ? AND j.created_at < DATE_ADD(?, INTERVAL 1 MONTH)' : ''].filter(Boolean).join(' AND ')}` : ''}
      ) jf ON jf.siswa_id = sw.id
      WHERE sw.kelas_id = ?
      GROUP BY sw.id, sw.nama, sw.nis, sw.tim_default
@@ -179,7 +181,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
      FROM jawaban j
      JOIN soal s ON s.id = j.soal_id
      JOIN siswa sw ON sw.id = j.siswa_id
-     WHERE sw.kelas_id = ?${filterKuisSql}
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
      GROUP BY s.id, s.teks, s.tipe, s.bloom
      ORDER BY persen_benar ASC, jumlah_jawaban DESC
      LIMIT 5`,
@@ -195,11 +197,11 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
          FROM jawaban j
          JOIN siswa sw ON sw.id = j.siswa_id
          LEFT JOIN opsi o ON o.id = j.opsi_id
-         WHERE sw.kelas_id = ? AND j.soal_id = ? AND j.benar = 0
+         WHERE sw.kelas_id = ? AND j.soal_id = ? AND j.benar = 0${filterPeriodeSql}
          GROUP BY teks_pengecoh
          ORDER BY jumlah DESC
          LIMIT 1`,
-        [kelasId, row.soal_id],
+        [kelasId, row.soal_id, ...(periode ? [awalPeriode, awalPeriode] : [])],
       );
 
       return {
@@ -216,6 +218,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null) {
   );
 
   return {
+    periode,
     ringkasan,
     per_bloom: perBloom,
     miskonsepsi,

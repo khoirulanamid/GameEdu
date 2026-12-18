@@ -7,6 +7,18 @@ import {
 } from '../../services/api.js';
 import '../../styles/kelas-laporan.css';
 
+function pilihanPeriode() {
+  const hasil = [{ nilai: '', label: 'Semua periode' }];
+  const sekarang = new Date();
+  for (let i = 0; i < 12; i += 1) {
+    const tanggal = new Date(sekarang.getFullYear(), sekarang.getMonth() - i, 1);
+    const nilai = `${tanggal.getFullYear()}-${String(tanggal.getMonth() + 1).padStart(2, '0')}`;
+    const label = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(tanggal);
+    hasil.push({ nilai, label });
+  }
+  return hasil;
+}
+
 function escapeCsv(nilai) {
   const teks = String(nilai ?? '').replace(/"/g, '""');
   return `"${teks}"`;
@@ -17,6 +29,7 @@ export default function LaporanPage() {
   const [daftarKuis, setDaftarKuis] = useState([]);
   const [kelasId, setKelasId] = useState('');
   const [kuisId, setKuisId] = useState('');
+  const [periode, setPeriode] = useState('');
   const [laporan, setLaporan] = useState(null);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
@@ -63,7 +76,7 @@ export default function LaporanPage() {
       try {
         const hasil = await ambilLaporanKelas(
           kelasId,
-          kuisId ? { kuisId } : undefined,
+          { kuisId, periode },
         );
         if (!aktif) return;
         setLaporan(hasil);
@@ -79,7 +92,7 @@ export default function LaporanPage() {
     return () => {
       aktif = false;
     };
-  }, [kelasId, kuisId]);
+  }, [kelasId, kuisId, periode]);
 
   const ringkasan = laporan?.ringkasan ?? {
     total_sesi: 0,
@@ -320,6 +333,13 @@ export default function LaporanPage() {
                 {kuis.judul ?? kuis.nama}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="laporan-filter-group">
+          <label className="form-label" htmlFor="laporan-periode">Periode</label>
+          <select id="laporan-periode" className="filter-select" value={periode} onChange={(e) => setPeriode(e.target.value)}>
+            {pilihanPeriode().map((item) => <option key={item.nilai || 'semua'} value={item.nilai}>{item.label}</option>)}
           </select>
         </div>
       </section>

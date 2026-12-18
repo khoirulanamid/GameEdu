@@ -225,8 +225,13 @@ export function hapusSiswa(id) {
   return panggil('/siswa/' + id, { method: 'DELETE' });
 }
 
-export function ambilLaporanKelas(kelasId, kuisId) {
-  const query = kuisId ? '?kuisId=' + encodeURIComponent(kuisId) : '';
+export function ambilLaporanKelas(kelasId, pilihan = {}) {
+  const params = new URLSearchParams();
+  const kuisId = typeof pilihan === 'object' ? pilihan.kuisId : pilihan;
+  const periode = typeof pilihan === 'object' ? pilihan.periode : '';
+  if (kuisId) params.set('kuisId', kuisId);
+  if (periode) params.set('periode', periode);
+  const query = params.toString() ? '?' + params.toString() : '';
   return panggil('/laporan/kelas/' + kelasId + query);
 }
 

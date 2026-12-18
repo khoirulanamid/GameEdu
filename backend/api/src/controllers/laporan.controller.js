@@ -43,7 +43,15 @@ export async function rekapKelas(req, res, next) {
       }
     }
 
-    const rekap = await Laporan.ambilRekapKelas(kelasId, kuisId);
+    let periode = null;
+    if (req.query?.periode !== undefined && req.query.periode !== '') {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.periode)) {
+        return res.status(400).json({ data: null, pesan: 'Parameter periode harus berformat YYYY-MM' });
+      }
+      periode = req.query.periode;
+    }
+
+    const rekap = await Laporan.ambilRekapKelas(kelasId, kuisId, periode);
     return res.json({
       data: {
         kelas: {
