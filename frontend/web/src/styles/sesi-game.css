@@ -43,3 +43,30 @@
 .sesi-kosong{padding:28px 8px;color:#64748b}
 .sesi-kosong strong{color:#0f172a}
 @media(max-width:800px){.sesi-header{flex-direction:column}.sesi-ringkasan{grid-template-columns:1fr}}
+.buat-sesi-page{display:grid;gap:18px;max-width:1120px}
+.buat-sesi-kembali{color:#2b45d8;text-decoration:none;font-size:14px;font-weight:600}
+.buat-sesi-page h1{margin:0;font-size:30px;color:#0f172a}
+.buat-sesi-form{display:grid;gap:18px}
+.buat-sesi-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px}
+.buat-sesi-card h2{margin:0 0 18px;font-size:16px;color:#0f172a}
+.buat-sesi-grid{display:grid;gap:16px}
+.buat-sesi-grid.tiga{grid-template-columns:1fr 1.4fr .7fr}
+.buat-sesi-grid.tambahan{margin-top:16px}
+.buat-sesi-card label{display:grid;gap:7px;font-size:13px;color:#334155}
+.buat-sesi-card input,.buat-sesi-card select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;color:#0f172a}
+.buat-sesi-template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.buat-sesi-template{display:grid;gap:12px;align-content:start;text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px;font:inherit;color:#475569;cursor:pointer;line-height:1.5}
+.buat-sesi-template.aktif{border:2px solid #4338ca;padding:17px}
+.buat-sesi-template.nonaktif{opacity:.65;cursor:not-allowed}
+.buat-sesi-template-judul{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.buat-sesi-template-judul strong{color:#0f172a;font-size:17px}
+.buat-sesi-template-judul small{background:#ffedd5;color:#c2410c;border-radius:999px;padding:3px 8px;font-weight:700;white-space:nowrap}
+.buat-sesi-template b{color:#4338ca;font-size:13px}
+.buat-sesi-mode{display:flex;gap:12px;flex-wrap:wrap}
+.buat-sesi-mode button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.buat-sesi-mode button.aktif{background:#4338ca;border-color:#4338ca;color:#fff}
+.buat-sesi-ringkasan{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#111827;color:#e5e7eb;border-radius:16px;padding:20px 22px}
+.buat-sesi-ringkasan p{margin:0}
+.buat-sesi-ringkasan button{flex:none;border:0;background:#f97316;color:#fff;border-radius:10px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer}
+.buat-sesi-ringkasan button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:900px){.buat-sesi-grid.tiga,.buat-sesi-template-grid{grid-template-columns:1fr}.buat-sesi-ringkasan{align-items:stretch;flex-direction:column}}

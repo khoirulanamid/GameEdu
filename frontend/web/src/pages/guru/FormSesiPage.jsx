@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ambilDaftarKelas,
@@ -6,6 +6,7 @@ import {
   buatSesi,
   ubahSesi,
 } from '../../services/api.js';
+import '../../styles/sesi-game.css';
 
 function nilaiJadwal(value) {
   if (!value) return '';
@@ -13,6 +14,23 @@ function nilaiJadwal(value) {
   const lokal = new Date(tanggal.getTime() - tanggal.getTimezoneOffset() * 60000);
   return lokal.toISOString().slice(0, 16);
 }
+
+const TEMPLATE = [
+  {
+    nilai: 'speed_clash',
+    nama: 'Speed Clash',
+    label: 'MVP',
+    deskripsi: 'Tercepat menjawab benar dapat poin terbanyak. Buzzer di HP siswa.',
+    meta: 'C1–C2 · individu',
+  },
+  {
+    nilai: 'rebut_sawah',
+    nama: 'Rebut Sawah',
+    label: 'Bonus',
+    deskripsi: 'Tim merebut petak papan di smartboard. Petak sulit bernilai lebih tinggi.',
+    meta: 'C2–C3 · tim',
+  },
+];
 
 export default function FormSesiPage() {
   const { id } = useParams();
@@ -44,15 +62,26 @@ export default function FormSesiPage() {
         setDaftarKelas(kelas);
       })
       .catch((err) => {
-        if (aktif) setError(err.message);
+        if (aktif) setError(err.message || 'Gagal memuat pilihan sesi.');
       });
     return () => {
       aktif = false;
     };
   }, []);
 
+  const kuisTerpilih = useMemo(
+    () => daftarKuis.find((kuis) => String(kuis.id) === String(form.kuisId)),
+    [daftarKuis, form.kuisId],
+  );
+  const templateTerpilih = TEMPLATE.find((item) => item.nilai === form.template);
+  const jumlahSoal = Number(kuisTerpilih?.jumlah_soal ?? 0);
+
   function ubahField(event) {
     setForm((sebelumnya) => ({ ...sebelumnya, [event.target.name]: event.target.value }));
+  }
+
+  function pilih(nama, nilai) {
+    setForm((sebelumnya) => ({ ...sebelumnya, [nama]: nilai }));
   }
 
   async function submit(event) {
@@ -61,6 +90,7 @@ export default function FormSesiPage() {
     setMemproses(true);
     const payload = {
       ...form,
+      nama: form.nama.trim() || kuisTerpilih?.judul || 'Sesi game',
       kuisId: Number(form.kuisId),
       kelasId: Number(form.kelasId),
       jadwal: form.jadwal ? new Date(form.jadwal).toISOString() : null,
@@ -70,7 +100,7 @@ export default function FormSesiPage() {
       else await buatSesi(payload);
       navigate('/guru/sesi');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Gagal menyimpan sesi.');
     } finally {
       setMemproses(false);
     }
@@ -78,70 +108,57 @@ export default function FormSesiPage() {
 
   if (modeEdit && !sesiLama) {
     return (
-      <section className="card empty">
+      <section className="sesi-card sesi-kosong">
         <strong>Data sesi tidak tersedia</strong>
         <p>Buka halaman ubah dari daftar sesi supaya data awal terbawa.</p>
-        <Link className="button primary" to="/guru/sesi">Kembali ke daftar sesi</Link>
+        <Link className="sesi-buat-btn" to="/guru/sesi">Kembali ke daftar sesi</Link>
       </section>
     );
   }
 
   return (
-    <>
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">Sesi Game</p>
-          <h1>{modeEdit ? 'Ubah sesi' : 'Buat sesi'}</h1>
-          <p>Kode room dibuat otomatis saat sesi baru disimpan.</p>
-        </div>
-      </header>
-      <section className="card form-card">
-        <form className="form" onSubmit={submit}>
-          <label>
-            Nama sesi
-            <input name="nama" value={form.nama} onChange={ubahField} required />
-          </label>
-          <div className="form-grid">
-            <label>
-              Kuis
-              <select name="kuisId" value={form.kuisId} onChange={ubahField} required>
-                <option value="">Pilih kuis</option>
-                {daftarKuis.map((kuis) => (
-                  <option key={kuis.id} value={kuis.id}>
-                    {kuis.judul}
-                  </option>
-                ))}
-              </select>
-            </label>
+    <div className="buat-sesi-page">
+      <Link className="buat-sesi-kembali" to="/guru/sesi">← Kembali ke sesi game</Link>
+      <h1>{modeEdit ? 'Ubah sesi game' : 'Buat sesi game'}</h1>
+
+      <form onSubmit={submit} className="buat-sesi-form">
+        <section className="buat-sesi-card">
+          <h2>1 · Pilih materi</h2>
+          <div className="buat-sesi-grid tiga">
             <label>
               Kelas
               <select name="kelasId" value={form.kelasId} onChange={ubahField} required>
                 <option value="">Pilih kelas</option>
                 {daftarKelas.map((kelas) => (
-                  <option key={kelas.id} value={kelas.id}>
-                    {kelas.nama}
+                  <option key={kelas.id} value={kelas.id}>{kelas.nama}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bab
+              <select name="kuisId" value={form.kuisId} onChange={ubahField} required>
+                <option value="">Pilih bab / kuis</option>
+                {daftarKuis.map((kuis) => (
+                  <option key={kuis.id} value={kuis.id}>
+                    {kuis.bab ? `${kuis.bab} · ${kuis.judul}` : kuis.judul}
                   </option>
                 ))}
               </select>
             </label>
-          </div>
-          <div className="form-grid">
             <label>
-              Template
-              <select name="template" value={form.template} onChange={ubahField}>
-                <option value="speed_clash">Speed Clash</option>
-                <option value="rebut_sawah">Rebut Sawah</option>
-              </select>
-            </label>
-            <label>
-              Mode
-              <select name="mode" value={form.mode} onChange={ubahField}>
-                <option value="latihan">Latihan</option>
-                <option value="arena">Arena</option>
-              </select>
+              Jumlah soal
+              <input type="number" value={jumlahSoal} readOnly aria-label="Jumlah soal dalam bab terpilih" />
             </label>
           </div>
-          <div className="form-grid">
+          <div className="buat-sesi-grid tiga tambahan">
+            <label>
+              Nama sesi
+              <input name="nama" value={form.nama} onChange={ubahField} placeholder="Contoh: Pemanasan Bab 3" />
+            </label>
+            <label>
+              Jadwal
+              <input name="jadwal" type="datetime-local" value={form.jadwal} onChange={ubahField} />
+            </label>
             <label>
               Status
               <select name="status" value={form.status} onChange={ubahField}>
@@ -151,20 +168,73 @@ export default function FormSesiPage() {
                 <option value="selesai">Selesai</option>
               </select>
             </label>
-            <label>
-              Jadwal
-              <input name="jadwal" type="datetime-local" value={form.jadwal} onChange={ubahField} />
-            </label>
           </div>
-          {error && <div className="alert error">{error}</div>}
-          <div className="actions">
-            <Link className="button" to="/guru/sesi">Batal</Link>
-            <button className="button primary" disabled={memproses}>
-              {memproses ? 'Menyimpan…' : 'Simpan sesi'}
+        </section>
+
+        <section className="buat-sesi-card">
+          <h2>2 · Pilih template game</h2>
+          <div className="buat-sesi-template-grid">
+            {TEMPLATE.map((item) => (
+              <button
+                key={item.nilai}
+                type="button"
+                className={form.template === item.nilai ? 'buat-sesi-template aktif' : 'buat-sesi-template'}
+                onClick={() => pilih('template', item.nilai)}
+                aria-pressed={form.template === item.nilai}
+              >
+                <span className="buat-sesi-template-judul">
+                  <strong>{item.nama}</strong>
+                  <small>{item.label}</small>
+                </span>
+                <span>{item.deskripsi}</span>
+                <b>{item.meta}</b>
+              </button>
+            ))}
+            <button type="button" className="buat-sesi-template nonaktif" disabled>
+              <span className="buat-sesi-template-judul">
+                <strong>Coin Wager</strong>
+                <small>Semester depan</small>
+              </span>
+              <span>Siswa mempertaruhkan koin sesuai keyakinan sebelum jawaban dibuka.</span>
+              <b>C4–C5 · metakognisi</b>
             </button>
           </div>
-        </form>
-      </section>
-    </>
+        </section>
+
+        <section className="buat-sesi-card">
+          <h2>3 · Mode permainan</h2>
+          <div className="buat-sesi-mode">
+            <button
+              type="button"
+              className={form.mode === 'latihan' ? 'aktif' : ''}
+              onClick={() => pilih('mode', 'latihan')}
+              aria-pressed={form.mode === 'latihan'}
+            >
+              Latihan · semua siswa main sampai akhir
+            </button>
+            <button
+              type="button"
+              className={form.mode === 'arena' ? 'aktif' : ''}
+              onClick={() => pilih('mode', 'arena')}
+              aria-pressed={form.mode === 'arena'}
+            >
+              Arena · eliminasi + revival
+            </button>
+          </div>
+        </section>
+
+        {error && <div className="sesi-alert error" role="alert">{error}</div>}
+
+        <section className="buat-sesi-ringkasan">
+          <p>
+            Siap: <strong>{templateTerpilih?.nama}</strong> · mode {form.mode === 'arena' ? 'Arena' : 'Latihan'}
+            {kuisTerpilih ? <> · {jumlahSoal} soal {kuisTerpilih.bab || kuisTerpilih.judul}</> : ' · pilih bab terlebih dahulu'}
+          </p>
+          <button type="submit" disabled={memproses}>
+            {memproses ? 'Menyimpan…' : modeEdit ? 'Simpan perubahan' : 'Tampilkan di smartboard'}
+          </button>
+        </section>
+      </form>
+    </div>
   );
 }
