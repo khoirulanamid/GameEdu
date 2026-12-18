@@ -27,13 +27,13 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
       <table className="dolan-soal-table">
         <thead>
           <tr>
-            <th style={{ width: '44px' }}>No</th>
+            <th style={{ width: '56px' }}>No</th>
             <th>Soal</th>
-            <th style={{ width: '76px' }}>Bloom</th>
-            <th style={{ width: '116px' }}>Tipe</th>
-            <th style={{ width: '96px' }}>Kesulitan</th>
-            <th style={{ width: '76px' }}>Durasi</th>
-            <th className="dolan-aksi-sticky" style={{ width: '112px' }}>Aksi</th>
+            <th style={{ width: '92px' }}>Bloom</th>
+            <th style={{ width: '140px' }}>Tipe</th>
+            <th style={{ width: '110px' }}>Kesulitan</th>
+            <th style={{ width: '96px' }}>Durasi</th>
+            <th style={{ width: '132px' }}>Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +56,7 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
                 </span>
               </td>
               <td>{soal.durasi_detik} dtk</td>
-              <td className="dolan-aksi-sticky">
+              <td>
                 <div className="dolan-table-aksi">
                   <Link
                     to={`/guru/soal/${soal.id}/edit?kuisId=${kuisId}`}
