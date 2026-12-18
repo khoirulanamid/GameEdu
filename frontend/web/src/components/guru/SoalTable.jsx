@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BloomBadge from './BloomBadge';
 
@@ -21,8 +22,25 @@ function ringkasanKunci(soal) {
   return `${kunci.huruf}. ${kunci.teks}`;
 }
 
+const SOAL_PER_HALAMAN = 10;
+
 export default function SoalTable({ soalList, kuisId, onHapus }) {
+  const [halaman, setHalaman] = useState(1);
+  const totalHalaman = Math.max(1, Math.ceil(soalList.length / SOAL_PER_HALAMAN));
+  const halamanAktif = Math.min(halaman, totalHalaman);
+  const awal = (halamanAktif - 1) * SOAL_PER_HALAMAN;
+  const soalHalaman = soalList.slice(awal, awal + SOAL_PER_HALAMAN);
+
+  useEffect(() => {
+    setHalaman(1);
+  }, [kuisId]);
+
+  useEffect(() => {
+    if (halaman > totalHalaman) setHalaman(totalHalaman);
+  }, [halaman, totalHalaman]);
+
   return (
+    <>
     <div className="dolan-table-responsive">
       <table className="dolan-soal-table">
         <thead>
@@ -37,7 +55,9 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
           </tr>
         </thead>
         <tbody>
-          {soalList.map((soal, index) => (
+          {soalHalaman.map((soal, indexHalaman) => {
+            const index = awal + indexHalaman;
+            return (
             <tr key={soal.id}>
               <td className="dolan-soal-no">{index + 1}</td>
               <td>
@@ -77,9 +97,23 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
                 </div>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
+    {soalList.length > SOAL_PER_HALAMAN && (
+      <div className="dolan-pagination">
+        <span>Menampilkan {awal + 1}–{Math.min(awal + SOAL_PER_HALAMAN, soalList.length)} dari {soalList.length} soal</span>
+        <div className="dolan-pagination-buttons">
+          <button type="button" onClick={() => setHalaman((prev) => Math.max(1, prev - 1))} disabled={halamanAktif === 1} aria-label="Halaman sebelumnya">←</button>
+          {Array.from({ length: totalHalaman }, (_, i) => i + 1).map((nomor) => (
+            <button key={nomor} type="button" className={nomor === halamanAktif ? 'aktif' : ''} onClick={() => setHalaman(nomor)} aria-label={`Halaman ${nomor}`}>{nomor}</button>
+          ))}
+          <button type="button" onClick={() => setHalaman((prev) => Math.min(totalHalaman, prev + 1))} disabled={halamanAktif === totalHalaman} aria-label="Halaman berikutnya">→</button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
