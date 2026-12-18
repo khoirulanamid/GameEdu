@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ambilGuru, keluarGuru } from '../services/api.js';
 
+const menu = [
+  { to: '/admin', label: 'Dashboard Admin', end: true },
+  { to: '/admin/guru', label: 'Kelola Guru' },
+  { to: '/admin/riwayat', label: 'Riwayat Aktivitas' },
+  { to: '/admin/pengaturan', label: 'Pengaturan Admin' },
+];
+
 function Logo() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -46,17 +53,11 @@ export default function AdminLayout() {
             </div>
           </div>
           <nav className="sidebar-nav" aria-label="Menu Admin">
-            <NavLink to="/admin/guru" onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span className="nav-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="8.5" cy="7" r="4" />
-                  <path d="M20 8v6" />
-                  <path d="M23 11h-6" />
-                </svg>
-              </span>
-              <span>Kelola Guru</span>
-            </NavLink>
+            {menu.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
           </nav>
         </div>
 

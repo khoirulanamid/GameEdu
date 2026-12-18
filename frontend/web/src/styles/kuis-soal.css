@@ -819,3 +819,5 @@
 .dolan-admin-history li div { display:flex; flex-direction:column; gap:3px; }
 .dolan-admin-history span,.dolan-admin-history time { color:#64748b; font-size:13px; }
 @media (max-width:760px){.dolan-admin-summary{grid-template-columns:repeat(2,minmax(0,1fr));}.dolan-admin-history li{flex-direction:column;gap:4px;}}
+
+.dolan-admin-settings{margin-top:16px;padding:20px}.dolan-admin-settings h2{margin:0 0 16px;font-size:18px}.dolan-admin-settings form{display:grid;gap:14px;max-width:560px}.dolan-admin-settings label{display:grid;gap:6px;font-weight:600}.dolan-admin-settings input{padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}.dolan-admin-settings button{justify-self:start}

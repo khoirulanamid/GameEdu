@@ -10,7 +10,10 @@ import BankSoalPage from './pages/guru/BankSoalPage.jsx';
 import BerandaPage from './pages/guru/BerandaPage.jsx';
 import FormSoalPage from './pages/guru/FormSoalPage.jsx';
 import KelasSiswaPage from './pages/guru/KelasSiswaPage.jsx';
+import DashboardAdminPage from './pages/admin/DashboardAdminPage.jsx';
 import KelolaGuruPage from './pages/admin/KelolaGuruPage.jsx';
+import PengaturanAdminPage from './pages/admin/PengaturanAdminPage.jsx';
+import RiwayatAdminPage from './pages/admin/RiwayatAdminPage.jsx';
 import LaporanPage from './pages/guru/LaporanPage.jsx';
 import PengaturanPage from './pages/guru/PengaturanPage.jsx';
 import FormSesiPage from './pages/guru/FormSesiPage.jsx';
@@ -69,8 +72,10 @@ export default function Router() {
           </WajibAdmin>
         }
       >
-        <Route index element={<Navigate to="/admin/guru" replace />} />
+        <Route index element={<DashboardAdminPage />} />
         <Route path="guru" element={<KelolaGuruPage />} />
+        <Route path="riwayat" element={<RiwayatAdminPage />} />
+        <Route path="pengaturan" element={<PengaturanAdminPage />} />
       </Route>
       <Route path="/arena" element={<ArenaLayout />}>
         <Route index element={<ArenaLoginPage />} />
