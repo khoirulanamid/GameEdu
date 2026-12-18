@@ -13,7 +13,7 @@ export async function cariGuruDariEmail(email) {
 
 export async function cariGuruDariId(id) {
   const [baris] = await db.execute(
-    `SELECT id, nama, email, mapel, sekolah, peran, status, created_at
+    `SELECT id, nama, email, mapel, sekolah, peran, status, foto_profil, created_at
      FROM guru
      WHERE id = :id
      LIMIT 1`,
@@ -56,4 +56,9 @@ export async function ubahPasswordGuru(id, passwordHash) {
 export async function hapusGuru(id) {
   const [hasil] = await db.execute('DELETE FROM guru WHERE id = :id', { id });
   return hasil.affectedRows > 0;
+}
+
+export async function ubahFotoProfilGuru(id, fotoProfil) {
+  await db.execute('UPDATE guru SET foto_profil = :fotoProfil WHERE id = :id', { id, fotoProfil });
+  return cariGuruDariId(id);
 }

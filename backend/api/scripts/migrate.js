@@ -44,7 +44,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   const [kolomRows] = await connection.query(
     `SELECT COLUMN_NAME
      FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'guru' AND COLUMN_NAME IN ('peran', 'status')`,
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'guru' AND COLUMN_NAME IN ('peran', 'status', 'foto_profil')`,
     [dbName],
   );
   const kolomAda = new Set(kolomRows.map((row) => row.COLUMN_NAME));
@@ -64,6 +64,10 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
     perubahan.push('status');
   }
 
+  if (!kolomAda.has('foto_profil')) {
+    await connection.query('ALTER TABLE guru ADD COLUMN foto_profil MEDIUMTEXT NULL AFTER status');
+    perubahan.push('foto_profil');
+  }
   await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
   await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");
   await connection.query(
@@ -73,7 +77,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   if (perubahan.length > 0) {
     console.log(`Migrasi kolom guru selesai: kolom [${perubahan.join(', ')}] ditambahkan.`);
   } else {
-    console.log('Migrasi kolom guru dilewati: kolom peran dan status sudah ada.');
+    console.log('Migrasi kolom guru dilewati: kolom peran, status, dan foto_profil sudah ada.');
   }
 }
 

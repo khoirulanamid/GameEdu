@@ -330,3 +330,8 @@ export function putuskanSmartboard(id) {
 export function hapusAkunGuru(password) {
   return panggil('/auth/akun', { method: 'DELETE', body: JSON.stringify({ password }) });
 }
+
+
+export function ubahFotoProfilGuru(fotoProfil) {
+  return panggil('/auth/foto-profil', { method: 'PUT', body: JSON.stringify({ fotoProfil }) });
+}

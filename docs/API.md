@@ -1491,3 +1491,5 @@ menurunkan peran akunnya sendiri. Tambah, ubah, ubah status, dan reset kata sand
 - `POST /api/smartboard` dengan `{ "nama": "Smartboard ruang XI IPA 2" }` membuat smartboard dan kode pairing unik.
 - `DELETE /api/smartboard/:id` memutuskan smartboard milik guru yang login.
 - `DELETE /api/auth/akun` dengan `{ "password": "..." }` menghapus akun guru yang login setelah kata sandi diverifikasi.
+
+- `PUT /api/auth/foto-profil` dengan `{ "fotoProfil": "data:image/png;base64,..." }` menyimpan foto profil ke akun guru (maksimal 1 MB).

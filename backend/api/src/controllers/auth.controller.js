@@ -13,6 +13,7 @@ function formatProfil(guru) {
     sekolah: guru.sekolah ?? '',
     peran: guru.peran || 'guru',
     status: guru.status || 'aktif',
+    fotoProfil: guru.foto_profil ?? '',
     created_at: guru.created_at,
   };
 }
@@ -234,6 +235,23 @@ export async function hapusAkun(req, res, next) {
     }
     await Guru.hapusGuru(req.guru.id);
     return res.json({ data: { terhapus: true }, pesan: 'Akun berhasil dihapus' });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function ubahFotoProfil(req, res, next) {
+  try {
+    const fotoProfil = String(req.body?.fotoProfil || '');
+    if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(fotoProfil)) {
+      throw new HttpError(400, 'Foto profil harus berupa gambar PNG, JPG, WebP, atau GIF');
+    }
+    if (fotoProfil.length > 1400000) {
+      throw new HttpError(400, 'Ukuran foto profil maksimal 1 MB');
+    }
+    const terbaru = await Guru.ubahFotoProfilGuru(req.guru.id, fotoProfil);
+    return res.json({ data: formatProfil(terbaru), pesan: 'Foto profil berhasil disimpan' });
   } catch (error) {
     return next(error);
   }

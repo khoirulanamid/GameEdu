@@ -10,6 +10,7 @@ import {
   hapusAkunGuru,
   putuskanSmartboard,
   tambahSmartboard,
+  ubahFotoProfilGuru,
   ubahProfilGuru,
 } from '../../services/api.js';
 import '../../styles/kelas-laporan.css';
@@ -87,7 +88,7 @@ export default function PengaturanPage() {
     };
   });
   const [pesanPreferensi, setPesanPreferensi] = useState('');
-  const [fotoProfil, setFotoProfil] = useState(() => localStorage.getItem('dolan-foto-profil') || '');
+  const [fotoProfil, setFotoProfil] = useState('');
   const [daftarSmartboard, setDaftarSmartboard] = useState([]);
   const [namaSmartboard, setNamaSmartboard] = useState('');
   const [memuatSmartboard, setMemuatSmartboard] = useState(true);
@@ -102,6 +103,7 @@ export default function PengaturanPage() {
     try {
       const data = await ambilProfilGuru();
       setProfil(data);
+      setFotoProfil(data.fotoProfil || '');
       setNama(data.nama ?? '');
       setMapel(data.mapel ?? '');
       setSekolah(data.sekolah ?? '');
@@ -239,11 +241,16 @@ export default function PengaturanPage() {
     if (!file.type.startsWith('image/')) { setErrorProfil('File foto harus berupa gambar.'); return; }
     if (file.size > 1024 * 1024) { setErrorProfil('Ukuran foto maksimal 1 MB.'); return; }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const hasil = String(reader.result || '');
-      localStorage.setItem('dolan-foto-profil', hasil);
-      setFotoProfil(hasil);
-      setPesanProfil('Foto profil berhasil diganti di perangkat ini.');
+      try {
+        const terbaru = await ubahFotoProfilGuru(hasil);
+        setProfil(terbaru);
+        setFotoProfil(terbaru.fotoProfil || hasil);
+        setPesanProfil('Foto profil berhasil disimpan ke akun.');
+      } catch (err) {
+        setErrorProfil(err.message || 'Gagal menyimpan foto profil.');
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -294,7 +301,6 @@ export default function PengaturanPage() {
       await hapusAkunGuru(passwordHapusAkun);
       localStorage.removeItem('dolan-token-guru');
       localStorage.removeItem('dolan-guru');
-      localStorage.removeItem('dolan-foto-profil');
       navigate('/login');
     } catch (err) { setErrorPrivasi(err.message || 'Gagal menghapus akun.'); }
   };
