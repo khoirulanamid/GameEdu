@@ -23,7 +23,7 @@ export default function SpeedClashPage() {
   const realtimeSiap = statusSocket === 'tersambung';
   const soalTampil = soalAktif || daftarSoal[0] || null;
   const totalDetik = soalTampil?.durasiDetik || 30;
-  const persenWaktu = Math.max(0, Math.min(100, (sisaDetik / totalDetik) * 100));
+  const persenWaktu = fase === 'lobi' ? 100 : Math.max(0, Math.min(100, (sisaDetik / totalDetik) * 100));
   const totalSiswa = sudahJawab.total || peserta.length;
   const peringkat = [...peserta].sort((a, b) => (b.poin || 0) - (a.poin || 0)).slice(0, 5);
 
@@ -78,7 +78,7 @@ export default function SpeedClashPage() {
         <aside className="arena-speed-side">
           <article className="arena-speed-timer">
             <p>Sisa waktu</p>
-            <strong>{sisaDetik}</strong>
+            <strong>{fase === 'lobi' ? totalDetik : sisaDetik}</strong>
             <span>detik</span>
             <div className="arena-speed-progress"><i style={{ width: `${persenWaktu}%` }} /></div>
             <small><b>{sudahJawab.sudah} dari {totalSiswa} siswa</b> sudah menjawab</small>
