@@ -825,3 +825,5 @@
 .dolan-soal-form-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.dolan-soal-form-header .dolan-section-title{margin:0}.dolan-soal-form-tools{display:flex;gap:8px;flex-wrap:wrap}.dolan-btn-danger{border:1px solid #fecaca;background:#fff1f2;color:#be123c;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}.dolan-btn-danger:disabled{opacity:.45;cursor:not-allowed}.dolan-tambah-soal-btn{width:100%;padding:14px;border-style:dashed}
 
 .dolan-bulk-soal-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}.dolan-pilih-soal{display:inline-flex;align-items:center;gap:7px;font-weight:700;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer}.dolan-pilih-soal input{width:17px;height:17px}
+
+.dolan-soal-ringkasan{margin:4px 0 0;color:#64748b;max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

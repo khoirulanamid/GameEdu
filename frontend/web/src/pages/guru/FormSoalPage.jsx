@@ -54,6 +54,7 @@ function buatFormSoalKosong() {
     opsiBs: buatOpsiBsDefault(),
     jawabanIsian: '',
     pembahasan: '',
+    terbuka: true,
   };
 }
 
@@ -235,7 +236,7 @@ export default function FormSoalPage() {
   };
 
   const tambahSoal = () => {
-    setDaftarFormSoal((prev) => [...prev, buatFormSoalKosong()]);
+    setDaftarFormSoal((prev) => [...prev.map((item) => ({ ...item, terbuka: false })), buatFormSoalKosong()]);
     setPesanError('');
   };
 
@@ -248,7 +249,7 @@ export default function FormSoalPage() {
         opsiPg: form.opsiPg.map((item) => ({ ...item })),
         opsiBs: form.opsiBs.map((item) => ({ ...item })),
       };
-      return [...prev.slice(0, posisi + 1), salinan, ...prev.slice(posisi + 1)];
+      return [...prev.slice(0, posisi + 1), salinan, ...prev.slice(posisi + 1)].map((item) => ({ ...item, terbuka: item.kunciForm === salinan.kunciForm }));
     });
   };
 
@@ -419,6 +420,8 @@ export default function FormSoalPage() {
           <section className="dolan-card dolan-bulk-soal-bar">
             <strong>{soalTerpilih.length} soal dipilih</strong>
             <div className="dolan-soal-form-tools">
+              <button type="button" className="dolan-btn-secondary" onClick={() => setDaftarFormSoal((prev) => prev.map((item) => ({ ...item, terbuka: false })))}>Ringkas semua</button>
+              <button type="button" className="dolan-btn-secondary" onClick={() => setDaftarFormSoal((prev) => prev.map((item) => ({ ...item, terbuka: true })))}>Buka semua</button>
               <button type="button" className="dolan-btn-secondary" onClick={() => setSoalTerpilih(daftarFormSoal.map((item) => item.kunciForm))}>Pilih semua</button>
               <button type="button" className="dolan-btn-secondary" onClick={() => setSoalTerpilih([])} disabled={soalTerpilih.length === 0}>Batal pilih</button>
               <button type="button" className="dolan-btn-danger" onClick={() => setKonfirmasiHapusBanyak(true)} disabled={soalTerpilih.length === 0}>Hapus terpilih</button>
@@ -429,9 +432,13 @@ export default function FormSoalPage() {
         {daftarFormSoal.map((form, index) => (
           <section className="dolan-card dolan-form-card" key={form.kunciForm}>
             <div className="dolan-soal-form-header">
-              <h2 className="dolan-section-title">Soal {index + 1}</h2>
+              <div>
+                <h2 className="dolan-section-title">Soal {index + 1}</h2>
+                {!form.terbuka && <p className="dolan-soal-ringkasan">{form.teks.trim() || 'Soal belum diisi'}</p>}
+              </div>
               {!isEditMode && (
                 <div className="dolan-soal-form-tools">
+                  <button type="button" className="dolan-btn-secondary" onClick={() => ubahFormSoal(form.kunciForm, { terbuka: !form.terbuka })}>{form.terbuka ? 'Ringkas' : 'Buka'}</button>
                   <label className="dolan-pilih-soal"><input type="checkbox" checked={soalTerpilih.includes(form.kunciForm)} onChange={() => pilihSoal(form.kunciForm)} /> Pilih</label>
                   <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, -1)} disabled={index === 0}>↑ Naik</button>
                   <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, 1)} disabled={index === daftarFormSoal.length - 1}>↓ Turun</button>
@@ -441,6 +448,7 @@ export default function FormSoalPage() {
               )}
             </div>
 
+            {form.terbuka && (<>
             <div className="dolan-form-grid-3">
               <div className="dolan-form-field">
                 <label className="dolan-form-label" htmlFor={`soal-tipe-${form.kunciForm}`}>Tipe soal</label>
@@ -492,6 +500,7 @@ export default function FormSoalPage() {
               <label className="dolan-form-label" htmlFor={`soal-pembahasan-${form.kunciForm}`}>Pembahasan (tampil setelah jawaban dibuka)</label>
               <textarea id={`soal-pembahasan-${form.kunciForm}`} className="dolan-form-input dolan-form-textarea" value={form.pembahasan} onChange={(e) => ubahFormSoal(form.kunciForm, { pembahasan: e.target.value })} placeholder="Penjelasan jawaban benar (opsional)" />
             </div>
+            </>)}
           </section>
         ))}
 
