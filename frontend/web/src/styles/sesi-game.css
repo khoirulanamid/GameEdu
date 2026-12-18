@@ -70,3 +70,5 @@
 .buat-sesi-ringkasan button{flex:none;border:0;background:#f97316;color:#fff;border-radius:10px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer}
 .buat-sesi-ringkasan button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:900px){.buat-sesi-grid.tiga,.buat-sesi-template-grid{grid-template-columns:1fr}.buat-sesi-ringkasan{align-items:stretch;flex-direction:column}}
+
+.buat-sesi-grid.tambahan{grid-template-columns:1fr 1fr}.buat-sesi-tambahan-toggle{margin-top:16px;border:0;background:none;color:#2b45d8;font:inherit;font-weight:700;cursor:pointer;padding:0}.buat-sesi-card label small{color:#64748b}@media(max-width:900px){.buat-sesi-grid.tambahan{grid-template-columns:1fr}}

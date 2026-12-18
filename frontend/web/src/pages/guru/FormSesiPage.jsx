@@ -52,6 +52,7 @@ export default function FormSesiPage() {
   const [daftarKelas, setDaftarKelas] = useState([]);
   const [error, setError] = useState('');
   const [memproses, setMemproses] = useState(false);
+  const [tampilkanTambahan, setTampilkanTambahan] = useState(Boolean(sesiLama?.nama || sesiLama?.jadwal));
 
   useEffect(() => {
     let aktif = true;
@@ -93,6 +94,7 @@ export default function FormSesiPage() {
       nama: form.nama.trim() || kuisTerpilih?.judul || 'Sesi game',
       kuisId: Number(form.kuisId),
       kelasId: Number(form.kelasId),
+      status: sesiLama?.status === 'selesai' ? 'selesai' : form.jadwal ? 'terjadwal' : 'berlangsung',
       jadwal: form.jadwal ? new Date(form.jadwal).toISOString() : null,
     };
     try {
@@ -150,25 +152,21 @@ export default function FormSesiPage() {
               <input type="number" value={jumlahSoal} readOnly aria-label="Jumlah soal dalam bab terpilih" />
             </label>
           </div>
-          <div className="buat-sesi-grid tiga tambahan">
-            <label>
-              Nama sesi
-              <input name="nama" value={form.nama} onChange={ubahField} placeholder="Contoh: Pemanasan Bab 3" />
-            </label>
-            <label>
-              Jadwal
-              <input name="jadwal" type="datetime-local" value={form.jadwal} onChange={ubahField} />
-            </label>
-            <label>
-              Status
-              <select name="status" value={form.status} onChange={ubahField}>
-                <option value="draf">Draf</option>
-                <option value="terjadwal">Terjadwal</option>
-                <option value="berlangsung">Berlangsung</option>
-                <option value="selesai">Selesai</option>
-              </select>
-            </label>
-          </div>
+          <button type="button" className="buat-sesi-tambahan-toggle" onClick={() => setTampilkanTambahan((prev) => !prev)} aria-expanded={tampilkanTambahan}>
+            {tampilkanTambahan ? 'Sembunyikan pilihan tambahan' : 'Pilihan tambahan: nama sesi dan jadwal'}
+          </button>
+          {tampilkanTambahan && (
+            <div className="buat-sesi-grid tambahan">
+              <label>
+                Nama sesi <small>(tidak wajib)</small>
+                <input name="nama" value={form.nama} onChange={ubahField} placeholder="Contoh: Pemanasan Bab 3" />
+              </label>
+              <label>
+                Jadwal <small>(kosongkan jika langsung dimainkan)</small>
+                <input name="jadwal" type="datetime-local" value={form.jadwal} onChange={ubahField} />
+              </label>
+            </div>
+          )}
         </section>
 
         <section className="buat-sesi-card">
