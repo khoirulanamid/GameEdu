@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 import * as Smartboard from '../models/smartboard.model.js';
 import { HttpError } from '../utils/httpError.js';
+import { ambilPairingSementara, selesaikanPairingSementara } from '../utils/pairingSementara.js';
+import { buatToken } from '../utils/token.js';
 
 function format(item) {
   return {
@@ -24,6 +26,17 @@ export async function tambahSmartboard(req, res, next) {
     if (kodeInput) {
       if (!/^[A-Z0-9-]{4,10}$/.test(kodeInput)) {
         throw new HttpError(400, 'Kode smartboard harus 4 sampai 10 karakter huruf, angka, atau tanda hubung');
+      }
+      const sementara = ambilPairingSementara(kodeInput);
+      if (sementara && sementara.kedaluwarsa >= Date.now() && !sementara.token) {
+        const item = await Smartboard.buatSmartboardGuru({
+          guruId: req.guru.id,
+          nama: 'Smartboard ruang kelas',
+          kodePairing: `SB-${randomInt(1000, 10000)}`,
+        });
+        const token = buatToken({ sub: item.id, peran: 'smartboard', guruId: req.guru.id }, 12 * 60 * 60);
+        selesaikanPairingSementara(kodeInput, token, { id: item.id, guruId: req.guru.id, nama: item.nama, terakhirAktif: item.terakhir_aktif });
+        return res.status(201).json({ data: format(item), pesan: 'Smartboard berhasil dihubungkan' });
       }
       const sudahAda = await Smartboard.cariSmartboardDariKode(kodeInput);
       if (sudahAda) {

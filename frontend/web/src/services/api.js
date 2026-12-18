@@ -340,3 +340,27 @@ export function ubahFotoProfilGuru(fotoProfil) {
 export function ubahAcakOpsiGuru(aktif) {
   return panggil('/auth/acak-opsi', { method: 'PUT', body: JSON.stringify({ aktif }) });
 }
+
+
+export function buatKodePairingSementara() {
+  return panggil('/auth/pairing-sementara', { method: 'POST' }, null);
+}
+
+export async function statusKodePairingSementara(kode) {
+  const data = await panggil('/auth/pairing-sementara/' + encodeURIComponent(kode), {}, null);
+  if (data.terhubung && data.token) {
+    localStorage.setItem('dolan-token-smartboard', data.token);
+    localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
+  }
+  return data;
+}
+
+export async function loginGuruSmartboard(email, password) {
+  const data = await panggil('/auth/login-smartboard', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  }, null);
+  localStorage.setItem('dolan-token-smartboard', data.token);
+  localStorage.setItem('dolan-smartboard', JSON.stringify(data.smartboard));
+  return data;
+}

@@ -3,6 +3,7 @@ import * as Smartboard from '../models/smartboard.model.js';
 import { HttpError } from '../utils/httpError.js';
 import { cocokPassword, hashPassword } from '../utils/password.js';
 import { buatToken } from '../utils/token.js';
+import { ambilPairingSementara, buatPairingSementara } from '../utils/pairingSementara.js';
 
 function formatProfil(guru) {
   return {
@@ -264,5 +265,58 @@ export async function ubahAcakOpsi(req, res, next) {
     if (typeof req.body?.aktif !== 'boolean') throw new HttpError(400, 'Pilihan acak opsi harus true atau false');
     const terbaru = await Guru.ubahAcakOpsiGuru(req.guru.id, req.body.aktif);
     return res.json({ data: formatProfil(terbaru), pesan: 'Pengaturan acak opsi berhasil disimpan' });
+  } catch (error) { return next(error); }
+}
+
+
+export async function buatKodePairingSementara(req, res, next) {
+  try {
+    const item = buatPairingSementara();
+    return res.status(201).json({
+      data: { kodePairing: item.kode, kedaluwarsaPada: new Date(item.kedaluwarsa).toISOString(), berlakuDetik: 60 },
+      pesan: 'Kode pairing sementara berhasil dibuat',
+    });
+  } catch (error) { return next(error); }
+}
+
+export async function statusKodePairingSementara(req, res, next) {
+  try {
+    const item = ambilPairingSementara(req.params.kode);
+    if (!item) throw new HttpError(404, 'Kode pairing sudah kedaluwarsa');
+    return res.json({
+      data: {
+        terhubung: Boolean(item.token),
+        token: item.token,
+        smartboard: item.smartboard,
+        kedaluwarsaPada: new Date(item.kedaluwarsa).toISOString(),
+      },
+      pesan: item.token ? 'Smartboard berhasil terhubung' : 'Menunggu guru menghubungkan smartboard',
+    });
+  } catch (error) { return next(error); }
+}
+
+export async function loginGuruSmartboard(req, res, next) {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    if (!email || !password) throw new HttpError(400, 'Email dan kata sandi wajib diisi');
+    const guru = await Guru.cariGuruDariEmail(email);
+    if (!guru || !cocokPassword(password, guru.password_hash)) throw new HttpError(401, 'Email atau kata sandi salah');
+    if (guru.peran === 'admin') throw new HttpError(403, 'Akun admin tidak dapat masuk sebagai guru di smartboard');
+    if (guru.status !== 'aktif') throw new HttpError(403, 'Akun dinonaktifkan, hubungi admin');
+    let daftar = await Smartboard.daftarSmartboardGuru(guru.id);
+    let smartboard = daftar[0];
+    if (!smartboard) {
+      smartboard = await Smartboard.buatSmartboardGuru({
+        guruId: guru.id,
+        nama: 'Smartboard ruang kelas',
+        kodePairing: `SB-${Math.floor(1000 + Math.random() * 9000)}`,
+      });
+    }
+    const token = buatToken({ sub: smartboard.id, peran: 'smartboard', guruId: guru.id }, 12 * 60 * 60);
+    return res.json({
+      data: { token, smartboard: { id: smartboard.id, guruId: guru.id, nama: smartboard.nama, terakhirAktif: smartboard.terakhir_aktif } },
+      pesan: 'Berhasil masuk sebagai guru di smartboard',
+    });
   } catch (error) { return next(error); }
 }

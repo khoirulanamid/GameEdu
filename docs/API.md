@@ -1495,3 +1495,7 @@ menurunkan peran akunnya sendiri. Tambah, ubah, ubah status, dan reset kata sand
 - `PUT /api/auth/foto-profil` dengan `{ "fotoProfil": "data:image/png;base64,..." }` menyimpan foto profil ke akun guru (maksimal 1 MB).
 
 - `PUT /api/auth/acak-opsi` dengan `{ "aktif": true }` mengatur pengacakan urutan opsi jawaban pada latihan mobile.
+
+- `POST /api/auth/pairing-sementara` membuat kode smartboard sementara yang berlaku 60 detik.
+- `GET /api/auth/pairing-sementara/:kode` memeriksa apakah guru sudah menghubungkan kode tersebut.
+- `POST /api/auth/login-smartboard` masuk ke smartboard memakai email dan kata sandi guru.

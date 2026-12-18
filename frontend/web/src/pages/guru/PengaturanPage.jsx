@@ -91,7 +91,7 @@ export default function PengaturanPage() {
   const [pesanPreferensi, setPesanPreferensi] = useState('');
   const [fotoProfil, setFotoProfil] = useState('');
   const [daftarSmartboard, setDaftarSmartboard] = useState([]);
-  const [kodeSmartboard, setKodeSmartboard] = useState('');
+  const [kodeSmartboard, setKodeSmartboard] = useState(() => new URLSearchParams(window.location.search).get('kodeSmartboard') || '');
   const kodeSmartboardRef = useRef(null);
   const [memuatSmartboard, setMemuatSmartboard] = useState(true);
   const [errorSmartboard, setErrorSmartboard] = useState('');

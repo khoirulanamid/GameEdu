@@ -1,10 +1,13 @@
 import { Router } from 'express';
 import {
   ambilProfil,
+  buatKodePairingSementara,
   gantiPassword,
   hapusAkun,
   loginGuru,
+  loginGuruSmartboard,
   pairingSmartboard,
+  statusKodePairingSementara,
   ubahAcakOpsi,
   ubahFotoProfil,
   ubahProfil,
@@ -15,6 +18,9 @@ const router = Router();
 
 router.post('/login', loginGuru);
 router.post('/pairing', pairingSmartboard);
+router.post('/pairing-sementara', buatKodePairingSementara);
+router.get('/pairing-sementara/:kode', statusKodePairingSementara);
+router.post('/login-smartboard', loginGuruSmartboard);
 router.get('/profil', authProfil, ambilProfil);
 router.put('/profil', authProfil, ubahProfil);
 router.put('/foto-profil', authProfil, ubahFotoProfil);
