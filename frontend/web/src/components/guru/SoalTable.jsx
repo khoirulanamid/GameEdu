@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BloomBadge from './BloomBadge';
 
@@ -26,14 +26,30 @@ const SOAL_PER_HALAMAN = 10;
 
 export default function SoalTable({ soalList, kuisId, onHapus }) {
   const [halaman, setHalaman] = useState(1);
-  const totalHalaman = Math.max(1, Math.ceil(soalList.length / SOAL_PER_HALAMAN));
+  const [kataKunci, setKataKunci] = useState('');
+  const [filterBloom, setFilterBloom] = useState('semua');
+  const [filterTipe, setFilterTipe] = useState('semua');
+  const [filterKesulitan, setFilterKesulitan] = useState('semua');
+
+  const soalTersaring = useMemo(() => {
+    const cari = kataKunci.trim().toLowerCase();
+    return soalList.filter((soal) => {
+      const cocokCari = !cari || [soal.teks, soal.pembahasan, ringkasanKunci(soal)]
+        .some((teks) => String(teks || '').toLowerCase().includes(cari));
+      return cocokCari
+        && (filterBloom === 'semua' || soal.bloom === filterBloom)
+        && (filterTipe === 'semua' || soal.tipe === filterTipe)
+        && (filterKesulitan === 'semua' || soal.kesulitan === filterKesulitan);
+    });
+  }, [soalList, kataKunci, filterBloom, filterTipe, filterKesulitan]);
+  const totalHalaman = Math.max(1, Math.ceil(soalTersaring.length / SOAL_PER_HALAMAN));
   const halamanAktif = Math.min(halaman, totalHalaman);
   const awal = (halamanAktif - 1) * SOAL_PER_HALAMAN;
-  const soalHalaman = soalList.slice(awal, awal + SOAL_PER_HALAMAN);
+  const soalHalaman = soalTersaring.slice(awal, awal + SOAL_PER_HALAMAN);
 
   useEffect(() => {
     setHalaman(1);
-  }, [kuisId]);
+  }, [kuisId, kataKunci, filterBloom, filterTipe, filterKesulitan]);
 
   useEffect(() => {
     if (halaman > totalHalaman) setHalaman(totalHalaman);
@@ -41,6 +57,35 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
 
   return (
     <>
+    <div className="dolan-soal-filter-bar">
+      <input type="search" value={kataKunci} onChange={(e) => setKataKunci(e.target.value)} placeholder="Cari teks soal atau kunci jawaban" aria-label="Cari soal" />
+      <select value={filterBloom} onChange={(e) => setFilterBloom(e.target.value)} aria-label="Filter Level Bloom">
+        <option value="semua">Semua Bloom</option>
+        {['C1','C2','C3','C4','C5','C6'].map((kode) => <option key={kode} value={kode}>{kode}</option>)}
+      </select>
+      <select value={filterTipe} onChange={(e) => setFilterTipe(e.target.value)} aria-label="Filter tipe soal">
+        <option value="semua">Semua tipe</option>
+        <option value="pilihan_ganda">Pilihan ganda</option>
+        <option value="benar_salah">Benar-salah</option>
+        <option value="isian">Isian singkat</option>
+      </select>
+      <select value={filterKesulitan} onChange={(e) => setFilterKesulitan(e.target.value)} aria-label="Filter kesulitan">
+        <option value="semua">Semua kesulitan</option>
+        <option value="mudah">Mudah</option>
+        <option value="sedang">Sedang</option>
+        <option value="sulit">Sulit</option>
+      </select>
+      {(kataKunci || filterBloom !== 'semua' || filterTipe !== 'semua' || filterKesulitan !== 'semua') && (
+        <button type="button" className="dolan-btn-secondary" onClick={() => { setKataKunci(''); setFilterBloom('semua'); setFilterTipe('semua'); setFilterKesulitan('semua'); }}>Reset filter</button>
+      )}
+    </div>
+    <p className="dolan-soal-filter-count">{soalTersaring.length} dari {soalList.length} soal ditampilkan</p>
+    {soalTersaring.length === 0 ? (
+      <div className="dolan-empty-state">
+        <div className="dolan-empty-title">Soal tidak ditemukan</div>
+        <p className="dolan-empty-desc">Coba ubah kata pencarian atau filter yang dipilih.</p>
+      </div>
+    ) : (
     <div className="dolan-table-responsive">
       <table className="dolan-soal-table">
         <thead>
@@ -102,9 +147,10 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
         </tbody>
       </table>
     </div>
-    {soalList.length > SOAL_PER_HALAMAN && (
+    )}
+    {soalTersaring.length > SOAL_PER_HALAMAN && (
       <div className="dolan-pagination">
-        <span>Menampilkan {awal + 1}–{Math.min(awal + SOAL_PER_HALAMAN, soalList.length)} dari {soalList.length} soal</span>
+        <span>Menampilkan {awal + 1}–{Math.min(awal + SOAL_PER_HALAMAN, soalTersaring.length)} dari {soalTersaring.length} soal</span>
         <div className="dolan-pagination-buttons">
           <button type="button" onClick={() => setHalaman((prev) => Math.max(1, prev - 1))} disabled={halamanAktif === 1} aria-label="Halaman sebelumnya">←</button>
           {Array.from({ length: totalHalaman }, (_, i) => i + 1).map((nomor) => (
