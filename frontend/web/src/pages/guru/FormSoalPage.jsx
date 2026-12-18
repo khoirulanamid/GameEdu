@@ -106,6 +106,8 @@ export default function FormSoalPage() {
   const [pesanError, setPesanError] = useState('');
   const [soalAkanDihapus, setSoalAkanDihapus] = useState(null);
   const [pesanSalin, setPesanSalin] = useState('');
+  const [soalTerpilih, setSoalTerpilih] = useState([]);
+  const [konfirmasiHapusBanyak, setKonfirmasiHapusBanyak] = useState(false);
 
   useEffect(() => {
     if (!pesanSalin) return undefined;
@@ -262,6 +264,23 @@ export default function FormSoalPage() {
     setPesanSalin(`Soal ${index + 1} dipindah menjadi Soal ${tujuan + 1}.`);
   };
 
+  const pilihSoal = (kunciForm) => {
+    setSoalTerpilih((prev) => prev.includes(kunciForm)
+      ? prev.filter((item) => item !== kunciForm)
+      : [...prev, kunciForm]);
+  };
+
+  const hapusSoalTerpilih = () => {
+    const jumlah = soalTerpilih.length;
+    setDaftarFormSoal((prev) => {
+      const tersisa = prev.filter((item) => !soalTerpilih.includes(item.kunciForm));
+      return tersisa.length > 0 ? tersisa : [buatFormSoalKosong()];
+    });
+    setSoalTerpilih([]);
+    setKonfirmasiHapusBanyak(false);
+    setPesanSalin(`${jumlah} soal berhasil dihapus.`);
+  };
+
   const hapusSoal = (kunciForm) => {
     setDaftarFormSoal((prev) => prev.length === 1 ? prev : prev.filter((item) => item.kunciForm !== kunciForm));
   };
@@ -397,12 +416,24 @@ export default function FormSoalPage() {
           </div>
         </section>
 
+        {!isEditMode && daftarFormSoal.length > 1 && (
+          <section className="dolan-card dolan-bulk-soal-bar">
+            <strong>{soalTerpilih.length} soal dipilih</strong>
+            <div className="dolan-soal-form-tools">
+              <button type="button" className="dolan-btn-secondary" onClick={() => setSoalTerpilih(daftarFormSoal.map((item) => item.kunciForm))}>Pilih semua</button>
+              <button type="button" className="dolan-btn-secondary" onClick={() => setSoalTerpilih([])} disabled={soalTerpilih.length === 0}>Batal pilih</button>
+              <button type="button" className="dolan-btn-danger" onClick={() => setKonfirmasiHapusBanyak(true)} disabled={soalTerpilih.length === 0}>Hapus terpilih</button>
+            </div>
+          </section>
+        )}
+
         {daftarFormSoal.map((form, index) => (
           <section className="dolan-card dolan-form-card" key={form.kunciForm}>
             <div className="dolan-soal-form-header">
               <h2 className="dolan-section-title">Soal {index + 1}</h2>
               {!isEditMode && (
                 <div className="dolan-soal-form-tools">
+                  <label className="dolan-pilih-soal"><input type="checkbox" checked={soalTerpilih.includes(form.kunciForm)} onChange={() => pilihSoal(form.kunciForm)} /> Pilih</label>
                   <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, -1)} disabled={index === 0}>↑ Naik</button>
                   <button type="button" className="dolan-btn-secondary" onClick={() => pindahSoal(index, 1)} disabled={index === daftarFormSoal.length - 1}>↓ Turun</button>
                   <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form, index)}>Salin soal</button>
@@ -485,6 +516,17 @@ export default function FormSoalPage() {
           <span>{pesanSalin}</span>
           <button type="button" className="dolan-toast-close" onClick={() => setPesanSalin('')} aria-label="Tutup pemberitahuan">×</button>
         </div>
+      )}
+
+      {konfirmasiHapusBanyak && (
+        <ConfirmModal
+          title={`Hapus ${soalTerpilih.length} soal?`}
+          description="Semua soal yang dipilih akan dihapus dari daftar yang sedang kamu buat."
+          warningText="Isi soal yang dihapus tidak bisa dikembalikan."
+          confirmLabel={`Hapus ${soalTerpilih.length} soal`}
+          onBatal={() => setKonfirmasiHapusBanyak(false)}
+          onKonfirmasi={hapusSoalTerpilih}
+        />
       )}
 
       {soalAkanDihapus && (
