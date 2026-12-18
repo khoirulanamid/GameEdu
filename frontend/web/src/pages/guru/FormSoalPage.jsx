@@ -40,6 +40,22 @@ function buatOpsiBsDefault(kunciHuruf = '') {
   ];
 }
 
+let nomorFormSoal = 1;
+function buatFormSoalKosong() {
+  return {
+    kunciForm: nomorFormSoal++,
+    tipe: 'pilihan_ganda',
+    bloom: 'C3',
+    kesulitan: 'mudah',
+    durasiDetik: '30',
+    teks: '',
+    opsiPg: buatOpsiPgKosong(),
+    opsiBs: buatOpsiBsDefault(),
+    jawabanIsian: '',
+    pembahasan: '',
+  };
+}
+
 function ekstrakOpsiPgDariSoal(opsiList) {
   const peta = new Map((opsiList || []).map((o) => [o.huruf, o]));
   return ['A', 'B', 'C', 'D'].map((huruf) => {
@@ -83,15 +99,7 @@ export default function FormSoalPage() {
   const [tidakDitemukan, setTidakDitemukan] = useState(false);
 
   const [kuisId, setKuisId] = useState(kuisIdParam ? String(kuisIdParam) : '');
-  const [tipe, setTipe] = useState('pilihan_ganda');
-  const [bloom, setBloom] = useState('C3');
-  const [kesulitan, setKesulitan] = useState('mudah');
-  const [durasiDetik, setDurasiDetik] = useState('30');
-  const [teks, setTeks] = useState('');
-  const [opsiPg, setOpsiPg] = useState(buatOpsiPgKosong);
-  const [opsiBs, setOpsiBs] = useState(() => buatOpsiBsDefault());
-  const [jawabanIsian, setJawabanIsian] = useState('');
-  const [pembahasan, setPembahasan] = useState('');
+  const [daftarFormSoal, setDaftarFormSoal] = useState(() => [buatFormSoalKosong()]);
 
   const [submitting, setSubmitting] = useState(false);
   const [pesanError, setPesanError] = useState('');
@@ -154,21 +162,18 @@ export default function FormSoalPage() {
         }
 
         setKuisId(String(soalKetemu.kuis_id));
-        setTipe(soalKetemu.tipe || 'pilihan_ganda');
-        setBloom(soalKetemu.bloom || 'C3');
-        setKesulitan(soalKetemu.kesulitan || 'mudah');
-        setDurasiDetik(String(soalKetemu.durasi_detik ?? 30));
-        setTeks(soalKetemu.teks || '');
-        setPembahasan(soalKetemu.pembahasan || '');
-
-        if (soalKetemu.tipe === 'benar_salah') {
-          setOpsiBs(ekstrakOpsiBsDariSoal(soalKetemu.opsi));
-        } else if (soalKetemu.tipe === 'isian') {
-          const kunciIsian = (soalKetemu.opsi || []).find((o) => o.is_kunci);
-          setJawabanIsian(kunciIsian?.teks ?? '');
-        } else {
-          setOpsiPg(ekstrakOpsiPgDariSoal(soalKetemu.opsi));
-        }
+        setDaftarFormSoal([{
+          ...buatFormSoalKosong(),
+          tipe: soalKetemu.tipe || 'pilihan_ganda',
+          bloom: soalKetemu.bloom || 'C3',
+          kesulitan: soalKetemu.kesulitan || 'mudah',
+          durasiDetik: String(soalKetemu.durasi_detik ?? 30),
+          teks: soalKetemu.teks || '',
+          pembahasan: soalKetemu.pembahasan || '',
+          opsiPg: ekstrakOpsiPgDariSoal(soalKetemu.opsi),
+          opsiBs: ekstrakOpsiBsDariSoal(soalKetemu.opsi),
+          jawabanIsian: (soalKetemu.opsi || []).find((o) => o.is_kunci)?.teks ?? '',
+        }]);
       } catch (err) {
         if (aktif) {
           setPesanError(err.message || 'Gagal memuat data soal.');
@@ -191,134 +196,119 @@ export default function FormSoalPage() {
     [daftarKuis, kuisId],
   );
 
-  const handleUbahTeksOpsiPg = (huruf, nilaiBaru) => {
-    setOpsiPg((prev) =>
-      prev.map((item) => {
-        if (item.huruf !== huruf) return item;
-        const teksTrim = nilaiBaru.trim();
-        return {
-          ...item,
-          teks: nilaiBaru,
-          is_kunci: teksTrim ? item.is_kunci : false,
-        };
-      }),
-    );
+  const ubahFormSoal = (kunciForm, perubahan) => {
+    setDaftarFormSoal((prev) => prev.map((item) => (
+      item.kunciForm === kunciForm ? { ...item, ...perubahan } : item
+    )));
     setPesanError('');
   };
 
-  const handlePilihKunciPg = (huruf) => {
-    setOpsiPg((prev) =>
-      prev.map((item) => ({
-        ...item,
-        is_kunci: item.huruf === huruf,
-      })),
-    );
+  const handleUbahTeksOpsiPg = (form, huruf, nilaiBaru) => {
+    ubahFormSoal(form.kunciForm, {
+      opsiPg: form.opsiPg.map((item) => item.huruf === huruf
+        ? { ...item, teks: nilaiBaru, is_kunci: nilaiBaru.trim() ? item.is_kunci : false }
+        : item),
+    });
+  };
+
+  const handlePilihKunciPg = (form, huruf) => {
+    ubahFormSoal(form.kunciForm, {
+      opsiPg: form.opsiPg.map((item) => ({ ...item, is_kunci: item.huruf === huruf })),
+    });
+  };
+
+  const handlePilihKunciBs = (form, huruf) => {
+    ubahFormSoal(form.kunciForm, {
+      opsiBs: form.opsiBs.map((item) => ({ ...item, is_kunci: item.huruf === huruf })),
+    });
+  };
+
+  const tambahSoal = () => {
+    setDaftarFormSoal((prev) => [...prev, buatFormSoalKosong()]);
     setPesanError('');
   };
 
-  const handlePilihKunciBs = (huruf) => {
-    setOpsiBs((prev) =>
-      prev.map((item) => ({
-        ...item,
-        is_kunci: item.huruf === huruf,
-      })),
-    );
-    setPesanError('');
+  const salinSoal = (form) => {
+    setDaftarFormSoal((prev) => {
+      const posisi = prev.findIndex((item) => item.kunciForm === form.kunciForm);
+      const salinan = {
+        ...form,
+        kunciForm: nomorFormSoal++,
+        opsiPg: form.opsiPg.map((item) => ({ ...item })),
+        opsiBs: form.opsiBs.map((item) => ({ ...item })),
+      };
+      return [...prev.slice(0, posisi + 1), salinan, ...prev.slice(posisi + 1)];
+    });
+  };
+
+  const hapusSoal = (kunciForm) => {
+    setDaftarFormSoal((prev) => prev.length === 1 ? prev : prev.filter((item) => item.kunciForm !== kunciForm));
+  };
+
+  const buatPayload = (form, nomor) => {
+    if (!form.teks.trim()) throw new Error(`Teks soal ${nomor} wajib diisi.`);
+    const durasiAngka = Number(form.durasiDetik);
+    if (!Number.isInteger(durasiAngka) || durasiAngka < 5 || durasiAngka > 600) {
+      throw new Error(`Durasi soal ${nomor} harus 5 sampai 600 detik.`);
+    }
+    let opsiPayload;
+    if (form.tipe === 'pilihan_ganda') {
+      if (!form.opsiPg.every((o) => o.teks.trim())) throw new Error(`Keempat opsi jawaban soal ${nomor} wajib diisi.`);
+      if (form.opsiPg.filter((o) => o.is_kunci).length !== 1) throw new Error(`Soal ${nomor} harus punya tepat satu kunci jawaban.`);
+      opsiPayload = form.opsiPg;
+    } else if (form.tipe === 'benar_salah') {
+      if (form.opsiBs.filter((o) => o.is_kunci).length !== 1) throw new Error(`Soal ${nomor} harus punya tepat satu kunci jawaban.`);
+      opsiPayload = form.opsiBs;
+    } else {
+      if (!form.jawabanIsian.trim()) throw new Error(`Jawaban benar soal ${nomor} wajib diisi.`);
+      opsiPayload = [{ huruf: 'A', teks: form.jawabanIsian, is_kunci: true }];
+    }
+    return {
+      kuis_id: Number(kuisId),
+      tipe: form.tipe,
+      teks: form.teks.trim(),
+      bloom: form.bloom,
+      kesulitan: form.kesulitan,
+      durasi_detik: durasiAngka,
+      pembahasan: form.pembahasan.trim(),
+      opsi: opsiPayload.map((o) => ({ huruf: o.huruf, teks: o.teks.trim(), is_kunci: Boolean(o.is_kunci) })),
+    };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!kuisId) {
-      setPesanError('Kuis / bab wajib dipilih.');
-      return;
+    if (!kuisId) return setPesanError('Kuis / bab wajib dipilih.');
+    let daftarPayload;
+    try {
+      daftarPayload = daftarFormSoal.map((form, index) => buatPayload(form, index + 1));
+    } catch (err) {
+      return setPesanError(err.message);
     }
-    if (!teks.trim()) {
-      setPesanError('Teks soal wajib diisi.');
-      return;
-    }
-
-    const durasiAngka = Number(durasiDetik);
-    if (!Number.isInteger(durasiAngka) || durasiAngka < 5 || durasiAngka > 600) {
-      setPesanError('Durasi harus berupa bilangan bulat antara 5 sampai 600 detik.');
-      return;
-    }
-
-    let opsiPayload;
-    if (tipe === 'pilihan_ganda') {
-      const semuaTerisi = opsiPg.every((o) => o.teks.trim().length > 0);
-      const jumlahKunci = opsiPg.filter((o) => o.is_kunci).length;
-      if (!semuaTerisi) {
-        setPesanError('Keempat opsi jawaban A–D wajib diisi.');
-        return;
-      }
-      if (jumlahKunci !== 1) {
-        setPesanError('Harus ada tepat satu kunci jawaban.');
-        return;
-      }
-      opsiPayload = opsiPg.map((o) => ({
-        huruf: o.huruf,
-        teks: o.teks.trim(),
-        is_kunci: Boolean(o.is_kunci),
-      }));
-    } else if (tipe === 'benar_salah') {
-      const jumlahKunci = opsiBs.filter((o) => o.is_kunci).length;
-      if (jumlahKunci !== 1) {
-        setPesanError('Harus ada tepat satu kunci jawaban (Benar atau Salah).');
-        return;
-      }
-      opsiPayload = opsiBs.map((o) => ({
-        huruf: o.huruf,
-        teks: o.teks.trim(),
-        is_kunci: Boolean(o.is_kunci),
-      }));
-    } else {
-      if (!jawabanIsian.trim()) {
-        setPesanError('Jawaban benar untuk soal isian wajib diisi.');
-        return;
-      }
-      opsiPayload = [
-        {
-          huruf: 'A',
-          teks: jawabanIsian.trim(),
-          is_kunci: true,
-        },
-      ];
-    }
-
-    const payload = {
-      kuis_id: Number(kuisId),
-      tipe,
-      teks: teks.trim(),
-      bloom,
-      kesulitan,
-      durasi_detik: durasiAngka,
-      pembahasan: pembahasan.trim(),
-      opsi: opsiPayload,
-    };
-
     setSubmitting(true);
     setPesanError('');
+    let tersimpan = 0;
     try {
       if (isEditMode) {
-        await ubahSoal(id, payload);
-        navigate('/guru/bank-soal', {
-          state: {
-            kuisId: Number(kuisId),
-            toast: 'Soal berhasil diperbarui!',
-          },
-        });
+        await ubahSoal(id, daftarPayload[0]);
       } else {
-        await buatSoal(payload);
-        navigate('/guru/bank-soal', {
-          state: {
-            kuisId: Number(kuisId),
-            toast: 'Soal berhasil disimpan!',
-          },
-        });
+        for (const payload of daftarPayload) {
+          await buatSoal(payload);
+          tersimpan += 1;
+        }
       }
+      navigate('/guru/bank-soal', {
+        state: {
+          kuisId: Number(kuisId),
+          toast: isEditMode ? 'Soal berhasil diperbarui!' : `${daftarPayload.length} soal berhasil disimpan!`,
+        },
+      });
     } catch (err) {
-      setPesanError(err.message || 'Gagal menyimpan soal.');
+      if (!isEditMode && tersimpan > 0) {
+        setDaftarFormSoal((prev) => prev.slice(tersimpan));
+        setPesanError(`${tersimpan} soal sudah tersimpan. Soal berikutnya gagal: ${err.message || 'coba lagi.'}`);
+      } else {
+        setPesanError(err.message || 'Gagal menyimpan soal.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -370,213 +360,98 @@ export default function FormSoalPage() {
 
       <form onSubmit={handleSubmit} className="dolan-form-stack">
         <section className="dolan-card dolan-form-card">
-          <h2 className="dolan-section-title">Identitas soal</h2>
-
+          <h2 className="dolan-section-title">Kuis tujuan</h2>
           <div className="dolan-form-grid-3">
             <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-kuis">
-                Kuis / Bab
-              </label>
-              <select
-                id="soal-kuis"
-                className="dolan-form-input"
-                value={kuisId}
-                onChange={(e) => {
-                  setKuisId(e.target.value);
-                  setPesanError('');
-                }}
-              >
+              <label className="dolan-form-label" htmlFor="soal-kuis">Kuis / Bab</label>
+              <select id="soal-kuis" className="dolan-form-input" value={kuisId} onChange={(e) => { setKuisId(e.target.value); setPesanError(''); }}>
                 <option value="">Pilih kuis</option>
-                {daftarKuis.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.judul} ({k.mapel} · {k.bab})
-                  </option>
-                ))}
+                {daftarKuis.map((k) => <option key={k.id} value={k.id}>{k.judul} ({k.mapel} · {k.bab})</option>)}
               </select>
             </div>
-
             <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-mapel-info">
-                Mapel &amp; Kelas
-              </label>
-              <input
-                id="soal-mapel-info"
-                type="text"
-                className="dolan-form-input"
-                value={
-                  kuisTerpilih
-                    ? `${kuisTerpilih.mapel} · Kelas ${kuisTerpilih.kelas_sasaran}`
-                    : '-'
-                }
-                disabled
-              />
-            </div>
-
-            <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-tipe">
-                Tipe soal
-              </label>
-              <select
-                id="soal-tipe"
-                className="dolan-form-input"
-                value={tipe}
-                onChange={(e) => {
-                  setTipe(e.target.value);
-                  setPesanError('');
-                }}
-              >
-                <option value="pilihan_ganda">Pilihan ganda</option>
-                <option value="benar_salah">Benar-salah</option>
-                <option value="isian">Isian singkat</option>
-              </select>
-            </div>
-
-            <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-bloom">
-                Level Bloom
-              </label>
-              <select
-                id="soal-bloom"
-                className="dolan-form-input"
-                value={bloom}
-                onChange={(e) => setBloom(e.target.value)}
-              >
-                {LEVEL_BLOOM.map((item) => (
-                  <option key={item.kode} value={item.kode}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-kesulitan">
-                Kesulitan
-              </label>
-              <select
-                id="soal-kesulitan"
-                className="dolan-form-input"
-                value={kesulitan}
-                onChange={(e) => setKesulitan(e.target.value)}
-              >
-                <option value="mudah">Mudah</option>
-                <option value="sedang">Sedang</option>
-                <option value="sulit">Sulit</option>
-              </select>
-            </div>
-
-            <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-durasi">
-                Durasi (detik)
-              </label>
-              <input
-                id="soal-durasi"
-                type="number"
-                min={5}
-                max={600}
-                className="dolan-form-input"
-                value={durasiDetik}
-                onChange={(e) => setDurasiDetik(e.target.value)}
-              />
+              <label className="dolan-form-label" htmlFor="soal-mapel-info">Mapel &amp; Kelas</label>
+              <input id="soal-mapel-info" type="text" className="dolan-form-input" value={kuisTerpilih ? `${kuisTerpilih.mapel} · Kelas ${kuisTerpilih.kelas_sasaran}` : '-'} disabled />
             </div>
           </div>
         </section>
 
-        <section className="dolan-card dolan-form-card">
-          <h2 className="dolan-section-title">Isi soal</h2>
-
-          <div className="dolan-form-field">
-            <label className="dolan-form-label" htmlFor="soal-teks">
-              Teks soal
-            </label>
-            <textarea
-              id="soal-teks"
-              className="dolan-form-input dolan-form-textarea"
-              value={teks}
-              onChange={(e) => {
-                setTeks(e.target.value);
-                setPesanError('');
-              }}
-              placeholder="Masukkan pertanyaan soal"
-            />
-          </div>
-
-          {tipe === 'pilihan_ganda' && (
-            <OpsiInput
-              tipe="pilihan_ganda"
-              opsi={opsiPg}
-              onChangeTeks={handleUbahTeksOpsiPg}
-              onPilihKunci={handlePilihKunciPg}
-            />
-          )}
-
-          {tipe === 'benar_salah' && (
-            <OpsiInput
-              tipe="benar_salah"
-              opsi={opsiBs}
-              onChangeTeks={() => {}}
-              onPilihKunci={handlePilihKunciBs}
-            />
-          )}
-
-          {tipe === 'isian' && (
-            <div className="dolan-form-field">
-              <label className="dolan-form-label" htmlFor="soal-isian">
-                Jawaban benar (teks singkat)
-              </label>
-              <input
-                id="soal-isian"
-                type="text"
-                maxLength={255}
-                className="dolan-form-input"
-                value={jawabanIsian}
-                onChange={(e) => {
-                  setJawabanIsian(e.target.value);
-                  setPesanError('');
-                }}
-                placeholder="Masukkan jawaban singkat yang benar"
-              />
+        {daftarFormSoal.map((form, index) => (
+          <section className="dolan-card dolan-form-card" key={form.kunciForm}>
+            <div className="dolan-soal-form-header">
+              <h2 className="dolan-section-title">Soal {index + 1}</h2>
+              {!isEditMode && (
+                <div className="dolan-soal-form-tools">
+                  <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form)}>Salin soal</button>
+                  <button type="button" className="dolan-btn-danger" onClick={() => hapusSoal(form.kunciForm)} disabled={daftarFormSoal.length === 1}>Hapus soal</button>
+                </div>
+              )}
             </div>
-          )}
 
-          <div className="dolan-form-field" style={{ marginBottom: 0 }}>
-            <label className="dolan-form-label" htmlFor="soal-pembahasan">
-              Pembahasan (tampil setelah jawaban dibuka)
-            </label>
-            <textarea
-              id="soal-pembahasan"
-              className="dolan-form-input dolan-form-textarea"
-              value={pembahasan}
-              onChange={(e) => setPembahasan(e.target.value)}
-              placeholder="Penjelasan jawaban benar (opsional)"
-            />
-          </div>
+            <div className="dolan-form-grid-3">
+              <div className="dolan-form-field">
+                <label className="dolan-form-label" htmlFor={`soal-tipe-${form.kunciForm}`}>Tipe soal</label>
+                <select id={`soal-tipe-${form.kunciForm}`} className="dolan-form-input" value={form.tipe} onChange={(e) => ubahFormSoal(form.kunciForm, { tipe: e.target.value })}>
+                  <option value="pilihan_ganda">Pilihan ganda</option>
+                  <option value="benar_salah">Benar-salah</option>
+                  <option value="isian">Isian singkat</option>
+                </select>
+              </div>
+              <div className="dolan-form-field">
+                <label className="dolan-form-label" htmlFor={`soal-bloom-${form.kunciForm}`}>Level Bloom</label>
+                <select id={`soal-bloom-${form.kunciForm}`} className="dolan-form-input" value={form.bloom} onChange={(e) => ubahFormSoal(form.kunciForm, { bloom: e.target.value })}>
+                  {LEVEL_BLOOM.map((item) => <option key={item.kode} value={item.kode}>{item.label}</option>)}
+                </select>
+              </div>
+              <div className="dolan-form-field">
+                <label className="dolan-form-label" htmlFor={`soal-kesulitan-${form.kunciForm}`}>Kesulitan</label>
+                <select id={`soal-kesulitan-${form.kunciForm}`} className="dolan-form-input" value={form.kesulitan} onChange={(e) => ubahFormSoal(form.kunciForm, { kesulitan: e.target.value })}>
+                  <option value="mudah">Mudah</option>
+                  <option value="sedang">Sedang</option>
+                  <option value="sulit">Sulit</option>
+                </select>
+              </div>
+              <div className="dolan-form-field">
+                <label className="dolan-form-label" htmlFor={`soal-durasi-${form.kunciForm}`}>Durasi (detik)</label>
+                <input id={`soal-durasi-${form.kunciForm}`} type="number" min={5} max={600} className="dolan-form-input" value={form.durasiDetik} onChange={(e) => ubahFormSoal(form.kunciForm, { durasiDetik: e.target.value })} />
+              </div>
+            </div>
 
-          {pesanError && (
-            <p className="dolan-form-error" role="alert">
-              {pesanError}
-            </p>
-          )}
-        </section>
+            <div className="dolan-form-field">
+              <label className="dolan-form-label" htmlFor={`soal-teks-${form.kunciForm}`}>Teks soal</label>
+              <textarea id={`soal-teks-${form.kunciForm}`} className="dolan-form-input dolan-form-textarea" value={form.teks} onChange={(e) => ubahFormSoal(form.kunciForm, { teks: e.target.value })} placeholder={`Masukkan pertanyaan soal ${index + 1}`} />
+            </div>
+
+            {form.tipe === 'pilihan_ganda' && (
+              <OpsiInput tipe="pilihan_ganda" opsi={form.opsiPg} onChangeTeks={(huruf, nilai) => handleUbahTeksOpsiPg(form, huruf, nilai)} onPilihKunci={(huruf) => handlePilihKunciPg(form, huruf)} />
+            )}
+            {form.tipe === 'benar_salah' && (
+              <OpsiInput tipe="benar_salah" opsi={form.opsiBs} onChangeTeks={() => {}} onPilihKunci={(huruf) => handlePilihKunciBs(form, huruf)} />
+            )}
+            {form.tipe === 'isian' && (
+              <div className="dolan-form-field">
+                <label className="dolan-form-label" htmlFor={`soal-isian-${form.kunciForm}`}>Jawaban benar (teks singkat)</label>
+                <input id={`soal-isian-${form.kunciForm}`} type="text" maxLength={255} className="dolan-form-input" value={form.jawabanIsian} onChange={(e) => ubahFormSoal(form.kunciForm, { jawabanIsian: e.target.value })} placeholder="Masukkan jawaban singkat yang benar" />
+              </div>
+            )}
+
+            <div className="dolan-form-field" style={{ marginBottom: 0 }}>
+              <label className="dolan-form-label" htmlFor={`soal-pembahasan-${form.kunciForm}`}>Pembahasan (tampil setelah jawaban dibuka)</label>
+              <textarea id={`soal-pembahasan-${form.kunciForm}`} className="dolan-form-input dolan-form-textarea" value={form.pembahasan} onChange={(e) => ubahFormSoal(form.kunciForm, { pembahasan: e.target.value })} placeholder="Penjelasan jawaban benar (opsional)" />
+            </div>
+          </section>
+        ))}
+
+        {!isEditMode && (
+          <button type="button" className="dolan-btn-secondary dolan-tambah-soal-btn" onClick={tambahSoal}>+ Tambah soal</button>
+        )}
+
+        {pesanError && <p className="dolan-form-error" role="alert">{pesanError}</p>}
 
         <div className="dolan-form-actions">
-          <Link
-            to="/guru/bank-soal"
-            state={kuisId ? { kuisId: Number(kuisId) } : undefined}
-            className="dolan-btn-secondary"
-          >
-            Batal
-          </Link>
-          <button
-            type="submit"
-            className="dolan-btn-primary"
-            disabled={submitting || daftarKuis.length === 0}
-          >
-            {submitting
-              ? 'Menyimpan...'
-              : isEditMode
-                ? 'Simpan perubahan'
-                : 'Simpan soal'}
+          <Link to="/guru/bank-soal" state={kuisId ? { kuisId: Number(kuisId) } : undefined} className="dolan-btn-secondary">Batal</Link>
+          <button type="submit" className="dolan-btn-primary" disabled={submitting || daftarKuis.length === 0}>
+            {submitting ? 'Menyimpan...' : isEditMode ? 'Simpan perubahan' : `Simpan ${daftarFormSoal.length} soal`}
           </button>
         </div>
       </form>
