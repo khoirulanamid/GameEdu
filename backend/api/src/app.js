@@ -10,6 +10,7 @@ import laporanRoutes from './routes/laporan.routes.js';
 import mobileRoutes from './routes/mobile.routes.js';
 import sesiRoutes from './routes/sesi.routes.js';
 import siswaRoutes from './routes/siswa.routes.js';
+import smartboardRoutes from './routes/smartboard.routes.js';
 import soalRoutes from './routes/soal.routes.js';
 
 const app = express();
@@ -55,6 +56,7 @@ app.use('/api/soal', soalRoutes);
 app.use('/api/kelas', kelasRoutes);
 app.use('/api/siswa', siswaRoutes);
 app.use('/api/laporan', laporanRoutes);
+app.use('/api/smartboard', smartboardRoutes);
 app.use('/api/mobile', mobileRoutes);
 app.use('/api/arena', arenaRoutes);
 

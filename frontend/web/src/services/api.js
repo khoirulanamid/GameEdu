@@ -313,3 +313,20 @@ export async function ambilRiwayatGuruAdmin() {
   const hasil = await panggil('/admin/guru/riwayat?limit=20');
   return Array.isArray(hasil) ? hasil : [];
 }
+
+
+export function ambilDaftarSmartboard() {
+  return panggil('/smartboard');
+}
+
+export function tambahSmartboard(nama) {
+  return panggil('/smartboard', { method: 'POST', body: JSON.stringify({ nama }) });
+}
+
+export function putuskanSmartboard(id) {
+  return panggil('/smartboard/' + id, { method: 'DELETE' });
+}
+
+export function hapusAkunGuru(password) {
+  return panggil('/auth/akun', { method: 'DELETE', body: JSON.stringify({ password }) });
+}

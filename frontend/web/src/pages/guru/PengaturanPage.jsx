@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  ambilDaftarKelas,
+  ambilDaftarSmartboard,
+  ambilDaftarSiswa,
   ambilGuru,
   ambilProfilGuru,
   gantiPasswordGuru,
+  hapusAkunGuru,
+  putuskanSmartboard,
+  tambahSmartboard,
   ubahProfilGuru,
 } from '../../services/api.js';
 import '../../styles/kelas-laporan.css';
@@ -26,6 +33,8 @@ function labelStatus(status) {
 }
 
 export default function PengaturanPage() {
+  const navigate = useNavigate();
+  const fotoInputRef = useRef(null);
   const [profil, setProfil] = useState(() => {
     const tersimpan = ambilGuru();
     return {
@@ -70,9 +79,22 @@ export default function PengaturanPage() {
       tampilkanPembahasan: true,
       efekSuara: true,
       bulanMulaiTahunAjaran: 7,
+      acakOpsiJawaban: true,
+      keluarOtomatisMenit: 30,
+      pengingatSesi: true,
+      ringkasanMingguanEmail: false,
+      hapusDataAkhirTahunAjaran: true,
     };
   });
   const [pesanPreferensi, setPesanPreferensi] = useState('');
+  const [fotoProfil, setFotoProfil] = useState(() => localStorage.getItem('dolan-foto-profil') || '');
+  const [daftarSmartboard, setDaftarSmartboard] = useState([]);
+  const [namaSmartboard, setNamaSmartboard] = useState('');
+  const [memuatSmartboard, setMemuatSmartboard] = useState(true);
+  const [errorSmartboard, setErrorSmartboard] = useState('');
+  const [passwordHapusAkun, setPasswordHapusAkun] = useState('');
+  const [tampilHapusAkun, setTampilHapusAkun] = useState(false);
+  const [errorPrivasi, setErrorPrivasi] = useState('');
 
   const muatProfil = useCallback(async () => {
     setMemuatProfil(true);
@@ -93,6 +115,19 @@ export default function PengaturanPage() {
   useEffect(() => {
     muatProfil();
   }, [muatProfil]);
+
+  const muatSmartboard = useCallback(async () => {
+    setMemuatSmartboard(true);
+    try {
+      setDaftarSmartboard(await ambilDaftarSmartboard());
+    } catch (err) {
+      setErrorSmartboard(err.message || 'Gagal memuat smartboard.');
+    } finally {
+      setMemuatSmartboard(false);
+    }
+  }, []);
+
+  useEffect(() => { muatSmartboard(); }, [muatSmartboard]);
 
   const handleSimpanProfil = async (event) => {
     event.preventDefault();
@@ -198,6 +233,81 @@ export default function PengaturanPage() {
     setPesanPreferensi('Preferensi tampilan lokal disimpan.');
   };
 
+  const handleFotoProfil = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setErrorProfil('File foto harus berupa gambar.'); return; }
+    if (file.size > 1024 * 1024) { setErrorProfil('Ukuran foto maksimal 1 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const hasil = String(reader.result || '');
+      localStorage.setItem('dolan-foto-profil', hasil);
+      setFotoProfil(hasil);
+      setPesanProfil('Foto profil berhasil diganti di perangkat ini.');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleTambahSmartboard = async (event) => {
+    event.preventDefault();
+    setErrorSmartboard('');
+    try {
+      const baru = await tambahSmartboard(namaSmartboard.trim());
+      setDaftarSmartboard((prev) => [...prev, baru]);
+      setNamaSmartboard('');
+      setPesanPreferensi(`Smartboard ditambahkan. Kode pairing: ${baru.kodePairing}`);
+    } catch (err) { setErrorSmartboard(err.message || 'Gagal menambah smartboard.'); }
+  };
+
+  const handlePutuskanSmartboard = async (item) => {
+    if (!window.confirm(`Putuskan smartboard ${item.nama}? Kode pairingnya tidak bisa dipakai lagi.`)) return;
+    try {
+      await putuskanSmartboard(item.id);
+      setDaftarSmartboard((prev) => prev.filter((sb) => sb.id !== item.id));
+      setPesanPreferensi(`Smartboard ${item.nama} berhasil diputuskan.`);
+    } catch (err) { setErrorSmartboard(err.message || 'Gagal memutuskan smartboard.'); }
+  };
+
+  const handleEksporDataKelas = async () => {
+    setErrorPrivasi('');
+    try {
+      const kelas = await ambilDaftarKelas();
+      const data = [];
+      for (const item of kelas) {
+        data.push({ kelas: item, siswa: await ambilDaftarSiswa(item.id) });
+      }
+      const blob = new Blob([JSON.stringify({ dieksporPada: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const tautan = document.createElement('a');
+      tautan.href = url;
+      tautan.download = 'data-kelas-gameedu.json';
+      tautan.click();
+      URL.revokeObjectURL(url);
+      setPesanPreferensi('Data kelas berhasil diekspor.');
+    } catch (err) { setErrorPrivasi(err.message || 'Gagal mengekspor data kelas.'); }
+  };
+
+  const handleHapusAkun = async (event) => {
+    event.preventDefault();
+    setErrorPrivasi('');
+    try {
+      await hapusAkunGuru(passwordHapusAkun);
+      localStorage.removeItem('dolan-token-guru');
+      localStorage.removeItem('dolan-guru');
+      localStorage.removeItem('dolan-foto-profil');
+      navigate('/login');
+    } catch (err) { setErrorPrivasi(err.message || 'Gagal menghapus akun.'); }
+  };
+
+  const saklar = (kunci, judul, keterangan) => (
+    <div className="pengaturan-saklar-row">
+      <div><strong>{judul}</strong><small>{keterangan}</small></div>
+      <button type="button" role="switch" aria-checked={Boolean(preferensi[kunci])} className={preferensi[kunci] ? 'pengaturan-saklar aktif' : 'pengaturan-saklar'} onClick={() => simpanPreferensiLokal({ ...preferensi, [kunci]: !preferensi[kunci] })}>
+        <span />
+      </button>
+    </div>
+  );
+
   return (
     <div>
       <h1 className="pengaturan-page-title">Pengaturan</h1>
@@ -262,8 +372,10 @@ export default function PengaturanPage() {
             <>
               <div className="profil-avatar-row">
                 <div className="profil-avatar" aria-hidden="true">
-                  {ambilInisial(profil.nama)}
+                  {fotoProfil ? <img src={fotoProfil} alt="" /> : ambilInisial(profil.nama)}
                 </div>
+                <input ref={fotoInputRef} type="file" accept="image/*" hidden onChange={handleFotoProfil} />
+                <button type="button" className="btn-secondary btn-sm-form" onClick={() => fotoInputRef.current?.click()}>Ganti foto</button>
                 <div>
                   <div style={{ fontWeight: 700 }}>
                     {profil.nama || 'Pengguna DOLAN'}
@@ -423,6 +535,30 @@ export default function PengaturanPage() {
                 </div>
               </form>
             </>
+          )}
+        </section>
+
+        <section className="card pengaturan-card">
+          <div className="pengaturan-card-header">
+            <h2 className="pengaturan-section-title">Smartboard terhubung</h2>
+          </div>
+          <form onSubmit={handleTambahSmartboard} className="pengaturan-smartboard-form">
+            <input className="form-input" value={namaSmartboard} onChange={(e) => setNamaSmartboard(e.target.value)} placeholder="Nama smartboard, contoh: Smartboard ruang XI IPA 2" required />
+            <button type="submit" className="btn-primary">Hubungkan smartboard</button>
+          </form>
+          {errorSmartboard && <p className="form-error" role="alert">{errorSmartboard}</p>}
+          {memuatSmartboard ? <p>Memuat smartboard...</p> : daftarSmartboard.length === 0 ? <p>Belum ada smartboard terhubung.</p> : (
+            <div className="pengaturan-smartboard-list">
+              {daftarSmartboard.map((item) => (
+                <div key={item.id} className="pengaturan-smartboard-row">
+                  <div>
+                    <strong>{item.nama}</strong>
+                    <small>Kode pairing {item.kodePairing} · {item.terakhirAktif ? `Terakhir dipakai ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.terakhirAktif))}` : 'Belum pernah dipakai'}</small>
+                  </div>
+                  <button type="button" className="btn-delete btn-sm-form" onClick={() => handlePutuskanSmartboard(item)}>Putuskan</button>
+                </div>
+              ))}
+            </div>
           )}
         </section>
 
@@ -617,6 +753,49 @@ export default function PengaturanPage() {
               </select>
             </div>
           </div>
+          <div className="pengaturan-saklar-list">
+            {saklar('tampilkanPembahasan', 'Tampilkan pembahasan', 'Pembahasan muncul di HP siswa setelah jawaban dibuka')}
+            {saklar('efekSuara', 'Efek suara di smartboard', 'Bunyi saat timer habis dan saat petak direbut')}
+            {saklar('acakOpsiJawaban', 'Acak urutan opsi jawaban', 'Mengurangi siswa saling menyontek pilihan huruf')}
+          </div>
+        </section>
+
+        <section className="card pengaturan-card">
+          <div className="pengaturan-card-header"><h2 className="pengaturan-section-title">Keamanan dan notifikasi</h2></div>
+          <div className="form-field">
+            <label className="form-label" htmlFor="pref-keluar-otomatis">Keluar otomatis di smartboard</label>
+            <select id="pref-keluar-otomatis" className="form-input" value={preferensi.keluarOtomatisMenit ?? 30} onChange={(e) => simpanPreferensiLokal({ ...preferensi, keluarOtomatisMenit: Number(e.target.value) })}>
+              <option value={15}>15 menit tidak aktif</option>
+              <option value={30}>30 menit tidak aktif</option>
+              <option value={60}>60 menit tidak aktif</option>
+              <option value={0}>Tidak keluar otomatis</option>
+            </select>
+          </div>
+          <div className="pengaturan-saklar-list">
+            {saklar('pengingatSesi', 'Pengingat sebelum sesi terjadwal', 'Notifikasi 10 menit sebelum sesi dimulai')}
+            {saklar('ringkasanMingguanEmail', 'Ringkasan mingguan lewat email', 'Rekap capaian kelas setiap Senin pagi')}
+          </div>
+        </section>
+
+        <section className="card pengaturan-card pengaturan-privasi">
+          <div className="pengaturan-card-header"><h2 className="pengaturan-section-title">Data dan privasi</h2></div>
+          <p>Data siswa adalah data anak di bawah umur. Simpan seperlunya, sesuai UU Pelindungan Data Pribadi.</p>
+          <div className="pengaturan-saklar-list">
+            {saklar('hapusDataAkhirTahunAjaran', 'Hapus data siswa di akhir tahun ajaran', 'Nama dan jawaban siswa dihapus, rekap kelas anonim tetap disimpan')}
+          </div>
+          {errorPrivasi && <p className="form-error" role="alert">{errorPrivasi}</p>}
+          <div className="pengaturan-privasi-actions">
+            <button type="button" className="btn-secondary" onClick={handleEksporDataKelas}>Ekspor data kelas</button>
+            <button type="button" className="btn-danger" onClick={() => setTampilHapusAkun((prev) => !prev)}>Hapus akun</button>
+          </div>
+          {tampilHapusAkun && (
+            <form onSubmit={handleHapusAkun} className="pengaturan-hapus-akun">
+              <p><strong>Peringatan:</strong> akun, kelas, siswa, kuis, soal, dan sesi milik akun ini akan dihapus permanen.</p>
+              <label className="form-label" htmlFor="password-hapus-akun">Masukkan kata sandi untuk memastikan</label>
+              <input id="password-hapus-akun" type="password" className="form-input" value={passwordHapusAkun} onChange={(e) => setPasswordHapusAkun(e.target.value)} required />
+              <button type="submit" className="btn-danger">Ya, hapus akun saya</button>
+            </form>
+          )}
         </section>
       </div>
     </div>

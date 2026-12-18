@@ -53,3 +53,7 @@ export async function ubahPasswordGuru(id, passwordHash) {
     { id, passwordHash },
   );
 }
+export async function hapusGuru(id) {
+  const [hasil] = await db.execute('DELETE FROM guru WHERE id = :id', { id });
+  return hasil.affectedRows > 0;
+}

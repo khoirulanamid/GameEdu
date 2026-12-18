@@ -1484,3 +1484,10 @@ menurunkan peran akunnya sendiri. Tambah, ubah, ubah status, dan reset kata sand
 - 10 Des 2026: endpoint `/api/mobile/*` (8 endpoint siswa) dan `/api/arena/*` (2 endpoint smartboard) ditambahkan beserta kontrak warna tim A–D.
 - 10 Des 2026: endpoint kuis/soal, kelas/siswa, dan laporan digabungkan ke API utama.
 - 18 Des 2026: endpoint admin `/api/admin/guru` untuk kelola akun guru ditambahkan.
+
+### Smartboard milik guru
+
+- `GET /api/smartboard` mengambil smartboard milik guru yang login.
+- `POST /api/smartboard` dengan `{ "nama": "Smartboard ruang XI IPA 2" }` membuat smartboard dan kode pairing unik.
+- `DELETE /api/smartboard/:id` memutuskan smartboard milik guru yang login.
+- `DELETE /api/auth/akun` dengan `{ "password": "..." }` menghapus akun guru yang login setelah kata sandi diverifikasi.

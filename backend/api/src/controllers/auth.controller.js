@@ -222,3 +222,19 @@ export async function gantiPassword(req, res, next) {
     return next(error);
   }
 }
+
+export async function hapusAkun(req, res, next) {
+  try {
+    const password = String(req.body?.password || '');
+    if (!password) throw new HttpError(400, 'Kata sandi wajib diisi untuk menghapus akun');
+    const guru = await Guru.cariGuruDenganPasswordDariId(req.guru.id);
+    if (!guru) throw new HttpError(404, 'Akun guru tidak ditemukan');
+    if (!cocokPassword(password, guru.password_hash)) {
+      throw new HttpError(400, 'Kata sandi tidak sesuai');
+    }
+    await Guru.hapusGuru(req.guru.id);
+    return res.json({ data: { terhapus: true }, pesan: 'Akun berhasil dihapus' });
+  } catch (error) {
+    return next(error);
+  }
+}
