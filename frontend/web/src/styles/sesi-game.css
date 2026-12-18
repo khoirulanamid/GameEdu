@@ -1,0 +1,45 @@
+.sesi-page{display:grid;gap:20px}
+.sesi-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.sesi-header h1{margin:0;font-size:30px;line-height:1.15;color:#0f172a}
+.sesi-header p{margin:8px 0 0;color:#64748b}
+.sesi-buat-btn{flex:none;background:#2b45d8;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px}
+.sesi-ringkasan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sesi-ringkasan button{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;cursor:pointer;font:inherit}
+.sesi-ringkasan strong,.sesi-ringkasan small{display:block}
+.sesi-ringkasan small{margin-top:3px;color:#64748b}
+.sesi-angka{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;font-size:20px;font-weight:800}
+.sesi-angka.hijau{background:#ccfbf1;color:#0f766e}
+.sesi-angka.biru{background:#dbeafe;color:#1d4ed8}
+.sesi-angka.krem{background:#ffedd5;color:#c2410c}
+.sesi-filter{display:flex;gap:8px;flex-wrap:wrap}
+.sesi-filter button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer}
+.sesi-filter button.aktif{background:#0f172a;border-color:#0f172a;color:#fff}
+.sesi-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:8px 20px;overflow:hidden}
+.sesi-table-wrap{overflow-x:auto}
+.sesi-table{width:100%;min-width:980px;border-collapse:collapse;font-size:14px}
+.sesi-table th{text-align:left;color:#64748b;font-size:12px;font-weight:600;padding:14px 10px;border-bottom:1px solid #e2e8f0}
+.sesi-table td{padding:16px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle;color:#334155}
+.sesi-table tbody tr:last-child td{border-bottom:0}
+.sesi-table td strong{display:block;color:#0f172a}
+.sesi-table td small{display:block;margin-top:4px;color:#64748b;line-height:1.4}
+.sesi-badge{display:inline-flex;white-space:nowrap;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.template-speed_clash{background:#ffedd5;color:#c2410c}
+.template-rebut_sawah{background:#ccfbf1;color:#0f766e}
+.status-berlangsung{background:#ccfbf1;color:#0f766e}
+.status-terjadwal{background:#dbeafe;color:#1d4ed8}
+.status-selesai{background:#e2e8f0;color:#475569}
+.status-draf{background:#ffedd5;color:#c2410c}
+.sesi-aksi{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sesi-aksi-utama{border:0;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.sesi-aksi-utama.hijau{background:#0d9488;color:#fff}
+.sesi-aksi-utama.biru-muda{background:#dbeafe;color:#1d4ed8}
+.sesi-aksi-utama.krem{background:#ffedd5;color:#c2410c}
+.sesi-aksi-kecil{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:8px 11px;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.sesi-aksi-kecil.hapus{border-color:#fecaca;color:#dc2626}
+.sesi-aksi button:disabled{opacity:.55;cursor:not-allowed}
+.sesi-alert{border-radius:12px;padding:13px 16px}
+.sesi-alert.error{background:#fff1f2;color:#be123c}
+.sesi-alert.sukses{background:#ecfdf5;color:#047857}
+.sesi-kosong{padding:28px 8px;color:#64748b}
+.sesi-kosong strong{color:#0f172a}
+@media(max-width:800px){.sesi-header{flex-direction:column}.sesi-ringkasan{grid-template-columns:1fr}}
