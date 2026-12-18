@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { errorHandler, tidakDitemukan } from './middleware/errorHandler.js';
+import adminGuruRoutes from './routes/admin-guru.routes.js';
 import arenaRoutes from './routes/arena.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import kelasRoutes from './routes/kelas.routes.js';
@@ -47,6 +48,7 @@ app.get('/api/health', (req, res) => {
   res.json({ data: { status: 'ok' }, pesan: 'API DOLAN berjalan' });
 });
 app.use('/api/auth', authRoutes);
+app.use('/api/admin/guru', adminGuruRoutes);
 app.use('/api/sesi', sesiRoutes);
 app.use('/api/kuis', kuisRoutes);
 app.use('/api/soal', soalRoutes);
