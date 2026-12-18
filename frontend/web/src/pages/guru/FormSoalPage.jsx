@@ -318,7 +318,7 @@ export default function FormSoalPage() {
         });
       }
     } catch (err) {
-      setPesanError(err.message || 'Gagal menyimpan soal ke server.');
+      setPesanError(err.message || 'Gagal menyimpan soal.');
     } finally {
       setSubmitting(false);
     }

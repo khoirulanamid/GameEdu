@@ -60,7 +60,7 @@ export default function SesiGamePage() {
         <div>
           <p className="eyebrow">Sesi Game</p>
           <h1>Sesi game</h1>
-          <p>Data sesi dibaca langsung dari MySQL melalui API DOLAN.</p>
+          <p>Semua sesi permainan yang sudah kamu buat.</p>
         </div>
         <Link className="button primary" to="/guru/sesi/baru">+ Buat sesi</Link>
       </header>

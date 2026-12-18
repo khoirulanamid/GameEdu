@@ -36,7 +36,7 @@ export default function BerandaPage() {
         setKuisTerbaruDetail(null);
       }
     } catch (err) {
-      setPesanError(err.message || 'Gagal memuat ringkasan kuis dari server.');
+      setPesanError(err.message || 'Gagal memuat ringkasan kuis.');
     } finally {
       setMemuat(false);
     }
@@ -91,7 +91,7 @@ export default function BerandaPage() {
         <div className="dolan-hero-copy">
           <h1 className="dolan-hero-title">Ubah materi jadi arena kelas</h1>
           <p className="dolan-hero-desc">
-            Kelola kuis dan bank soal dari database DOLAN, siapkan sesi
+            Kelola kuis dan bank soalmu, siapkan sesi
             interaktif di smartboard, dan pantau sebaran level Bloom secara
             langsung.
           </p>
@@ -145,7 +145,7 @@ export default function BerandaPage() {
           label="Total Bank Soal"
           value={memuat ? '...' : `${ringkasan.totalSoal} soal`}
           meta={`Tersebar di ${ringkasan.jumlahMapel} mata pelajaran`}
-          footer="Tersimpan di MySQL"
+          footer="Siap dipakai untuk kuis"
           progress={Math.min(100, ringkasan.totalSoal * 5)}
           iconBg="#FFEDD5"
           iconColor="#9A3412"

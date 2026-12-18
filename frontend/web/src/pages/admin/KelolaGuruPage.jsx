@@ -44,7 +44,7 @@ export default function KelolaGuruPage() {
       setDaftarGuru(Array.isArray(daftar) ? daftar : []);
     } catch (err) {
       setErrorMuat(
-        err.message || 'Gagal memuat daftar akun guru dari server.',
+        err.message || 'Gagal memuat daftar akun guru.',
       );
     } finally {
       setMemuat(false);
@@ -236,7 +236,7 @@ export default function KelolaGuruPage() {
               Daftar guru belum dapat dimuat
             </div>
             <p className="dolan-empty-desc">
-              Periksa koneksi backend atau pastikan akses admin sudah aktif.
+              Coba muat ulang halaman atau pastikan akses admin sudah aktif.
             </p>
             <button
               type="button"

@@ -92,7 +92,7 @@ export default function FormSesiPage() {
         <div>
           <p className="eyebrow">Sesi Game</p>
           <h1>{modeEdit ? 'Ubah sesi' : 'Buat sesi'}</h1>
-          <p>Kode room dibuat otomatis oleh API saat sesi baru disimpan.</p>
+          <p>Kode room dibuat otomatis saat sesi baru disimpan.</p>
         </div>
       </header>
       <section className="card form-card">

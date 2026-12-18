@@ -83,7 +83,7 @@ export default function PengaturanPage() {
       setMapel(data.mapel ?? '');
       setSekolah(data.sekolah ?? '');
     } catch (err) {
-      setErrorMuat(err.message || 'Gagal memuat profil akun dari server.');
+      setErrorMuat(err.message || 'Gagal memuat profil akun.');
     } finally {
       setMemuatProfil(false);
     }

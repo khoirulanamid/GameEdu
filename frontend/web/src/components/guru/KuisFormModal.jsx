@@ -75,7 +75,7 @@ export default function KuisFormModal({
         </h2>
         <p className="dolan-modal-desc">
           {kuisAwal
-            ? 'Perbarui informasi kuis yang tersimpan di database.'
+            ? 'Perbarui informasi kuis ini.'
             : 'Buat kumpulan soal baru per bab untuk dipakai di sesi kelas maupun latihan.'}
         </p>
 

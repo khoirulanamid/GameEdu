@@ -72,7 +72,7 @@ export default function BankSoalPage() {
         pilihKuisAwal(daftarAman, preferensiId ?? prev),
       );
     } catch (err) {
-      setPesanError(err.message || 'Gagal memuat daftar kuis dari server.');
+      setPesanError(err.message || 'Gagal memuat daftar kuis.');
     } finally {
       setMemuatDaftar(false);
     }
@@ -225,7 +225,7 @@ export default function BankSoalPage() {
           <h1 className="dolan-page-title">Bank soal</h1>
           <p className="dolan-page-subtitle">
             Kuis adalah kumpulan soal per bab. Semua perubahan langsung
-            tersimpan ke MySQL melalui API.
+            tersimpan di bank soal.
           </p>
         </div>
 
@@ -452,7 +452,7 @@ export default function BankSoalPage() {
       {soalAkanDihapus && (
         <ConfirmModal
           title="Hapus soal ini?"
-          description="Soal beserta opsi jawabannya akan dihapus dari database."
+          description="Soal beserta opsi jawabannya akan dihapus permanen."
           itemTitle={soalAkanDihapus.teks}
           confirmLabel="Hapus Soal"
           submitting={submittingHapus}
