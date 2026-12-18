@@ -113,6 +113,12 @@ export default function KelasSiswaPage() {
   }, []);
 
   useEffect(() => {
+    if (!pesanStatus) return undefined;
+    const timer = window.setTimeout(() => setPesanStatus(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [pesanStatus]);
+
+  useEffect(() => {
     if (selectedKelasId) {
       muatDaftarSiswa(selectedKelasId);
     } else {
@@ -439,25 +445,10 @@ export default function KelasSiswaPage() {
       )}
 
       {pesanStatus && (
-        <div
-          className="card"
-          role="status"
-          style={{
-            padding: '12px 16px',
-            marginBottom: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
+        <div className="kelas-toast" role="status" aria-live="polite">
+          <span className="kelas-toast-icon" aria-hidden="true">✓</span>
           <span>{pesanStatus}</span>
-          <button
-            type="button"
-            className="btn-secondary btn-sm-form"
-            onClick={() => setPesanStatus('')}
-          >
-            Tutup
-          </button>
+          <button type="button" onClick={() => setPesanStatus('')} aria-label="Tutup notifikasi">×</button>
         </div>
       )}
 
