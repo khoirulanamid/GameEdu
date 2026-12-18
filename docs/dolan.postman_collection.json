@@ -17,7 +17,9 @@
     { "key": "percobaanId", "value": "1" },
     { "key": "soalId", "value": "1" },
     { "key": "opsiId", "value": "1" },
-    { "key": "sesiId", "value": "1" }
+    { "key": "sesiId", "value": "1" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "guruId", "value": "2" }
   ],
   "item": [
     {
@@ -301,6 +303,164 @@
               "raw": "{{baseUrl}}/api/arena/sesi/{{sesiId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "arena", "sesi", "{{sesiId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ,
+    {
+      "name": "Admin Kelola Guru",
+      "item": [
+        {
+          "name": "GET /api/admin/guru",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guru",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guru"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/admin/guru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guru",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guru"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Guru Baru\",\n  \"email\": \"baru@sekolah.sch.id\",\n  \"password\": \"sandi-baru-123\",\n  \"mapel\": \"Matematika\",\n  \"sekolah\": \"SMA Negeri 1\",\n  \"peran\": \"guru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /api/admin/guru/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guru/{{guruId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guru",
+                "{{guruId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Guru Baru\",\n  \"email\": \"baru@sekolah.sch.id\",\n  \"mapel\": \"Fisika\",\n  \"sekolah\": \"SMA Negeri 1\",\n  \"peran\": \"guru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /api/admin/guru/:id/status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guru/{{guruId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guru",
+                "{{guruId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"nonaktif\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /api/admin/guru/:id/reset-password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guru/{{guruId}}/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guru",
+                "{{guruId}}",
+                "reset-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"sandi-reset-123\"\n}"
             }
           }
         }

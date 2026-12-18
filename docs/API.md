@@ -1446,8 +1446,40 @@ Mendukung query opsional `?kuisId=<id>` untuk menyaring jawaban berdasarkan satu
 ```
 
 
+## Admin Kelola Guru
+
+Semua endpoint berikut wajib memakai token admin pada header
+`Authorization: Bearer <token>`. Token guru ditolak dengan HTTP 403.
+Respons tidak pernah mengembalikan `password_hash`.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/admin/guru` | Daftar akun admin dan guru |
+| POST | `/api/admin/guru` | Tambah akun guru |
+| PUT | `/api/admin/guru/:id` | Ubah nama, email, mapel, sekolah, dan peran |
+| PUT | `/api/admin/guru/:id/status` | Ubah status `aktif` atau `nonaktif` |
+| PUT | `/api/admin/guru/:id/reset-password` | Reset kata sandi akun |
+
+Contoh tambah akun:
+
+```json
+{
+  "nama": "Guru Baru",
+  "email": "baru@sekolah.sch.id",
+  "password": "sandi-baru-123",
+  "mapel": "Matematika",
+  "sekolah": "SMA Negeri 1",
+  "peran": "guru"
+}
+```
+
+Email harus unik. Kata sandi baru dan kata sandi reset minimal 8 karakter,
+lalu disimpan sebagai hash scrypt. Admin tidak dapat menonaktifkan atau
+menurunkan peran akunnya sendiri.
+
 ## Riwayat perubahan
 
 - 10 Des 2026: fondasi API, login guru, pairing smartboard, dan CRUD sesi dibuat.
 - 10 Des 2026: endpoint `/api/mobile/*` (8 endpoint siswa) dan `/api/arena/*` (2 endpoint smartboard) ditambahkan beserta kontrak warna tim A–D.
 - 10 Des 2026: endpoint kuis/soal, kelas/siswa, dan laporan digabungkan ke API utama.
+- 18 Des 2026: endpoint admin `/api/admin/guru` untuk kelola akun guru ditambahkan.
