@@ -20,7 +20,7 @@ header itu tidak bisa dipalsukan langsung ke backend.
 ## Pasang di server
 
 1. Salin `gameedu-login.conf` ke `/etc/fail2ban/filter.d/`.
-2. Salin `jail-gameedu.local` ke `/etc/fail2ban/jail.d/`, sesuaikan
+2. Salin `jail-gameedu.conf` ke `/etc/fail2ban/jail.d/`, sesuaikan
    `logpath` dengan `LOG_LOGIN_PATH` backend.
 3. Muat ulang: `fail2ban-client reload` lalu cek
    `fail2ban-client status gameedu-login`.
