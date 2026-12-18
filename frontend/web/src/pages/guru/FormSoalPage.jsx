@@ -105,6 +105,13 @@ export default function FormSoalPage() {
   const [submitting, setSubmitting] = useState(false);
   const [pesanError, setPesanError] = useState('');
   const [soalAkanDihapus, setSoalAkanDihapus] = useState(null);
+  const [pesanSalin, setPesanSalin] = useState('');
+
+  useEffect(() => {
+    if (!pesanSalin) return undefined;
+    const timer = setTimeout(() => setPesanSalin(''), 4000);
+    return () => clearTimeout(timer);
+  }, [pesanSalin]);
 
   useEffect(() => {
     let aktif = true;
@@ -230,7 +237,7 @@ export default function FormSoalPage() {
     setPesanError('');
   };
 
-  const salinSoal = (form) => {
+  const salinSoal = (form, index) => {
     setDaftarFormSoal((prev) => {
       const posisi = prev.findIndex((item) => item.kunciForm === form.kunciForm);
       const salinan = {
@@ -241,6 +248,7 @@ export default function FormSoalPage() {
       };
       return [...prev.slice(0, posisi + 1), salinan, ...prev.slice(posisi + 1)];
     });
+    setPesanSalin(`Soal ${index + 1} berhasil disalin menjadi Soal ${index + 2}.`);
   };
 
   const hapusSoal = (kunciForm) => {
@@ -384,7 +392,7 @@ export default function FormSoalPage() {
               <h2 className="dolan-section-title">Soal {index + 1}</h2>
               {!isEditMode && (
                 <div className="dolan-soal-form-tools">
-                  <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form)}>Salin soal</button>
+                  <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form, index)}>Salin soal</button>
                   <button type="button" className="dolan-btn-danger" onClick={() => setSoalAkanDihapus({ form, nomor: index + 1 })} disabled={daftarFormSoal.length === 1}>Hapus soal</button>
                 </div>
               )}
@@ -457,6 +465,14 @@ export default function FormSoalPage() {
           </button>
         </div>
       </form>
+
+      {pesanSalin && (
+        <div className="dolan-toast" role="status">
+          <span className="dolan-toast-icon">✓</span>
+          <span>{pesanSalin}</span>
+          <button type="button" className="dolan-toast-close" onClick={() => setPesanSalin('')} aria-label="Tutup pemberitahuan">×</button>
+        </div>
+      )}
 
       {soalAkanDihapus && (
         <ConfirmModal
