@@ -42,6 +42,9 @@ function formatSesiArena(sesi) {
     mapel: sesi.mapel,
     bab: sesi.bab || null,
     namaKelas: sesi.nama_kelas,
+    namaGuru: sesi.nama_guru,
+    mapelGuru: sesi.mapel_guru,
+    jumlahSiswaKelas: sesi.jumlah_siswa_kelas !== undefined ? Number(sesi.jumlah_siswa_kelas) : undefined,
     jumlahPeserta: sesi.jumlah_peserta !== undefined ? Number(sesi.jumlah_peserta) : undefined,
     jumlahSoal: sesi.jumlah_soal !== undefined ? Number(sesi.jumlah_soal) : undefined,
   };

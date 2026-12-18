@@ -18,12 +18,17 @@ export async function daftarSesiSmartboard(guruId) {
        s.selesai_at,
        k.judul AS nama_kuis,
        k.mapel,
+       k.bab,
+       g.nama AS nama_guru,
+       g.mapel AS mapel_guru,
        kl.nama AS nama_kelas,
+       (SELECT COUNT(*) FROM siswa sw WHERE sw.kelas_id = kl.id) AS jumlah_siswa_kelas,
        (SELECT COUNT(*) FROM peserta_sesi ps WHERE ps.sesi_id = s.id) AS jumlah_peserta,
        (SELECT COUNT(*) FROM soal so WHERE so.kuis_id = s.kuis_id) AS jumlah_soal
      FROM sesi s
      JOIN kuis k ON k.id = s.kuis_id
      JOIN kelas kl ON kl.id = s.kelas_id
+     JOIN guru g ON g.id = s.guru_id
      WHERE s.guru_id = :guruId AND s.status IN ('berlangsung', 'terjadwal', 'selesai')
      ORDER BY FIELD(s.status, 'berlangsung', 'terjadwal', 'selesai'), COALESCE(s.mulai_at, s.jadwal, s.id) DESC`,
     { guruId },

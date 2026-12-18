@@ -1,158 +1,123 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import RoomCode from '../../components/arena/RoomCode.jsx';
-import {
-  ambilSesiArena,
-  ambilSmartboard,
-  keluarSmartboard,
-} from '../../services/api.js';
+import { ambilSesiArena, keluarSmartboard } from '../../services/api.js';
+import '../../styles/arena-beranda.css';
 
-function formatJadwal(value) {
-  if (!value) return 'Siap dimainkan';
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+function namaTemplate(item) {
+  return item.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash';
 }
-
+function singkatanTemplate(item) {
+  return item.template === 'rebut_sawah' ? 'RS' : 'SC';
+}
 function ruteTemplate(item) {
-  return item.template === 'rebut_sawah'
-    ? `/arena/sawah/${item.kodeRoom}`
-    : `/arena/speed/${item.kodeRoom}`;
+  return item.template === 'rebut_sawah' ? `/arena/sawah/${item.kodeRoom}` : `/arena/speed/${item.kodeRoom}`;
+}
+function labelWaktu(item) {
+  const nilai = item.selesaiAt || item.mulaiAt || item.jadwal;
+  if (!nilai) return '';
+  const tanggal = new Date(nilai);
+  const hariIni = new Date();
+  const kemarin = new Date(); kemarin.setDate(hariIni.getDate() - 1);
+  if (tanggal.toDateString() === hariIni.toDateString()) return 'Hari ini';
+  if (tanggal.toDateString() === kemarin.toDateString()) return 'Kemarin';
+  return new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(tanggal);
 }
 
 export default function ArenaBerandaPage() {
   const navigate = useNavigate();
-  const smartboard = ambilSmartboard();
   const [sesi, setSesi] = useState([]);
+  const [kelasAktifId, setKelasAktifId] = useState(null);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
 
   const muat = useCallback(async () => {
-    setMemuat(true);
-    setError('');
+    setMemuat(true); setError('');
     try {
-      setSesi(await ambilSesiArena());
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setMemuat(false);
-    }
+      const data = await ambilSesiArena();
+      setSesi(data);
+      const aktif = data.find((item) => item.status !== 'selesai') || data[0];
+      setKelasAktifId((prev) => prev ?? aktif?.kelasId ?? null);
+    } catch (err) { setError(err.message); }
+    finally { setMemuat(false); }
   }, []);
 
-  useEffect(() => {
-    muat();
-  }, [muat]);
+  useEffect(() => { muat(); }, [muat]);
 
-  function putuskan() {
+  const daftarKelas = useMemo(() => {
+    const peta = new Map();
+    sesi.forEach((item) => peta.set(item.kelasId, item));
+    return [...peta.values()];
+  }, [sesi]);
+  const kelasAktif = daftarKelas.find((item) => item.kelasId === kelasAktifId) || daftarKelas[0];
+  const sesiSiap = sesi.filter((item) => item.status !== 'selesai' && (!kelasAktif || item.kelasId === kelasAktif.kelasId));
+  const riwayat = sesi.filter((item) => item.status === 'selesai').slice(0, 5);
+  const guru = sesi[0];
+
+  function gantiKelas() {
+    if (daftarKelas.length < 2) return;
+    const index = daftarKelas.findIndex((item) => item.kelasId === kelasAktif?.kelasId);
+    setKelasAktifId(daftarKelas[(index + 1) % daftarKelas.length].kelasId);
+  }
+  function keluar() {
     keluarSmartboard();
+    localStorage.removeItem('dolan-smartboard-keluar-pada');
     navigate('/arena', { replace: true });
   }
 
-  const sesiAktif = sesi.filter((item) => item.status !== 'selesai');
-  const sesiSelesai = sesi.filter((item) => item.status === 'selesai');
-
   return (
-    <section className="arena-board">
-      <header className="arena-topbar">
-        <div>
-          <p className="eyebrow light">DOLAN Arena · Smartboard</p>
-          <h1>{smartboard?.nama || 'Smartboard Kelas'}</h1>
-          <p className="arena-muted">Pilih sesi yang siap dijalankan bersama siswa di layar kelas.</p>
-        </div>
-        <div className="actions">
-          <button type="button" className="button ghost" onClick={muat} disabled={memuat}>
-            Muat ulang
-          </button>
-          <button type="button" className="button ghost" onClick={putuskan}>
-            Ganti smartboard
-          </button>
-          <Link className="button primary" to="/guru">
-            Dashboard Guru
-          </Link>
+    <section className="arena-home">
+      <header className="arena-home-topbar">
+        <div className="arena-home-brand"><span>G</span><strong>GameEdu Arena</strong></div>
+        <div className="arena-home-user">
+          <span>{guru?.namaGuru || 'Guru'} · {guru?.mapelGuru || guru?.mapel || 'Mata pelajaran'}</span>
+          <button type="button" onClick={keluar}>Keluar</button>
         </div>
       </header>
 
-      {error && <div className="alert error">{error}</div>}
+      <h1>Selamat datang, siap main?</h1>
+      <p className="arena-home-subtitle">Sesi yang dibuat di dashboard guru muncul di sini.</p>
+      {error && <div className="arena-home-error" role="alert">{error}</div>}
 
-      {memuat ? (
-        <div className="arena-panel">
-          <p className="arena-muted">Memuat daftar sesi arena…</p>
-        </div>
-      ) : sesi.length === 0 ? (
-        <div className="arena-panel arena-empty">
-          <h3>Belum ada sesi siap main</h3>
-          <p className="arena-muted">
-            Buat sesi dengan status terjadwal atau berlangsung dari dashboard guru.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="arena-section-head">
-            <h2>Sesi Siap Main</h2>
-            <span>{sesiAktif.length} sesi</span>
-          </div>
-          {sesiAktif.length === 0 ? (
-            <div className="arena-panel">
-              <p className="arena-muted">Tidak ada sesi terjadwal atau berlangsung saat ini.</p>
-            </div>
+      <div className="arena-home-grid">
+        <div>
+          <h2 className="arena-home-section">Sesi siap dimainkan</h2>
+          {memuat ? <div className="arena-home-empty">Memuat sesi…</div> : sesiSiap.length === 0 ? (
+            <div className="arena-home-empty">Belum ada sesi siap dimainkan untuk kelas ini.</div>
           ) : (
-            <div className="arena-session-grid">
-              {sesiAktif.map((item) => (
-                <article key={item.id} className="arena-session-card">
-                  <div className="arena-session-top">
-                    <span className="arena-pill">
-                      {item.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'}
-                    </span>
-                    <span className="arena-status-pill">{item.status}</span>
+            <div className="arena-home-session-list">
+              {sesiSiap.map((item, index) => (
+                <article key={item.id} className="arena-home-session">
+                  <span className={`arena-home-template-icon warna-${index % 3}`}>{singkatanTemplate(item)}</span>
+                  <div>
+                    <h3>{namaTemplate(item)}</h3>
+                    <p>{item.bab ? `${item.bab} · ` : ''}{item.namaKuis} · {item.jumlahSoal ?? 0} soal · mode {item.mode === 'arena' ? 'Arena (tim)' : 'Latihan'}</p>
                   </div>
-                  <h3>{item.nama}</h3>
-                  <p className="arena-muted">
-                    {item.namaKuis} · {item.namaKelas}
-                  </p>
-                  <div className="arena-session-meta">
-                    <span>{item.jumlahSoal ?? 0} soal</span>
-                    <span>{item.jumlahPeserta ?? 0} peserta</span>
-                    <span>{formatJadwal(item.jadwal)}</span>
-                  </div>
-                  <RoomCode kode={item.kodeRoom} />
-                  <Link className="button primary arena-full-btn" to={ruteTemplate(item)}>
-                    Masuk Arena
-                  </Link>
+                  <Link to={ruteTemplate(item)}>Buka di layar</Link>
                 </article>
               ))}
             </div>
           )}
+        </div>
 
-          {sesiSelesai.length > 0 && (
-            <>
-              <div className="arena-section-head">
-                <h2>Riwayat Sesi Selesai</h2>
-                <span>{sesiSelesai.length} sesi</span>
+        <aside className="arena-home-side">
+          <article className="arena-home-side-card">
+            <p>Kelas aktif</p>
+            <h2>{kelasAktif?.namaKelas || 'Belum ada kelas'}</h2>
+            <span>{kelasAktif?.jumlahSiswaKelas ?? 0} siswa terdaftar</span>
+            <button type="button" onClick={gantiKelas} disabled={daftarKelas.length < 2}>Ganti kelas</button>
+          </article>
+
+          <article className="arena-home-side-card arena-home-history">
+            <p>Riwayat sesi</p>
+            {riwayat.length === 0 ? <span>Belum ada riwayat sesi.</span> : riwayat.map((item) => (
+              <div key={item.id}>
+                <span>{namaTemplate(item)} · {item.bab || item.namaKuis}</span>
+                <small>{labelWaktu(item)}</small>
               </div>
-              <div className="arena-session-grid">
-                {sesiSelesai.map((item) => (
-                  <article key={item.id} className="arena-session-card selesai">
-                    <div className="arena-session-top">
-                      <span className="arena-pill">
-                        {item.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'}
-                      </span>
-                      <span className="arena-status-pill">{item.status}</span>
-                    </div>
-                    <h3>{item.nama}</h3>
-                    <p className="arena-muted">
-                      {item.namaKuis} · {item.namaKelas}
-                    </p>
-                    <Link className="button ghost arena-full-btn" to={ruteTemplate(item)}>
-                      Lihat Rekap Arena
-                    </Link>
-                  </article>
-                ))}
-              </div>
-            </>
-          )}
-        </>
-      )}
+            ))}
+          </article>
+        </aside>
+      </div>
     </section>
   );
 }
