@@ -60,6 +60,7 @@ export function useArena(kodeRoom) {
     const unsubs = [
       dengarkanEvent('connect', () => {
         setStatusSocket('tersambung');
+        kirimEvent('room:join', { kodeRoom, token });
       }),
       dengarkanEvent('connect_error', () => {
         setStatusSocket('menunggu_starter_kit');
@@ -159,7 +160,7 @@ export function useArena(kodeRoom) {
 
   const mulaiGame = useCallback(() => {
     return kirimEvent('game:start', { sesiId: sesi?.id });
-  }, [kodeRoom]);
+  }, [sesi?.id]);
 
   const bukaJawaban = useCallback(
     (soalId) => {

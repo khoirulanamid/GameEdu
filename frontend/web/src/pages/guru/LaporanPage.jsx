@@ -6,6 +6,7 @@ import {
   ambilLaporanKelas,
 } from '../../services/api.js';
 import { pilihanPeriodeLaporan } from '../../utils/periodeSemester.js';
+import { eksporExcelLaporan, eksporPdfLaporan } from '../../utils/eksporLaporan.js';
 import '../../styles/kelas-laporan.css';
 
 function escapeCsv(nilai) {
@@ -131,102 +132,29 @@ export default function LaporanPage() {
   const hotsDiBawahTarget =
     ringkasan.akurasi_hots !== null && ringkasan.akurasi_hots < 60;
 
-  const handleEksporExcel = () => {
-    if (!laporan) return;
-    const namaKelas = laporan.kelas?.nama ?? 'kelas';
-    const baris = [
-      [
-        escapeCsv('Laporan Capaian Kelas DOLAN'),
-        escapeCsv(namaKelas),
-      ].join(','),
-      '',
-      [escapeCsv('Metrik'), escapeCsv('Nilai')].join(','),
-      [escapeCsv('Sesi selesai'), escapeCsv(ringkasan.total_sesi)].join(','),
-      [
-        escapeCsv('Akurasi rata-rata'),
-        escapeCsv(
-          ringkasan.akurasi_persen !== null
-            ? `${ringkasan.akurasi_persen}%`
-            : '-',
-        ),
-      ].join(','),
-      [
-        escapeCsv('Partisipasi'),
-        escapeCsv(
-          `${ringkasan.partisipasi_persen}% (${ringkasan.siswa_aktif}/${ringkasan.total_siswa} siswa)`,
-        ),
-      ].join(','),
-      [
-        escapeCsv('Akurasi soal HOTS (C4-C6)'),
-        escapeCsv(
-          ringkasan.akurasi_hots !== null ? `${ringkasan.akurasi_hots}%` : '-',
-        ),
-      ].join(','),
-      [
-        escapeCsv('Pola yakin-tapi-salah (miskonsepsi)'),
-        escapeCsv(ringkasan.total_miskonsepsi),
-      ].join(','),
-      '',
-      [
-        escapeCsv('Level Bloom'),
-        escapeCsv('Persen Benar'),
-        escapeCsv('Jumlah Jawaban'),
-        escapeCsv('Miskonsepsi'),
-      ].join(','),
-      ...perBloom.map((b) =>
-        [
-          escapeCsv(b.bloom),
-          escapeCsv(b.persen_benar !== null ? `${b.persen_benar}%` : '-'),
-          escapeCsv(b.jumlah_jawaban),
-          escapeCsv(b.jumlah_miskonsepsi),
-        ].join(','),
-      ),
-      '',
-      [
-        escapeCsv('Siswa Perlu Perhatian'),
-        escapeCsv('NIS'),
-        escapeCsv('Jumlah Jawaban'),
-        escapeCsv('Akurasi'),
-      ].join(','),
-      ...(laporan.siswa_perhatian ?? []).map((s) =>
-        [
-          escapeCsv(s.nama),
-          escapeCsv(s.nis),
-          escapeCsv(s.jumlah_jawaban),
-          escapeCsv(s.akurasi_persen !== null ? `${s.akurasi_persen}%` : '-'),
-        ].join(','),
-      ),
-      '',
-      [
-        escapeCsv('Soal Paling Sulit'),
-        escapeCsv('Bloom'),
-        escapeCsv('Benar'),
-        escapeCsv('Miskonsepsi'),
-        escapeCsv('Pengecoh Terbanyak'),
-      ].join(','),
-      ...(laporan.soal_sulit ?? []).map((item) =>
-        [
-          escapeCsv(item.teks),
-          escapeCsv(item.bloom),
-          escapeCsv(`${item.persen_benar}%`),
-          escapeCsv(item.jumlah_miskonsepsi),
-          escapeCsv(item.pengecoh_terbanyak ?? '-'),
-        ].join(','),
-      ),
-    ];
+  const konteksEkspor = () => ({
+    kuis: daftarKuis.find((item) => String(item.id) === kuisId)?.judul || daftarKuis.find((item) => String(item.id) === kuisId)?.nama || 'Semua kuis',
+    periode: pilihanPeriodeLaporan().find((item) => item.nilai === periode)?.label || 'Semua periode',
+  });
 
-    const blob = new Blob(['\uFEFF' + baris.join('\r\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const tautan = document.createElement('a');
-    tautan.href = url;
-    tautan.download = `laporan-dolan-${namaKelas.toLowerCase().replace(/\s+/g, '-')}.csv`;
-    document.body.appendChild(tautan);
-    tautan.click();
-    document.body.removeChild(tautan);
-    URL.revokeObjectURL(url);
-    setPesanStatus('Laporan Excel (.csv) berhasil diunduh.');
+  const handleEksporExcel = async () => {
+    if (!laporan) return;
+    try {
+      await eksporExcelLaporan(laporan, konteksEkspor());
+      setPesanStatus('Laporan Excel (.xlsx) berhasil diunduh.');
+    } catch {
+      setPesanStatus('Gagal membuat laporan Excel. Coba lagi.');
+    }
+  };
+
+  const handleEksporPdf = async () => {
+    if (!laporan) return;
+    try {
+      await eksporPdfLaporan(laporan, konteksEkspor(), teksSaran);
+      setPesanStatus('Laporan PDF berhasil diunduh.');
+    } catch {
+      setPesanStatus('Gagal membuat laporan PDF. Coba lagi.');
+    }
   };
 
   return (
@@ -252,7 +180,7 @@ export default function LaporanPage() {
           <button
             type="button"
             className="btn-primary"
-            onClick={() => window.print()}
+            onClick={handleEksporPdf}
             disabled={!laporan}
           >
             Ekspor PDF

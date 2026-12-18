@@ -230,6 +230,10 @@ export async function daftarLatihan(req, res, next) {
         jumlahSoal: Number(k.jumlah_soal || 0),
         skorTerakhir: k.skor_terakhir !== null ? Number(k.skor_terakhir) : null,
         terakhirDikerjakan: k.terakhir_dikerjakan,
+        bloomAwal: k.bloom_awal,
+        bloomAkhir: k.bloom_akhir,
+        kesulitan: k.kesulitan,
+        progresTerjawab: Number(k.progres_terjawab || 0),
       })),
       pesan: 'Daftar latihan berhasil diambil',
     });
@@ -253,7 +257,8 @@ export async function mulaiLatihan(req, res, next) {
       throw new HttpError(400, 'Kuis ini belum memiliki soal');
     }
 
-    const percobaan = await Mobile.buatPercobaanLatihan({
+    const percobaanLama = await Mobile.cariPercobaanBelumSelesai(siswa.id, kuis.id);
+    const percobaan = percobaanLama || await Mobile.buatPercobaanLatihan({
       siswaId: siswa.id,
       kuisId: kuis.id,
     });
@@ -273,8 +278,10 @@ export async function mulaiLatihan(req, res, next) {
           bab: kuis.bab,
         },
         soal,
+        terjawabSoalIds: (percobaan.terjawabSoalIds || []).map(Number),
+        hasilTerjawab: percobaan.hasilTerjawab || [],
       },
-      pesan: 'Percobaan latihan dimulai',
+      pesan: percobaanLama ? 'Latihan dilanjutkan' : 'Percobaan latihan dimulai',
     });
   } catch (error) {
     return next(error);
@@ -397,6 +404,8 @@ export async function hasilLatihan(req, res, next) {
           yakin: row.yakin || null,
           jawabanSiswa: row.isian || (row.huruf_dipilih ? `${row.huruf_dipilih}. ${row.teks_dipilih}` : null),
           kunci: row.kunci_huruf ? `${row.kunci_huruf}. ${row.kunci_teks}` : row.kunci_teks || null,
+          kunciOpsiId: row.kunci_opsi_id || null,
+          kunciTeks: row.kunci_teks || null,
           pembahasan: row.pembahasan || null,
         });
       }
@@ -418,6 +427,9 @@ export async function hasilLatihan(req, res, next) {
           selesaiAt: percobaan.selesai_at || new Date(),
         },
         nilai,
+        poin: jumlahBenar * 20,
+        durasiDetik: Math.max(0, Math.round((new Date(percobaan.selesai_at || Date.now()) - new Date(percobaan.mulai_at)) / 1000)),
+        semuaJawaban: soalRows.map((row, index) => ({ nomor: index + 1, soalId: row.soal_id, benar: Boolean(row.benar) })),
         totalSoal,
         terjawab,
         jumlahBenar,

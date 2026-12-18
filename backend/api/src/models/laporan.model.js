@@ -216,11 +216,149 @@ export async function ambilRekapKelas(kelasId, kuisId = null, rentang = null) {
     }),
   );
 
+  // 6. Detail untuk ekspor Excel/PDF guru
+  const [perSiswaRows] = await db.query(
+    `SELECT
+       sw.nis, sw.nama, sw.tim_default,
+       COUNT(jf.id) AS jumlah_jawaban,
+       SUM(CASE WHEN jf.benar = 1 THEN 1 ELSE 0 END) AS jumlah_benar,
+       SUM(CASE WHEN jf.benar = 0 THEN 1 ELSE 0 END) AS jumlah_salah,
+       ROUND(AVG(jf.benar) * 100) AS akurasi_persen,
+       SUM(CASE WHEN jf.yakin = 'ragu' THEN 1 ELSE 0 END) AS jumlah_ragu,
+       SUM(CASE WHEN jf.yakin = 'cukup' THEN 1 ELSE 0 END) AS jumlah_cukup_yakin,
+       SUM(CASE WHEN jf.yakin = 'yakin' THEN 1 ELSE 0 END) AS jumlah_yakin,
+       SUM(CASE WHEN jf.yakin = 'yakin' AND jf.benar = 0 THEN 1 ELSE 0 END) AS jumlah_miskonsepsi
+     FROM siswa sw
+     LEFT JOIN (
+       SELECT j.id, j.siswa_id, j.benar, j.yakin
+       FROM jawaban j
+       JOIN soal s ON s.id = j.soal_id
+       ${kuisId || rentang ? `WHERE ${[kuisId ? 's.kuis_id = ?' : '', rentang ? 'j.created_at >= ? AND j.created_at < ?' : ''].filter(Boolean).join(' AND ')}` : ''}
+     ) jf ON jf.siswa_id = sw.id
+     WHERE sw.kelas_id = ?
+     GROUP BY sw.id, sw.nis, sw.nama, sw.tim_default
+     ORDER BY sw.nama ASC`,
+    siswaParams,
+  );
+  const perSiswa = perSiswaRows.map((row) => {
+    const akurasi = row.akurasi_persen === null ? null : Number(row.akurasi_persen);
+    const miskonsepsiSiswa = Number(row.jumlah_miskonsepsi ?? 0);
+    return {
+      nis: row.nis,
+      nama: row.nama,
+      tim: row.tim_default,
+      jumlah_jawaban: Number(row.jumlah_jawaban ?? 0),
+      jumlah_benar: Number(row.jumlah_benar ?? 0),
+      jumlah_salah: Number(row.jumlah_salah ?? 0),
+      akurasi_persen: akurasi,
+      poin_latihan: Number(row.jumlah_benar ?? 0) * 20,
+      jumlah_ragu: Number(row.jumlah_ragu ?? 0),
+      jumlah_cukup_yakin: Number(row.jumlah_cukup_yakin ?? 0),
+      jumlah_yakin: Number(row.jumlah_yakin ?? 0),
+      jumlah_miskonsepsi: miskonsepsiSiswa,
+      keterangan: Number(row.jumlah_jawaban ?? 0) === 0 ? 'Belum mengerjakan' : akurasi < 60 || miskonsepsiSiswa >= 3 ? 'Perlu perhatian' : akurasi < 80 ? 'Perlu penguatan' : 'Sudah paham',
+    };
+  });
+
+  const [perSoalRows] = await db.query(
+    `SELECT
+       s.id AS soal_id, s.teks, k.judul AS judul_kuis, k.mapel, k.bab, s.bloom, s.kesulitan, s.pembahasan,
+       COUNT(j.id) AS jumlah_jawaban,
+       SUM(CASE WHEN j.benar = 1 THEN 1 ELSE 0 END) AS jumlah_benar,
+       SUM(CASE WHEN j.benar = 0 THEN 1 ELSE 0 END) AS jumlah_salah,
+       ROUND(AVG(j.benar) * 100) AS persen_benar,
+       SUM(CASE WHEN j.yakin = 'yakin' AND j.benar = 0 THEN 1 ELSE 0 END) AS jumlah_miskonsepsi,
+       (SELECT CONCAT(COALESCE(o2.huruf, ''), IF(o2.huruf IS NULL, '', '. '), o2.teks) FROM opsi o2 WHERE o2.soal_id = s.id AND o2.is_kunci = 1 LIMIT 1) AS kunci
+     FROM soal s
+     JOIN kuis k ON k.id = s.kuis_id
+     JOIN jawaban j ON j.soal_id = s.id
+     JOIN siswa sw ON sw.id = j.siswa_id
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
+     GROUP BY s.id, s.teks, k.judul, k.mapel, k.bab, s.bloom, s.kesulitan, s.pembahasan
+     ORDER BY persen_benar ASC, jumlah_miskonsepsi DESC, s.id ASC`,
+    paramsJawaban,
+  );
+  const perSoal = await Promise.all(perSoalRows.map(async (row) => {
+    const [pengecohRows] = await db.query(
+      `SELECT COALESCE(o.teks, j.isian) AS teks_pengecoh, COUNT(*) AS jumlah
+       FROM jawaban j
+       JOIN siswa sw ON sw.id = j.siswa_id
+       LEFT JOIN opsi o ON o.id = j.opsi_id
+       WHERE sw.kelas_id = ? AND j.soal_id = ? AND j.benar = 0${filterPeriodeSql}
+       GROUP BY teks_pengecoh ORDER BY jumlah DESC LIMIT 1`,
+      [kelasId, row.soal_id, ...(rentang ? [rentang.mulai, rentang.selesai] : [])],
+    );
+    return {
+      soal_id: row.soal_id, teks: row.teks, judul_kuis: row.judul_kuis, mapel: row.mapel, bab: row.bab,
+      bloom: row.bloom, kesulitan: row.kesulitan, jumlah_jawaban: Number(row.jumlah_jawaban ?? 0),
+      jumlah_benar: Number(row.jumlah_benar ?? 0), jumlah_salah: Number(row.jumlah_salah ?? 0),
+      persen_benar: Number(row.persen_benar ?? 0), jumlah_miskonsepsi: Number(row.jumlah_miskonsepsi ?? 0),
+      pengecoh_terbanyak: pengecohRows[0]?.teks_pengecoh ?? null,
+      jumlah_pengecoh_terbanyak: Number(pengecohRows[0]?.jumlah ?? 0),
+      kunci: row.kunci, pembahasan: row.pembahasan,
+    };
+  }));
+
+  const [keyakinanRows] = await db.query(
+    `SELECT j.yakin,
+       SUM(CASE WHEN j.benar = 1 THEN 1 ELSE 0 END) AS benar,
+       SUM(CASE WHEN j.benar = 0 THEN 1 ELSE 0 END) AS salah,
+       COUNT(*) AS total
+     FROM jawaban j
+     JOIN soal s ON s.id = j.soal_id
+     JOIN siswa sw ON sw.id = j.siswa_id
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
+     GROUP BY j.yakin`,
+    paramsJawaban,
+  );
+  const petaKeyakinan = new Map(keyakinanRows.map((row) => [row.yakin, row]));
+  const perKeyakinan = [['ragu', 'Ragu'], ['cukup', 'Cukup yakin'], ['yakin', 'Yakin']].map(([kode, label]) => {
+    const row = petaKeyakinan.get(kode) ?? {};
+    const total = Number(row.total ?? 0);
+    return { kode, label, benar: Number(row.benar ?? 0), salah: Number(row.salah ?? 0), total, persen_benar: total ? Math.round((Number(row.benar ?? 0) / total) * 100) : null };
+  });
+
+  const [miskonsepsiDetailRows] = await db.query(
+    `SELECT sw.nis, sw.nama, s.teks AS soal, s.bloom, k.mapel, k.bab,
+       COALESCE(CONCAT(o.huruf, '. ', o.teks), j.isian) AS jawaban_siswa,
+       (SELECT CONCAT(COALESCE(o2.huruf, ''), IF(o2.huruf IS NULL, '', '. '), o2.teks) FROM opsi o2 WHERE o2.soal_id = s.id AND o2.is_kunci = 1 LIMIT 1) AS kunci,
+       s.pembahasan, j.created_at
+     FROM jawaban j
+     JOIN soal s ON s.id = j.soal_id
+     JOIN kuis k ON k.id = s.kuis_id
+     JOIN siswa sw ON sw.id = j.siswa_id
+     LEFT JOIN opsi o ON o.id = j.opsi_id
+     WHERE sw.kelas_id = ? AND j.yakin = 'yakin' AND j.benar = 0${filterKuisSql}${filterPeriodeSql}
+     ORDER BY s.id ASC, sw.nama ASC`,
+    paramsJawaban,
+  );
+
+  const [dataJawabanRows] = await db.query(
+    `SELECT j.created_at, sw.nis, sw.nama, k.judul AS judul_kuis, k.mapel, k.bab,
+       s.id AS soal_id, s.teks AS soal, s.bloom, s.kesulitan,
+       COALESCE(CONCAT(o.huruf, '. ', o.teks), j.isian) AS jawaban_siswa,
+       CASE WHEN j.benar = 1 THEN 'Benar' ELSE 'Salah' END AS hasil,
+       j.yakin, j.waktu_ms
+     FROM jawaban j
+     JOIN soal s ON s.id = j.soal_id
+     JOIN kuis k ON k.id = s.kuis_id
+     JOIN siswa sw ON sw.id = j.siswa_id
+     LEFT JOIN opsi o ON o.id = j.opsi_id
+     WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
+     ORDER BY j.created_at ASC, j.id ASC`,
+    paramsJawaban,
+  );
+
   return {
     rentang,
     ringkasan,
     per_bloom: perBloom,
+    per_keyakinan: perKeyakinan,
+    per_siswa: perSiswa,
+    per_soal: perSoal,
     miskonsepsi,
+    miskonsepsi_detail: miskonsepsiDetailRows,
+    data_jawaban: dataJawabanRows,
     siswa_perhatian: siswaPerhatian,
     soal_sulit: soalSulit,
   };

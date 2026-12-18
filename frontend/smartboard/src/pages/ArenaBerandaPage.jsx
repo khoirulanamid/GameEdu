@@ -10,7 +10,7 @@ function singkatanTemplate(item) {
   return item.template === 'rebut_sawah' ? 'RS' : 'SC';
 }
 function ruteTemplate(item) {
-  return item.template === 'rebut_sawah' ? `/arena/sawah/${item.kodeRoom}` : `/arena/speed/${item.kodeRoom}`;
+  return item.template === 'rebut_sawah' ? `/sawah/${item.kodeRoom}` : `/speed/${item.kodeRoom}`;
 }
 function labelWaktu(item) {
   const nilai = item.selesaiAt || item.mulaiAt || item.jadwal;

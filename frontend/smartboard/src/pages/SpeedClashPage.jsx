@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useArena } from '../hooks/useArena.js';
+import QrRoom from '../components/QrRoom.jsx';
 import '../styles/arena-speed.css';
 
 const warnaOpsi = ['#a5b4fc', '#fdba74', '#5eead4', '#f9a8d4'];
@@ -37,6 +38,7 @@ export default function SpeedClashPage() {
         <div className="arena-speed-room">
           <span>Soal {soalTampil?.nomor || 1} / {daftarSoal.length}</span>
           <div><small>Kode room</small><strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong></div>
+          <QrRoom kode={sesi.kodeRoom} />
         </div>
       </header>
 
@@ -72,7 +74,7 @@ export default function SpeedClashPage() {
           {fase === 'reveal' && pembahasanTerbuka && (
             <div className="arena-speed-pembahasan"><strong>Pembahasan:</strong> {pembahasanTerbuka}</div>
           )}
-          {!realtimeSiap && <p className="arena-speed-note">Pratinjau soal aktif. Permainan realtime menunggu starter kit dosen.</p>}
+          {!realtimeSiap && <p className="arena-speed-note">Siswa menjawab dari HP masing-masing.</p>}
         </main>
 
         <aside className="arena-speed-side">

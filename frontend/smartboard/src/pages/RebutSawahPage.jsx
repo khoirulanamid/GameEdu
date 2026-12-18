@@ -93,7 +93,7 @@ export default function RebutSawahPage() {
         <div className="arena-top-widgets">
           <RoomCode kode={sesi.kodeRoom} />
           <span className={`arena-socket-pill ${statusSocket}`}>
-            {realtimeSiap ? 'Realtime tersambung' : 'Menunggu starter kit realtime server'}
+            {realtimeSiap ? 'Realtime tersambung' : 'Menghubungkan realtime'}
           </span>
         </div>
       </header>

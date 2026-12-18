@@ -1,8 +1,8 @@
 # Event Realtime DOLAN
 
-Handler realtime server berasal dari starter kit dosen (`backend/api/src/realtime/`). Dokumen ini mencatat daftar event, arah, payload, dan alur permainan yang dipakai oleh Smartboard (`/arena`) dan Aplikasi Mobile Siswa agar tidak berubah diam-diam.
+Handler realtime server dibuat sendiri di `backend/api/src/realtime/index.js` memakai Socket.io. Dokumen ini mencatat daftar event, arah, payload, dan alur permainan yang dipakai oleh Smartboard (`/arena`) dan Aplikasi Mobile Siswa agar tidak berubah diam-diam.
 
-> **Status starter kit server:** Saat ini `backend/api/src/realtime/events.js` berisi daftar konstanta `EVENT_REALTIME`, dan `frontend/web/src/services/socket.js` serta `frontend/web/src/hooks/useArena.js` sudah terhubung ke seluruh event di bawah ini. Handler server Socket.io (`backend/api/src/realtime/index.js`) **menunggu starter kit dari dosen**.
+> **Status server:** Handler Socket.io sudah berjalan bersama backend di port 3000. Smartboard menyambung dari `frontend/smartboard/src/services/socket.js`, siswa menyambung dari aplikasi mobile, dan kunci jawaban hanya dikirim saat `answer:reveal`.
 
 ## Daftar Event
 
@@ -25,7 +25,7 @@ Handler realtime server berasal dari starter kit dosen (`backend/api/src/realtim
 ## Alur Sesi Speed Clash
 
 1. Guru membuat sesi via `POST /api/sesi` dan mendapatkan `kodeRoom` (6 digit).
-2. Smartboard terhubung lewat `POST /api/auth/pairing`, membuka `/arena/speed/:kodeRoom`, lalu menyambung Socket.io.
+2. Smartboard terhubung lewat `POST /api/auth/pairing`, membuka `/speed/:kodeRoom` di aplikasi smartboard port 5174, lalu menyambung Socket.io.
 3. Siswa masuk room lewat REST (`POST /api/mobile/sesi/gabung`) dan realtime (`room:join` `{ kodeRoom, token }`).
 4. Server mengirim `room:player-joined` `{ nama, tim }` ke smartboard.
 5. Smartboard mengirim `game:start` `{ sesiId }`.

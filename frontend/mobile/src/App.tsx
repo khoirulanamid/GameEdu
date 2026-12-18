@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { io, Socket } from 'socket.io-client';
 import './styles.css';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
@@ -6,8 +7,13 @@ const TOKEN_KEY = 'dolan-token-siswa';
 
 type Siswa = { id: number; nama: string; nis: string; kelas: string; tim: string };
 type Sesi = { id: number; nama: string; template: string; kodeRoom: string; status: string; judulKuis: string; mapel: string };
-type Latihan = { id: number; judul: string; mapel: string; bab?: string; jumlahSoal: number; skorTerakhir: number | null };
+type Latihan = { id: number; judul: string; mapel: string; bab?: string; jumlahSoal: number; skorTerakhir: number | null; bloomAwal?: string; bloomAkhir?: string; kesulitan?: string; progresTerjawab?: number };
+type SoalLatihan = { id: number; nomor: number; tipe: string; teks: string; bloom: string; kesulitan: string; durasiDetik: number; opsi: { id: number; huruf: string; teks: string }[] };
+type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: string; teks: string } | null; pembahasan?: string };
+type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean };
+type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
+type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string };
 type Beranda = {
   siswa: Siswa;
   sesiBerlangsung: Sesi[];
@@ -56,6 +62,37 @@ export default function App() {
   const [nis, setNis] = useState('');
   const [kodeRoom, setKodeRoom] = useState('');
   const [pesan, setPesan] = useState('');
+  const [halamanRoom, setHalamanRoom] = useState(false);
+  const [namaPanggilan, setNamaPanggilan] = useState('');
+  const [pesanRoom, setPesanRoom] = useState('');
+  const [prosesRoom, setProsesRoom] = useState(false);
+  const [pindaiQr, setPindaiQr] = useState(false);
+  const [sesiMasuk, setSesiMasuk] = useState<Sesi | null>(null);
+  const [soalArena, setSoalArena] = useState<SoalArena | null>(null);
+  const [pilihanArena, setPilihanArena] = useState<number | null>(null);
+  const [isianArena, setIsianArena] = useState('');
+  const [jawabanTerkirim, setJawabanTerkirim] = useState(false);
+  const [hasilArena, setHasilArena] = useState<HasilArena | null>(null);
+  const [sisaDetikArena, setSisaDetikArena] = useState(0);
+  const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
+  const [filterMapel, setFilterMapel] = useState('Semua');
+  const [percobaanId, setPercobaanId] = useState<number | null>(null);
+  const [kuisLatihan, setKuisLatihan] = useState<Latihan | null>(null);
+  const [soalLatihan, setSoalLatihan] = useState<SoalLatihan[]>([]);
+  const [indeksLatihan, setIndeksLatihan] = useState(0);
+  const [pilihanLatihan, setPilihanLatihan] = useState<number | null>(null);
+  const [isianLatihan, setIsianLatihan] = useState('');
+  const [yakinLatihan, setYakinLatihan] = useState('');
+  const [hasilJawabanLatihan, setHasilJawabanLatihan] = useState<HasilJawabanLatihan | null>(null);
+  const [hasilLatihan, setHasilLatihan] = useState<HasilLatihan | null>(null);
+  const [prosesLatihan, setProsesLatihan] = useState(false);
+  const [hasilPerSoal, setHasilPerSoal] = useState<Record<number, boolean>>({});
+  const [tampilPetunjuk, setTampilPetunjuk] = useState(false);
+  const [tampilPembahasan, setTampilPembahasan] = useState(false);
+  const [modeUlangSalah, setModeUlangSalah] = useState(false);
+  const [kunciUlang, setKunciUlang] = useState<Record<number, { opsiId?: number; teks?: string; huruf?: string }>>({});
+  const socketRef = useRef<Socket | null>(null);
+  const mulaiSoalRef = useRef(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 1800);
@@ -80,6 +117,47 @@ export default function App() {
     });
   }, [token]);
 
+  useEffect(() => {
+    if (!sesiMasuk || !token) return undefined;
+    const socket = io(API.replace(/\/api$/, ''), { auth: { token } });
+    socketRef.current = socket;
+    socket.on('connect', () => socket.emit('room:join', { kodeRoom: sesiMasuk.kodeRoom, namaPanggilan }));
+    socket.on('question:show', (soal: SoalArena) => {
+      setSoalArena(soal);
+      setPilihanArena(null);
+      setIsianArena('');
+      setJawabanTerkirim(false);
+      setHasilArena(null);
+      setPermainanSelesai(null);
+      setSisaDetikArena(Number(soal.durasiDetik || 30));
+      mulaiSoalRef.current = Date.now();
+    });
+    socket.on('answer:result', (hasil: HasilArena) => {
+      if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
+      else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
+    });
+    socket.on('game:end', (hasil: { juara?: string }) => setPermainanSelesai(hasil || {}));
+    return () => { socket.disconnect(); socketRef.current = null; };
+  }, [sesiMasuk, token, namaPanggilan]);
+
+  useEffect(() => {
+    if (!soalArena || hasilArena || sisaDetikArena <= 0) return undefined;
+    const timer = window.setInterval(() => setSisaDetikArena((detik) => Math.max(0, detik - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [soalArena, hasilArena, sisaDetikArena]);
+
+  function kirimJawabanArena() {
+    if (!soalArena || jawabanTerkirim) return;
+    if (!pilihanArena && !isianArena.trim()) return;
+    socketRef.current?.emit('answer:submit', {
+      soalId: soalArena.soalId,
+      opsiId: pilihanArena,
+      isian: isianArena.trim() || null,
+      waktuMs: Date.now() - mulaiSoalRef.current,
+    });
+    setJawabanTerkirim(true);
+  }
+
   const saya = useMemo(() => peringkat.find((item) => item.adalahSaya), [peringkat]);
   const sesiAktif = beranda?.sesiBerlangsung.find((item) => item.status === 'berlangsung') || beranda?.sesiBerlangsung[0];
 
@@ -98,17 +176,205 @@ export default function App() {
     }
   }
 
+  async function mulaiLatihan(item: Latihan) {
+    setProsesLatihan(true);
+    setPesan('');
+    try {
+      const data = await api<{ percobaan: { id: number }; soal: SoalLatihan[]; terjawabSoalIds: number[]; hasilTerjawab?: { soalId: number; benar: boolean }[] }>(`/mobile/latihan/${item.id}/mulai`, token, { method: 'POST' });
+      const terjawab = new Set((data.terjawabSoalIds || []).map(Number));
+      const indeks = data.soal.findIndex((soal) => !terjawab.has(Number(soal.id)));
+      setPercobaanId(data.percobaan.id);
+      setKuisLatihan(item);
+      setSoalLatihan(data.soal);
+      setIndeksLatihan(indeks >= 0 ? indeks : 0);
+      setPilihanLatihan(null);
+      setIsianLatihan('');
+      setYakinLatihan('');
+      setHasilJawabanLatihan(null);
+      setHasilLatihan(null);
+      setModeUlangSalah(false);
+      setTampilPetunjuk(false);
+      setHasilPerSoal(Object.fromEntries((data.hasilTerjawab || []).map((item) => [Number(item.soalId), item.benar])));
+      mulaiSoalRef.current = Date.now();
+    } catch (err) {
+      setPesan(err instanceof Error ? err.message : 'Gagal memulai latihan');
+    } finally {
+      setProsesLatihan(false);
+    }
+  }
+
+  async function jawabLatihan() {
+    const soal = soalLatihan[indeksLatihan];
+    if (!soal || hasilJawabanLatihan) return;
+    if (!pilihanLatihan && !isianLatihan.trim()) return;
+    if (modeUlangSalah) {
+      const kunci = kunciUlang[soal.id];
+      const benar = pilihanLatihan ? pilihanLatihan === kunci?.opsiId : isianLatihan.trim().toLowerCase() === String(kunci?.teks || '').trim().toLowerCase();
+      setHasilJawabanLatihan({ benar, kunci: kunci?.opsiId ? { opsiId: kunci.opsiId, huruf: kunci.huruf || '', teks: kunci.teks || '' } : null });
+      setHasilPerSoal((lama) => ({ ...lama, [soal.id]: benar }));
+      return;
+    }
+    if (!percobaanId) return;
+    setProsesLatihan(true);
+    setPesan('');
+    try {
+      const data = await api<HasilJawabanLatihan>(`/mobile/latihan/percobaan/${percobaanId}/jawab`, token, {
+        method: 'POST',
+        body: JSON.stringify({ soalId: soal.id, opsiId: pilihanLatihan, isian: isianLatihan.trim() || null, yakin: yakinLatihan, waktuMs: Date.now() - mulaiSoalRef.current }),
+      });
+      setHasilJawabanLatihan(data);
+      setHasilPerSoal((lama) => ({ ...lama, [soal.id]: data.benar }));
+      if (kuisLatihan) {
+        setLatihan((daftar) => daftar.map((item) => item.id === kuisLatihan.id ? { ...item, progresTerjawab: Math.max(item.progresTerjawab || 0, indeksLatihan + 1) } : item));
+      }
+    } catch (err) {
+      setPesan(err instanceof Error ? err.message : 'Gagal mengirim jawaban');
+    } finally {
+      setProsesLatihan(false);
+    }
+  }
+
+  async function lanjutLatihan() {
+    if (indeksLatihan + 1 < soalLatihan.length) {
+      setIndeksLatihan(indeksLatihan + 1);
+      setPilihanLatihan(null);
+      setIsianLatihan('');
+      setYakinLatihan('');
+      setHasilJawabanLatihan(null);
+      setTampilPetunjuk(false);
+      mulaiSoalRef.current = Date.now();
+      return;
+    }
+    if (modeUlangSalah && hasilLatihan) {
+      const benar = soalLatihan.filter((soal) => hasilPerSoal[soal.id]).length;
+      setHasilLatihan({
+        ...hasilLatihan,
+        nilai: soalLatihan.length ? Math.round((benar / soalLatihan.length) * 100) : 0,
+        jumlahBenar: benar,
+        jumlahSalah: soalLatihan.length - benar,
+        totalSoal: soalLatihan.length,
+        semuaJawaban: soalLatihan.map((soal, index) => ({ nomor: index + 1, soalId: soal.id, benar: Boolean(hasilPerSoal[soal.id]) })),
+        nomorSalah: hasilLatihan.nomorSalah.filter((item) => !hasilPerSoal[item.soalId]),
+        miskonsepsi: [],
+      });
+      setModeUlangSalah(false);
+      setPercobaanId(null);
+      return;
+    }
+    if (!percobaanId) return;
+    setProsesLatihan(true);
+    try {
+      const data = await api<HasilLatihan>(`/mobile/latihan/percobaan/${percobaanId}/hasil`, token);
+      setHasilLatihan(data);
+      setTampilPembahasan(false);
+      const daftar = await api<Latihan[]>('/mobile/latihan', token);
+      setLatihan(daftar);
+    } catch (err) {
+      setPesan(err instanceof Error ? err.message : 'Gagal mengambil hasil latihan');
+    } finally {
+      setProsesLatihan(false);
+    }
+  }
+
+  function ulangiSoalSalah() {
+    if (!hasilLatihan) return;
+    const idSalah = new Set(hasilLatihan.nomorSalah.map((item) => Number(item.soalId)));
+    const soalSalah = soalLatihan.filter((soal) => idSalah.has(Number(soal.id)));
+    if (soalSalah.length === 0) return;
+    setKunciUlang(Object.fromEntries(hasilLatihan.nomorSalah.map((item) => [Number(item.soalId), { opsiId: item.kunciOpsiId, teks: item.kunciTeks, huruf: item.kunci?.split('.')[0] }])));
+    setSoalLatihan(soalSalah);
+    setIndeksLatihan(0);
+    setPilihanLatihan(null);
+    setIsianLatihan('');
+    setYakinLatihan('');
+    setHasilJawabanLatihan(null);
+    setHasilPerSoal({});
+    setModeUlangSalah(true);
+    setPercobaanId(-1);
+    mulaiSoalRef.current = Date.now();
+  }
+
+  async function tutupLatihan() {
+    try {
+      const daftar = await api<Latihan[]>("/mobile/latihan", token);
+      setLatihan(daftar);
+    } catch {
+      // Progres lokal sudah diperbarui setiap jawaban, jadi tetap tampil tanpa refresh.
+    }
+    setPercobaanId(null);
+    setKuisLatihan(null);
+    setSoalLatihan([]);
+    setHasilLatihan(null);
+    setHasilJawabanLatihan(null);
+  }
+
   async function gabung(kode = kodeRoom) {
-    if (!kode.trim()) return;
+    if (!kode.trim()) return null;
     try {
       const data = await api<{ sesi: Sesi }>('/mobile/sesi/gabung', token, {
         method: 'POST',
         body: JSON.stringify({ kodeRoom: kode.trim() }),
       });
       setPesan(`Berhasil bergabung ke ${data.sesi.nama}. Tunggu guru memulai permainan.`);
-      setKodeRoom('');
+      return data.sesi;
     } catch (err) {
       setPesan(err instanceof Error ? err.message : 'Gagal bergabung');
+      return null;
+    }
+  }
+
+  function bukaRoom(kode = kodeRoom) {
+    setKodeRoom(kode.replace(/\D/g, '').slice(0, 6));
+    setNamaPanggilan((nama) => nama || beranda?.siswa.nama.split(' ')[0] || '');
+    setPesanRoom('');
+    setHalamanRoom(true);
+  }
+
+  async function masukArena(event: FormEvent) {
+    event.preventDefault();
+    if (kodeRoom.length !== 6) { setPesanRoom('Kode room harus 6 angka.'); return; }
+    if (!namaPanggilan.trim()) { setPesanRoom('Isi nama panggilan dulu.'); return; }
+    setProsesRoom(true);
+    setPesanRoom('');
+    const sesi = await gabung(kodeRoom);
+    setProsesRoom(false);
+    if (sesi) { setSesiMasuk(sesi); setHalamanRoom(false); }
+    else setPesanRoom('Gagal masuk arena. Periksa kode roomnya.');
+  }
+
+  async function mulaiPindaiQr() {
+    const Detektor = (window as any).BarcodeDetector;
+    if (!Detektor || !navigator.mediaDevices?.getUserMedia) {
+      setPesanRoom('Pindai QR belum didukung browser ini. Ketik kode roomnya saja.');
+      return;
+    }
+    setPindaiQr(true);
+    setPesanRoom('Arahkan kamera ke QR di smartboard.');
+    let stream: MediaStream | null = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      await video.play();
+      const detektor = new Detektor({ formats: ['qr_code'] });
+      const batas = Date.now() + 30000;
+      while (Date.now() < batas) {
+        const hasil = await detektor.detect(video);
+        const teks = hasil?.[0]?.rawValue || '';
+        const kode = teks.replace(/\D/g, '').slice(-6);
+        if (kode.length === 6) {
+          setKodeRoom(kode);
+          setPesanRoom('Kode room terbaca. Periksa nama panggilan, lalu masuk arena.');
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      if (Date.now() >= batas) setPesanRoom('QR belum terbaca. Coba lagi atau ketik kode roomnya.');
+    } catch {
+      setPesanRoom('Kamera tidak bisa dibuka. Izinkan kamera atau ketik kode roomnya.');
+    } finally {
+      stream?.getTracks().forEach((track) => track.stop());
+      setPindaiQr(false);
     }
   }
 
@@ -131,16 +397,231 @@ export default function App() {
     );
   }
 
+  if (hasilLatihan && kuisLatihan && !modeUlangSalah) {
+    const namaDepan = beranda?.siswa.nama.split(' ')[0] || 'Siswa';
+    const durasi = hasilLatihan.durasiDetik || 0;
+    const grupBloom = [
+      { label: 'C1-C2', blooms: ['C1', 'C2'], warna: 'tosca' },
+      { label: 'C3', blooms: ['C3'], warna: 'biru' },
+      { label: 'C4', blooms: ['C4'], warna: 'oranye' },
+      { label: 'C5-C6', blooms: ['C5', 'C6'], warna: 'ungu' },
+    ].map((grup) => {
+      const items = (hasilLatihan.akurasiBloom || []).filter((item) => grup.blooms.includes(item.bloom));
+      const total = items.reduce((jumlah, item) => jumlah + item.total, 0);
+      const benar = items.reduce((jumlah, item) => jumlah + item.benar, 0);
+      return { ...grup, total, persen: total ? Math.round((benar / total) * 100) : 0 };
+    }).filter((grup) => grup.total > 0);
+    const nomorYakinSalah = (hasilLatihan.miskonsepsi || []).map((item) => item.nomor);
+    return (
+      <main className="mobile latihan-main hasil-main">
+        <div className="hasil-atas"><h1>Hasil latihan</h1><button type="button" aria-label="Tutup hasil" onClick={tutupLatihan}>×</button></div>
+        <section className="hasil-biru">
+          <div className="lingkar-nilai"><strong>{hasilLatihan.nilai}</strong></div>
+          <div>
+            <h2>{hasilLatihan.nilai >= 80 ? 'Bagus' : hasilLatihan.nilai >= 60 ? 'Terus berlatih' : 'Tetap semangat'}, {namaDepan}!</h2>
+            <p>{kuisLatihan.judul} · {hasilLatihan.jumlahBenar} dari {hasilLatihan.totalSoal} benar</p>
+            <p>{Math.floor(durasi / 60)} mnt {durasi % 60} dtk · +{hasilLatihan.poin ?? hasilLatihan.jumlahBenar * 20} poin</p>
+          </div>
+        </section>
+        {grupBloom.length > 0 && (
+          <section className="panel-hasil">
+            <h2>Per level berpikir</h2>
+            {grupBloom.map((grup) => (
+              <div className="baris-bloom" key={grup.label}><span>{grup.label}</span><div><i className={grup.warna} style={{ width: `${grup.persen}%` }} /></div><strong>{grup.persen}%</strong></div>
+            ))}
+          </section>
+        )}
+        {nomorYakinSalah.length > 0 && (
+          <section className="catatan-yakin">
+            <span>💡</span>
+            <p>Kamu <strong>yakin</strong> di {nomorYakinSalah.length} soal yang ternyata salah. Coba bahas ulang soal nomor {nomorYakinSalah.join(' dan ')} sebelum lanjut.</p>
+          </section>
+        )}
+        <h2 className="judul-jawabanmu">Jawabanmu</h2>
+        <div className="grid-jawaban">
+          {(hasilLatihan.semuaJawaban || []).map((item) => (
+            <button key={item.nomor} type="button" className={item.benar ? 'benar' : 'salah'} onClick={() => setTampilPembahasan(true)}>{item.nomor}</button>
+          ))}
+        </div>
+        {tampilPembahasan && hasilLatihan.nomorSalah.map((item) => (
+          <article className="salah-latihan" key={item.nomor}>
+            <strong>Soal {item.nomor}: {item.teks}</strong>
+            <span>Jawabanmu: {item.jawabanSiswa || 'Tidak dijawab'}</span>
+            <span>Kunci: {item.kunci || '-'}</span>
+            {item.pembahasan && <span>{item.pembahasan}</span>}
+          </article>
+        ))}
+        {hasilLatihan.jumlahSalah > 0 ? (
+          <button className="latihan-utama" type="button" onClick={ulangiSoalSalah}>Ulangi {hasilLatihan.jumlahSalah} soal yang salah</button>
+        ) : (
+          <button className="latihan-utama" type="button" onClick={tutupLatihan}>Selesai</button>
+        )}
+        <div className="hasil-aksi-bawah">
+          <button type="button" onClick={() => setTampilPembahasan(!tampilPembahasan)}>Lihat pembahasan</button>
+          <button type="button" onClick={() => { tutupLatihan(); setTab('peringkat'); }}>Peringkat</button>
+        </div>
+      </main>
+    );
+  }
+
+  if (percobaanId && kuisLatihan && soalLatihan[indeksLatihan]) {
+    const soal = soalLatihan[indeksLatihan];
+    return (
+      <main className="mobile latihan-main soal-main">
+        <div className="soal-atas">
+          <button type="button" aria-label="Keluar latihan" onClick={tutupLatihan}>‹</button>
+          <div><strong>{kuisLatihan.judul}</strong><small>Soal {indeksLatihan + 1} dari {soalLatihan.length} · level {soal.bloom}</small></div>
+        </div>
+        <div className="segmen-progres">
+          {soalLatihan.map((item, index) => (
+            <i key={item.id} className={index === indeksLatihan ? 'sekarang' : hasilPerSoal[item.id] === true ? 'benar' : hasilPerSoal[item.id] === false ? 'salah' : ''} />
+          ))}
+        </div>
+        <section className="kartu-soal"><h1>{soal.teks}</h1></section>
+        {soal.opsi.length > 0 ? (
+          <div className="latihan-opsi">
+            {soal.opsi.map((opsi) => {
+              const adalahKunci = hasilJawabanLatihan?.kunci?.opsiId === opsi.id;
+              const adalahPilihan = pilihanLatihan === opsi.id;
+              return (
+                <button key={opsi.id} type="button" disabled={Boolean(hasilJawabanLatihan)} className={`${adalahPilihan ? 'dipilih' : ''} ${hasilJawabanLatihan && adalahKunci ? 'kunci-benar' : ''} ${hasilJawabanLatihan && adalahPilihan && !adalahKunci ? 'pilihan-salah' : ''}`} onClick={() => setPilihanLatihan(opsi.id)}>
+                  <span>{opsi.huruf}</span><strong>{opsi.teks}</strong>
+                  {hasilJawabanLatihan && adalahKunci && <em>Benar</em>}
+                  {hasilJawabanLatihan && adalahPilihan && !adalahKunci && <em>Jawabanmu</em>}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <input className="latihan-isian" value={isianLatihan} onChange={(e) => setIsianLatihan(e.target.value)} placeholder="Tulis jawabanmu" disabled={Boolean(hasilJawabanLatihan)} />
+        )}
+        {!hasilJawabanLatihan && (
+          <div className="yakin-baru">
+            <span>Seberapa yakin dengan jawabanmu?</span>
+            <div>
+              {([['ragu', 'Ragu'], ['cukup', 'Cukup yakin'], ['yakin', 'Yakin']] as const).map(([nilai, label]) => (
+                <button key={nilai} type="button" className={yakinLatihan === nilai ? 'aktif' : ''} onClick={() => setYakinLatihan(nilai)}>{label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {tampilPetunjuk && <div className="petunjuk-soal">Petunjuk: baca soal pelan-pelan, cari kata kuncinya, lalu cocokkan dengan pilihan yang paling tepat. Level soal ini {soal.bloom} ({soal.kesulitan}).</div>}
+        {pesan && <div className="error">{pesan}</div>}
+        {hasilJawabanLatihan && (
+          <div className={hasilJawabanLatihan.benar ? 'pembahasan-soal benar' : 'pembahasan-soal salah'}>
+            <strong>{hasilJawabanLatihan.benar ? 'Benar!' : `Belum tepat.${hasilJawabanLatihan.kunci ? ` Jawaban yang benar: ${hasilJawabanLatihan.kunci.huruf} (${hasilJawabanLatihan.kunci.teks})` : ''}`}</strong>
+            {hasilJawabanLatihan.pembahasan && <span>{hasilJawabanLatihan.pembahasan}</span>}
+          </div>
+        )}
+        <div className="soal-aksi-bawah">
+          <button type="button" onClick={() => setTampilPetunjuk(!tampilPetunjuk)}>Petunjuk</button>
+          {hasilJawabanLatihan ? (
+            <button className="utama" type="button" disabled={prosesLatihan} onClick={lanjutLatihan}>{indeksLatihan + 1 < soalLatihan.length ? 'Soal berikutnya' : 'Lihat hasil'}</button>
+          ) : (
+            <button className="utama" type="button" disabled={prosesLatihan || !yakinLatihan || (!pilihanLatihan && !isianLatihan.trim())} onClick={jawabLatihan}>{prosesLatihan ? 'Memeriksa...' : 'Periksa jawaban'}</button>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  if (sesiMasuk && permainanSelesai) {
+    return (
+      <main className="room ruang-tunggu">
+        <div className="tunggu-centang">★</div>
+        <h1>Permainan selesai</h1>
+        <p>{permainanSelesai.juara ? `Juara: ${permainanSelesai.juara}` : 'Terima kasih sudah bermain.'}</p>
+        <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); setSoalArena(null); setPermainanSelesai(null); }}>Kembali ke dashboard</button>
+      </main>
+    );
+  }
+
+  if (sesiMasuk && soalArena) {
+    return (
+      <main className="room arena-soal">
+        <div className="arena-soal-atas"><span>Soal {soalArena.nomor} / {soalArena.totalSoal}</span><strong>{sisaDetikArena} detik</strong></div>
+        <h1>{soalArena.teks}</h1>
+        {soalArena.opsi.length > 0 ? (
+          <div className="arena-opsi">
+            {soalArena.opsi.map((opsi, index) => (
+              <button key={opsi.id} type="button" disabled={jawabanTerkirim || Boolean(hasilArena)} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : ''}`} onClick={() => setPilihanArena(opsi.id)}>
+                <span>{opsi.huruf}</span><strong>{opsi.teks}</strong>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <input className="arena-isian" value={isianArena} onChange={(e) => setIsianArena(e.target.value)} placeholder="Tulis jawabanmu" disabled={jawabanTerkirim || Boolean(hasilArena)} />
+        )}
+        {hasilArena ? (
+          <div className="room-pesan arena-hasil">
+            <strong>{hasilArena.benar ? `Benar! +${hasilArena.poin || 0} poin` : 'Belum tepat.'}</strong>
+            <span>Kunci: {hasilArena.kunci ? `${hasilArena.kunci}. ` : ''}{hasilArena.kunciTeks || ''}</span>
+            {hasilArena.pembahasan && <span>{hasilArena.pembahasan}</span>}
+            <span>Tunggu guru membuka soal berikutnya.</span>
+          </div>
+        ) : jawabanTerkirim ? (
+          <div className="room-pesan">Jawaban terkirim. Tunggu guru membuka kunci jawaban.</div>
+        ) : (
+          <button className="room-masuk arena-kirim" type="button" onClick={kirimJawabanArena} disabled={!pilihanArena && !isianArena.trim()}>Kirim jawaban</button>
+        )}
+      </main>
+    );
+  }
+
+  if (sesiMasuk) {
+    const namaTemplate = sesiMasuk.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash';
+    const kodeTampil = String(sesiMasuk.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2');
+    return (
+      <main className="room ruang-tunggu">
+        <div className="tunggu-centang">✓</div>
+        <h1>Kamu sudah masuk!</h1>
+        <p>Halo {namaPanggilan || beranda.siswa.nama.split(' ')[0]}, tunggu guru memulai permainan di smartboard.</p>
+        <section className="tunggu-kartu">
+          <small>{namaTemplate}</small>
+          <strong>{sesiMasuk.nama}</strong>
+          <span>{sesiMasuk.mapel} · {sesiMasuk.judulKuis}</span>
+          <b>Kode room {kodeTampil}</b>
+        </section>
+        <div className="tunggu-status"><i /> Menunggu guru memulai</div>
+        <p className="tunggu-catatan">Soal akan tampil di HP ini setelah permainan dimulai. Tetap buka halaman ini sampai guru memulai.</p>
+        <button className="room-masuk tunggu-kembali" type="button" onClick={() => setSesiMasuk(null)}>Kembali ke dashboard</button>
+      </main>
+    );
+  }
+
+  if (halamanRoom) {
+    const kodeTampil = kodeRoom.length > 3 ? `${kodeRoom.slice(0, 3)} ${kodeRoom.slice(3)}` : kodeRoom;
+    return (
+      <main className="room">
+        <button className="room-kembali" type="button" onClick={() => setHalamanRoom(false)}>← Kembali</button>
+        <div className="room-logo">G</div>
+        <h1>GameEdu Arena</h1>
+        <p>Masukkan kode yang tampil di smartboard kelas.</p>
+        <form onSubmit={masukArena}>
+          <label>Kode room
+            <input className="room-kode" value={kodeTampil} onChange={(e) => setKodeRoom(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="482 913" required />
+          </label>
+          <label>Nama panggilan
+            <input value={namaPanggilan} onChange={(e) => setNamaPanggilan(e.target.value)} placeholder="Contoh: Rara" maxLength={30} required />
+          </label>
+          <button className="room-qr" type="button" onClick={mulaiPindaiQr} disabled={pindaiQr}><span>▦</span>{pindaiQr ? 'Memindai QR...' : 'Pindai QR di smartboard'}</button>
+          {pesanRoom && <div className="room-pesan">{pesanRoom}</div>}
+          <button className="room-masuk" type="submit" disabled={prosesRoom}>{prosesRoom ? 'Masuk...' : 'Masuk arena'}</button>
+        </form>
+      </main>
+    );
+  }
+
   const namaDepan = beranda.siswa.nama.split(' ')[0];
   const inisial = beranda.siswa.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase();
 
   return (
     <main className="mobile">
-      <header className="profil-atas">
+      {tab === 'beranda' && <header className="profil-atas">
         <div className="avatar">{inisial}</div>
         <div><small>{beranda.siswa.kelas}</small><h1>Hai, {namaDepan}</h1></div>
         <button className="notif" type="button" aria-label="Notifikasi">♢<i /></button>
-      </header>
+      </header>}
 
       {tab === 'beranda' && <>
         <section className="sesi-aktif">
@@ -148,17 +629,15 @@ export default function App() {
           {sesiAktif ? <>
             <h2>{sesiAktif.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'}<br />{sesiAktif.mapel} · {sesiAktif.judulKuis}</h2>
             <small>Kode room {sesiAktif.kodeRoom}</small>
-            <button type="button" onClick={() => gabung(sesiAktif.kodeRoom)}>Gabung sekarang <span>→</span></button>
+            <button type="button" onClick={() => bukaRoom(sesiAktif.kodeRoom)}>Gabung sekarang <span>→</span></button>
           </> : <><h2>Belum ada sesi aktif</h2><small>Guru belum membuka permainan untuk kelasmu.</small></>}
         </section>
 
-        <form className="kode-room" onSubmit={(event) => { event.preventDefault(); gabung(); }}>
+        <button className="kode-room" type="button" onClick={() => bukaRoom()}>
           <span className="ikon-kode">▦</span>
-          <label><strong>Punya kode room?</strong><small>Ketik kode yang tampil di smartboard</small>
-            <input value={kodeRoom} onChange={(e) => setKodeRoom(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="123456" />
-          </label>
-          <button type="submit" aria-label="Gabung dengan kode room">→</button>
-        </form>
+          <span className="kode-room-teks"><strong>Punya kode room?</strong><small>Ketik kode atau pindai QR di smartboard</small></span>
+          <span className="kode-room-panah">→</span>
+        </button>
         {pesan && <div className="pesan">{pesan}</div>}
 
         <section className="statistik">
@@ -172,12 +651,61 @@ export default function App() {
           <article key={item.id}>
             <span className={index % 2 ? 'bab tosca' : 'bab oranye'}>{item.bab || 'Kuis'}</span>
             <div><strong>{item.judul}</strong><small>{item.mapel} · {item.jumlahSoal} soal · {item.skorTerakhir === null ? 'baru' : `skor terakhir ${item.skorTerakhir}`}</small></div>
-            <button type="button" onClick={() => setPesan('Halaman mengerjakan latihan dibuat berikutnya.')}>Main</button>
+            <button type="button" onClick={() => mulaiLatihan(item)}>Main</button>
           </article>
         ))}{latihan.length === 0 && <p className="kosong">Belum ada latihan yang siap.</p>}</section>
       </>}
 
-      {tab === 'latihan' && <section className="panel"><h2>Latihan mandiri</h2>{latihan.map((item) => <article key={item.id}><div><strong>{item.judul}</strong><small>{item.mapel} · {item.jumlahSoal} soal</small></div><button type="button" onClick={() => setPesan('Halaman mengerjakan latihan dibuat berikutnya.')}>Main</button></article>)}</section>}
+      {tab === 'latihan' && (() => {
+        const daftarMapel = ['Semua', ...Array.from(new Set(latihan.map((item) => item.mapel).filter(Boolean)))];
+        const daftarTampil = filterMapel === 'Semua' ? latihan : latihan.filter((item) => item.mapel === filterMapel);
+        const lanjut = latihan.find((item) => (item.progresTerjawab || 0) > 0 && (item.progresTerjawab || 0) < item.jumlahSoal);
+        const labelBab = (item: Latihan) => {
+          const bab = String(item.bab || '').trim();
+          const angka = bab.match(/\d+/)?.[0];
+          if (angka) return `B${angka}`;
+          return item.mapel.slice(0, 3).toUpperCase();
+        };
+        const badge = (item: Latihan) => {
+          if ((item.progresTerjawab || 0) > 0 && (item.progresTerjawab || 0) < item.jumlahSoal) return 'Sedang dikerjakan';
+          if (item.skorTerakhir !== null) return 'Selesai';
+          if (!item.progresTerjawab && item.skorTerakhir === null) return 'Baru';
+          return item.kesulitan || 'Baru';
+        };
+        return (
+          <section className="latihan-halaman">
+            <h1>Latihan</h1>
+            <p>Belajar mandiri tanpa batas waktu. Nilainya tidak masuk rapor.</p>
+            <div className="filter-mapel">
+              {daftarMapel.map((mapel) => (
+                <button key={mapel} type="button" className={filterMapel === mapel ? 'aktif' : ''} onClick={() => setFilterMapel(mapel)}>{mapel}</button>
+              ))}
+            </div>
+            {lanjut && (
+              <section className="lanjut-latihan">
+                <small>Lanjutkan latihan terakhir</small>
+                <h2>{lanjut.judul}{lanjut.bab ? ` · Bab ${String(lanjut.bab).replace(/^Bab\s*/i, '')}` : ''}</h2>
+                <div className="lanjut-progres"><i style={{ width: `${((lanjut.progresTerjawab || 0) / Math.max(1, lanjut.jumlahSoal)) * 100}%` }} /><span>{lanjut.progresTerjawab}/{lanjut.jumlahSoal}</span></div>
+                <button type="button" disabled={prosesLatihan} onClick={() => mulaiLatihan(lanjut)}>Lanjutkan</button>
+              </section>
+            )}
+            <h2 className="semua-latihan">Semua latihan</h2>
+            <div className="daftar-latihan-baru">
+              {daftarTampil.map((item, index) => (
+                <button key={item.id} type="button" disabled={prosesLatihan} onClick={() => mulaiLatihan(item)}>
+                  <span className={`bab-baru warna-${index % 4}`}>{labelBab(item)}</span>
+                  <span className="latihan-info">
+                    <strong>{item.judul}</strong>
+                    <small>{item.mapel} · {item.jumlahSoal} soal{item.skorTerakhir !== null ? ` · nilai terbaik ${item.skorTerakhir}` : item.bloomAwal ? ` · ${item.bloomAwal}${item.bloomAkhir && item.bloomAkhir !== item.bloomAwal ? `-${item.bloomAkhir}` : ''}` : ''}</small>
+                  </span>
+                  <span className={`badge-latihan ${badge(item) === 'Selesai' ? 'selesai' : badge(item) === 'Baru' ? 'baru' : 'sedang'}`}>{badge(item)}</span>
+                </button>
+              ))}
+              {daftarTampil.length === 0 && <p className="kosong">Belum ada latihan untuk mata pelajaran ini.</p>}
+            </div>
+          </section>
+        );
+      })()}
       {tab === 'peringkat' && <section className="panel"><h2>Peringkat kelas</h2>{peringkat.map((item) => <article key={item.id} className={item.adalahSaya ? 'saya' : ''}><span>#{item.peringkat}</span><strong>{item.nama}</strong><b>{item.totalPoin} poin</b></article>)}</section>}
       {tab === 'profil' && <section className="panel profil"><div className="avatar besar">{inisial}</div><h2>{beranda.siswa.nama}</h2><p>{beranda.siswa.kelas} · NIS {beranda.siswa.nis}</p><button type="button" onClick={() => { localStorage.removeItem(TOKEN_KEY); setToken(''); setBeranda(null); }}>Keluar</button></section>}
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}

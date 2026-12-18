@@ -28,3 +28,5 @@
 .arena-speed-empty,.arena-speed-error{border:1px solid #312e81;border-radius:18px;background:rgba(30,27,75,.72);padding:28px}
 .arena-speed-back{display:inline-block;margin-top:18px;color:#fdba74}
 @media(max-width:900px){.arena-speed-grid{grid-template-columns:1fr}.arena-speed-options{grid-template-columns:1fr}.arena-speed-topbar{align-items:flex-start;flex-direction:column}}
+
+.arena-room-qr{display:grid;justify-items:center;gap:6px;background:white;color:#312e81;border-radius:14px;padding:8px;font-size:.72rem;font-weight:800}

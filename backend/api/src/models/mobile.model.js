@@ -205,7 +205,11 @@ export async function daftarLatihanUntukKelas(guruId, siswaId) {
          WHERE l.kuis_id = k.id AND l.siswa_id = :siswaId
          ORDER BY l.id DESC
          LIMIT 1
-       ) AS terakhir_dikerjakan
+       ) AS terakhir_dikerjakan,
+       (SELECT MIN(s.bloom) FROM soal s WHERE s.kuis_id = k.id) AS bloom_awal,
+       (SELECT MAX(s.bloom) FROM soal s WHERE s.kuis_id = k.id) AS bloom_akhir,
+       (SELECT s.kesulitan FROM soal s WHERE s.kuis_id = k.id GROUP BY s.kesulitan ORDER BY COUNT(*) DESC LIMIT 1) AS kesulitan,
+       (SELECT COUNT(*) FROM jawaban j JOIN latihan l ON l.id = j.latihan_id WHERE l.kuis_id = k.id AND l.siswa_id = :siswaId AND l.selesai_at IS NULL AND l.id = (SELECT MAX(l2.id) FROM latihan l2 WHERE l2.kuis_id = k.id AND l2.siswa_id = :siswaId AND l2.selesai_at IS NULL)) AS progres_terjawab
      FROM kuis k
      WHERE k.guru_id = :guruId AND k.status = 'siap'
      ORDER BY k.id DESC`,
@@ -498,4 +502,18 @@ export async function peringkatKelas({ kelasId, periode }) {
   );
 
   return barisSiswa;
+}
+
+
+export async function cariPercobaanBelumSelesai(siswaId, kuisId) {
+  const [baris] = await db.execute(
+    "SELECT id, siswa_id, kuis_id, skor, mulai_at, selesai_at FROM latihan WHERE siswa_id = :siswaId AND kuis_id = :kuisId AND selesai_at IS NULL ORDER BY id DESC LIMIT 1",
+    { siswaId, kuisId },
+  );
+  if (!baris[0]) return null;
+  const [jawaban] = await db.execute(
+    "SELECT soal_id, benar FROM jawaban WHERE latihan_id = :latihanId",
+    { latihanId: baris[0].id },
+  );
+  return { ...baris[0], terjawabSoalIds: jawaban.map((item) => item.soal_id), hasilTerjawab: jawaban.map((item) => ({ soalId: item.soal_id, benar: Boolean(item.benar) })) };
 }

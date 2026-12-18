@@ -117,3 +117,5 @@
   .stats-grid, .form-grid, .arena-grid, .arena-options-grid { grid-template-columns: 1fr; }
   .sawah-grid { gap: 6px; }
 }
+
+.arena-room-qr{display:grid;justify-items:center;gap:6px;background:white;color:#312e81;border-radius:14px;padding:8px;font-size:.72rem;font-weight:800}

@@ -10,10 +10,89 @@
 .mobile{width:min(430px,100%);min-height:100dvh;margin-inline:auto;overflow-x:hidden;background:#f4f7ff;padding:24px 20px 96px}
 .profil-atas{display:flex;align-items:center;gap:14px;margin-bottom:22px}.profil-atas small{color:#64748b}.profil-atas h1{font-size:1.45rem;margin:2px 0 0}.avatar{width:52px;height:52px;border-radius:16px;background:#14b8a6;color:white;display:grid;place-items:center;font-weight:900}.avatar.besar{width:82px;height:82px;font-size:1.6rem;margin:auto}.notif{margin-left:auto;position:relative;width:48px;height:48px;border:0;border-radius:15px;background:white;font-size:1.3rem}.notif i{position:absolute;right:11px;top:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
 .sesi-aktif{border-radius:24px;background:#2f63ed;color:white;padding:24px;box-shadow:0 16px 34px rgba(47,99,237,.25)}.sesi-aktif p{margin:0;color:#dbeafe}.sesi-aktif p i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5eead4}.sesi-aktif h2{font-size:1.65rem;line-height:1.35;margin:16px 0 8px}.sesi-aktif small{color:#dbeafe}.sesi-aktif button{width:100%;margin-top:22px;border:0;border-radius:16px;background:white;color:#2f63ed;padding:16px 18px;text-align:left;font-weight:800;display:flex;justify-content:space-between}.sesi-aktif button span{width:34px;height:34px;border-radius:50%;background:#2f63ed;color:white;display:grid;place-items:center;margin:-7px -4px}
-.kode-room{display:flex;align-items:center;gap:14px;background:white;border-radius:20px;padding:18px;margin-top:18px}.ikon-kode{width:48px;height:48px;border-radius:15px;background:#eef2ff;color:#2f63ed;display:grid;place-items:center;font-size:1.4rem}.kode-room label{flex:1;min-width:0;display:grid;gap:3px}.kode-room small{color:#64748b}.kode-room input{width:100%;min-width:0;border:0;border-bottom:1px solid #e2e8f0;padding:7px 0;outline:none;font-weight:800;letter-spacing:.18em}.kode-room button{border:0;background:transparent;color:#2f63ed;font-size:1.5rem}
+.kode-room{width:100%;border:0;display:flex;align-items:center;gap:14px;background:white;border-radius:20px;padding:18px;margin-top:18px;text-align:left;cursor:pointer}.ikon-kode{width:48px;height:48px;border-radius:15px;background:#eef2ff;color:#2f63ed;display:grid;place-items:center;font-size:1.4rem}.kode-room-teks{flex:1;min-width:0;display:grid;gap:3px}.kode-room small{color:#64748b}.kode-room input{width:100%;min-width:0;border:0;border-bottom:1px solid #e2e8f0;padding:7px 0;outline:none;font-weight:800;letter-spacing:.18em}.kode-room-panah{color:#2f63ed;font-size:1.5rem}
 .pesan{background:#dcfce7;color:#166534;border-radius:14px;padding:13px 15px;margin-top:16px}
 .statistik{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.statistik article{background:white;border-radius:18px;padding:15px 12px;min-width:0}.statistik small,.statistik span{color:#64748b;font-size:.72rem}.statistik strong{display:block;font-size:1.45rem;margin:7px 0}.statistik i{display:block;height:5px;border-radius:99px;margin-bottom:8px}.statistik .oranye{background:#f97316}.statistik .tosca{background:#14b8a6}.statistik .biru{background:#2f63ed}
 .judul-bagian{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}.judul-bagian h2{font-size:1.15rem;margin:0}.judul-bagian button{border:0;background:transparent;color:#2f63ed;font-weight:700}
 .daftar-latihan{display:grid;gap:12px}.daftar-latihan article,.panel article{display:flex;align-items:center;gap:14px;background:white;border-radius:18px;padding:15px}.daftar-latihan div{flex:1;min-width:0}.daftar-latihan small,.panel small{display:block;color:#64748b;margin-top:4px}.bab{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;text-align:center;font-weight:800;padding:5px}.bab.oranye{background:#ffedd5;color:#9a3412}.bab.tosca{background:#ccfbf1;color:#115e59}.daftar-latihan button,.panel button{border:0;border-radius:12px;background:#14b8a6;color:white;padding:11px 18px;font-weight:800}.kosong{color:#64748b}
 .panel{display:grid;gap:12px}.panel h2{margin:4px 0 8px}.panel article strong{flex:1}.panel article.saya{outline:2px solid #2f63ed}.panel.profil{text-align:center;background:white;border-radius:22px;padding:30px 20px}.panel.profil button{background:#ef4444}
 .bawah{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:white;border-top:1px solid #e2e8f0;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}.bawah button{border:0;background:transparent;color:#64748b;display:grid;gap:3px;font-size:.78rem}.bawah span{font-size:1.25rem}.bawah button.aktif{color:#2f63ed;font-weight:800}
+
+.room{width:min(430px,100%);min-height:100dvh;margin-inline:auto;background:#070b2d;color:white;padding:28px 24px 36px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.room-kembali{align-self:flex-start;background:transparent;border:0;color:#c7d2fe;font-weight:700;padding:0 0 28px}
+.room-logo{width:64px;height:64px;border-radius:18px;background:#4338ca;display:grid;place-items:center;font-size:2rem;font-weight:900}
+.room h1{margin:18px 0 8px;font-size:1.8rem}.room p{margin:0 0 34px;color:#c7d2fe;line-height:1.5}
+.room form{width:100%;display:grid;gap:18px;text-align:left}.room label{display:grid;gap:9px;color:#c7d2fe;font-size:.9rem;font-weight:700}
+.room input{width:100%;min-width:0;border:1px solid #312e81;border-radius:16px;background:#17164a;color:white;padding:17px;font-size:1rem;outline:none}
+.room input:focus{border-color:#818cf8}.room input::placeholder{color:#8b93b8}
+.room .room-kode{text-align:center;color:#fdba74;font-size:2rem;font-weight:900;letter-spacing:.18em;padding:14px}
+.room-qr{border:1px solid #312e81;border-radius:16px;background:transparent;color:white;padding:17px;font-weight:700;display:flex;justify-content:center;gap:10px}
+.room-qr:disabled{opacity:.65}.room-pesan{background:#1e1b4b;border:1px solid #4338ca;border-radius:14px;padding:14px;color:#e0e7ff;line-height:1.45}
+.room-masuk{margin-top:90px;border:0;border-radius:16px;background:#f97316;color:#1c1005;padding:18px;font-size:1.05rem;font-weight:900}
+.room-masuk:disabled{opacity:.65}
+
+.ruang-tunggu{justify-content:center}
+.tunggu-centang{width:84px;height:84px;border-radius:50%;background:#22c55e;color:white;display:grid;place-items:center;font-size:3rem;font-weight:900;box-shadow:0 18px 40px rgba(34,197,94,.28)}
+.ruang-tunggu h1{margin-top:24px}.ruang-tunggu>p{max-width:320px}
+.tunggu-kartu{width:100%;display:grid;gap:8px;text-align:left;background:#17164a;border:1px solid #312e81;border-radius:20px;padding:22px}
+.tunggu-kartu small{color:#fdba74;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.tunggu-kartu strong{font-size:1.35rem}.tunggu-kartu span{color:#c7d2fe}.tunggu-kartu b{color:#fdba74;letter-spacing:.12em}
+.tunggu-status{margin-top:22px;display:flex;align-items:center;gap:10px;color:#e0e7ff;font-weight:800}
+.tunggu-status i{width:12px;height:12px;border-radius:50%;background:#f97316;animation:tunggu-berdenyut 1.2s ease-in-out infinite}
+@keyframes tunggu-berdenyut{50%{transform:scale(1.45);opacity:.55}}
+.tunggu-catatan{margin-top:18px!important;font-size:.9rem}
+.tunggu-kembali{width:100%;margin-top:34px}
+
+.arena-soal{justify-content:flex-start;text-align:left;align-items:stretch}
+.arena-soal-atas{display:flex;justify-content:space-between;align-items:center;color:#c7d2fe;margin-bottom:24px}
+.arena-soal-atas strong{color:#fdba74;font-size:1.25rem}
+.arena-soal h1{font-size:1.65rem;line-height:1.35;margin:0 0 26px}
+.arena-opsi{display:grid;gap:14px}
+.arena-opsi button{border:0;border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px;text-align:left;color:#111827;font-size:1.05rem}
+.arena-opsi button span{width:40px;height:40px;border-radius:10px;background:rgba(17,24,39,.14);display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.arena-opsi .warna-0{background:#a5b4fc}.arena-opsi .warna-1{background:#fdba74}.arena-opsi .warna-2{background:#5eead4}.arena-opsi .warna-3{background:#f9a8d4}
+.arena-opsi button.dipilih{outline:4px solid white;box-shadow:0 0 0 4px #f97316}
+.arena-opsi button:disabled{opacity:.78}
+.arena-isian{width:100%;border:1px solid #312e81;border-radius:16px;background:#17164a;color:white;padding:17px;font-size:1rem}
+.arena-kirim{width:100%;margin-top:26px}.arena-kirim:disabled{opacity:.5}
+.arena-hasil{display:grid;gap:8px;margin-top:24px}
+
+.latihan-halaman h1{font-size:1.9rem;margin:8px 0 8px}.latihan-halaman>p{color:#475569;line-height:1.5;margin:0 0 20px}
+.filter-mapel{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}.filter-mapel button{border:1px solid #cbd5e1;background:white;border-radius:999px;padding:10px 18px;font-weight:700;white-space:nowrap}.filter-mapel button.aktif{background:#111827;color:white;border-color:#111827}
+.lanjut-latihan{background:#2f63ed;color:white;border-radius:22px;padding:22px;margin-bottom:24px}.lanjut-latihan small{color:#dbeafe}.lanjut-latihan h2{margin:8px 0 18px;font-size:1.35rem}
+.lanjut-progres{display:flex;align-items:center;gap:12px;margin-bottom:18px}.lanjut-progres i{height:6px;border-radius:99px;background:white;min-width:8px}.lanjut-progres span{margin-left:auto}
+.lanjut-latihan button{width:100%;border:0;border-radius:14px;background:white;color:#2f63ed;padding:15px;font-weight:800}
+.semua-latihan{font-size:1.15rem;margin:0 0 14px}
+.daftar-latihan-baru{display:grid;gap:12px}.daftar-latihan-baru>button{border:0;background:white;border-radius:18px;padding:15px;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.bab-baru{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-weight:900;flex:0 0 auto}.bab-baru.warna-0{background:#ffedd5;color:#9a3412}.bab-baru.warna-1{background:#e0e7ff;color:#3730a3}.bab-baru.warna-2{background:#ccfbf1;color:#115e59}.bab-baru.warna-3{background:#fef3c7;color:#92400e}
+.latihan-info{flex:1;min-width:0;display:grid;gap:4px}.latihan-info small{color:#64748b}
+.badge-latihan{border-radius:999px;padding:6px 10px;font-size:.75rem;font-weight:800;white-space:nowrap}.badge-latihan.sedang{background:#ffedd5;color:#9a3412}.badge-latihan.selesai{background:#ccfbf1;color:#115e59}.badge-latihan.baru{background:#e0e7ff;color:#3730a3}
+.latihan-main{padding-bottom:40px}.latihan-kembali{border:0;background:transparent;color:#2f63ed;font-weight:800;padding:0 0 20px}
+.latihan-progres-atas{display:flex;justify-content:space-between;gap:12px;color:#475569}.latihan-progres{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0 20px}.latihan-progres i{display:block;height:100%;background:#2f63ed;border-radius:inherit}
+.latihan-meta{color:#64748b;text-transform:capitalize}.latihan-soal{font-size:1.55rem;line-height:1.4;margin:8px 0 24px}
+.latihan-opsi{display:grid;gap:12px}.latihan-opsi button{border:2px solid #e2e8f0;background:white;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left}.latihan-opsi button span{width:40px;height:40px;border-radius:10px;background:#eef2ff;color:#2f63ed;display:grid;place-items:center;font-weight:900;flex:0 0 auto}.latihan-opsi button.dipilih{border-color:#2f63ed;background:#eff6ff}
+.latihan-isian{width:100%;border:2px solid #e2e8f0;border-radius:16px;padding:16px;font-size:1rem}
+.latihan-yakin{display:flex;align-items:center;gap:8px;margin-top:20px;color:#475569}.latihan-yakin button{border:1px solid #cbd5e1;background:white;border-radius:999px;padding:8px 13px;font-weight:700}.latihan-yakin button.aktif{background:#111827;color:white}
+.latihan-utama{width:100%;border:0;border-radius:16px;background:#2f63ed;color:white;padding:17px;font-weight:900;margin-top:24px}.latihan-utama:disabled{opacity:.5}
+.hasil-jawaban{display:grid;gap:7px;border-radius:16px;padding:16px;margin-top:22px}.hasil-jawaban.benar{background:#dcfce7;color:#166534}.hasil-jawaban.salah{background:#fee2e2;color:#991b1b}
+.hasil-latihan{background:#2f63ed;color:white;border-radius:24px;padding:26px;text-align:center}.hasil-latihan strong{display:block;font-size:4rem;line-height:1;margin:14px 0}.hasil-latihan h1{margin:0 0 8px;font-size:1.35rem}.hasil-latihan p{color:#dbeafe}
+.salah-latihan{background:white;border-radius:16px;padding:16px;display:grid;gap:7px;margin-top:12px}.salah-latihan span{color:#475569}
+
+.soal-main,.hasil-main{background:#f1f5fb}
+.soal-atas{display:flex;align-items:center;gap:14px}.soal-atas>button{width:44px;height:44px;border:0;border-radius:12px;background:white;font-size:1.7rem}.soal-atas div{display:grid;gap:2px}.soal-atas small{color:#64748b}
+.segmen-progres{display:flex;gap:5px;margin:22px 0}.segmen-progres i{flex:1;height:6px;border-radius:99px;background:#dbe3ef}.segmen-progres i.benar{background:#14b8a6}.segmen-progres i.salah{background:#fda4af}.segmen-progres i.sekarang{background:#2f63ed}
+.kartu-soal{background:white;border-radius:18px;padding:22px;margin-bottom:18px}.kartu-soal h1{font-size:1.35rem;line-height:1.45;margin:0}
+.latihan-opsi button{position:relative}.latihan-opsi button em{margin-left:auto;font-style:normal;font-size:.82rem;color:#64748b}
+.latihan-opsi button.kunci-benar{border-color:#14b8a6;background:#ccfbf1}.latihan-opsi button.kunci-benar span{background:#14b8a6;color:white}.latihan-opsi button.kunci-benar em{color:#0f766e;font-weight:800}
+.latihan-opsi button.pilihan-salah{border-color:#ef4444;background:#fee2e2}.latihan-opsi button.pilihan-salah span{background:#ef4444;color:white}.latihan-opsi button.pilihan-salah em{color:#b91c1c}
+.yakin-baru{margin-top:22px;color:#475569}.yakin-baru div{display:flex;gap:10px;margin-top:12px}.yakin-baru button{flex:1;border:1px solid #cbd5e1;background:white;border-radius:12px;padding:13px 6px;font-weight:700}.yakin-baru button.aktif{background:#111827;color:white;border-color:#111827}
+.petunjuk-soal{background:#fff7ed;color:#9a3412;border-radius:14px;padding:14px;margin-top:18px;line-height:1.5}
+.pembahasan-soal{display:grid;gap:8px;border-radius:16px;padding:18px;margin-top:20px;line-height:1.55}.pembahasan-soal.salah{background:#fff1e6;color:#7c2d12}.pembahasan-soal.benar{background:#ccfbf1;color:#115e59}
+.soal-aksi-bawah{display:flex;gap:12px;margin-top:26px}.soal-aksi-bawah button{border:1px solid #cbd5e1;background:white;border-radius:14px;padding:16px 20px;font-weight:800}.soal-aksi-bawah button.utama{flex:1;border:0;background:#2f63ed;color:white}.soal-aksi-bawah button.utama:disabled{background:#cbd5e1;color:#64748b}
+.hasil-atas{display:flex;align-items:center;justify-content:space-between}.hasil-atas h1{font-size:1.25rem}.hasil-atas button{width:42px;height:42px;border:0;border-radius:12px;background:white;font-size:1.4rem}
+.hasil-biru{background:#2f63ed;color:white;border-radius:22px;padding:24px;display:flex;align-items:center;gap:20px}.lingkar-nilai{width:112px;height:112px;border-radius:50%;background:white;border:10px solid #bfdbfe;display:grid;place-items:center;flex:0 0 auto}.lingkar-nilai strong{font-size:2.6rem;color:#2f63ed}.hasil-biru h2{margin:0 0 8px}.hasil-biru p{margin:4px 0;color:#dbeafe;line-height:1.45}
+.panel-hasil{background:white;border-radius:18px;padding:20px;margin-top:18px}.panel-hasil h2{font-size:1rem;margin:0 0 18px}
+.baris-bloom{display:flex;align-items:center;gap:12px;margin-top:14px}.baris-bloom span{width:48px;color:#475569}.baris-bloom div{flex:1;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.baris-bloom i{display:block;height:100%;border-radius:inherit}.baris-bloom i.tosca{background:#14b8a6}.baris-bloom i.biru{background:#2f63ed}.baris-bloom i.oranye{background:#f97316}.baris-bloom i.ungu{background:#8b5cf6}
+.catatan-yakin{display:flex;gap:12px;background:#fff1e6;color:#7c2d12;border-radius:16px;padding:18px;margin-top:18px;line-height:1.55}.catatan-yakin p{margin:0}
+.judul-jawabanmu{font-size:1.05rem;margin:24px 0 12px}.grid-jawaban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.grid-jawaban button{border:0;border-radius:12px;padding:16px 0;font-weight:800}.grid-jawaban button.benar{background:#ccfbf1;color:#115e59}.grid-jawaban button.salah{background:#ffe4e6;color:#be123c;border:1px solid #fda4af}
+.hasil-aksi-bawah{display:flex;gap:12px;margin-top:14px}.hasil-aksi-bawah button{flex:1;border:1px solid #cbd5e1;background:white;border-radius:14px;padding:16px;font-weight:800}
