@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   daftarGuruAdmin,
   resetPasswordGuruAdmin,
+  riwayatGuruAdmin,
   tambahGuruAdmin,
   ubahGuruAdmin,
   ubahStatusGuruAdmin,
@@ -12,6 +13,7 @@ const router = Router();
 
 router.use(authAdmin);
 router.get('/', daftarGuruAdmin);
+router.get('/riwayat', riwayatGuruAdmin);
 router.post('/', tambahGuruAdmin);
 router.put('/:id', ubahGuruAdmin);
 router.put('/:id/status', ubahStatusGuruAdmin);

@@ -807,3 +807,15 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.dolan-admin-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:16px 0; }
+.dolan-admin-summary .dolan-card { display:flex; flex-direction:column; gap:4px; padding:18px; }
+.dolan-admin-summary strong { font-size:28px; color:#2b45d8; }
+.dolan-admin-summary span { color:#64748b; }
+.dolan-admin-history { margin-top:16px; padding:20px; }
+.dolan-admin-history h2 { margin:0 0 14px; font-size:18px; }
+.dolan-admin-history ul { list-style:none; margin:0; padding:0; }
+.dolan-admin-history li { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-top:1px solid #e5e7eb; }
+.dolan-admin-history li div { display:flex; flex-direction:column; gap:3px; }
+.dolan-admin-history span,.dolan-admin-history time { color:#64748b; font-size:13px; }
+@media (max-width:760px){.dolan-admin-summary{grid-template-columns:repeat(2,minmax(0,1fr));}.dolan-admin-history li{flex-direction:column;gap:4px;}}

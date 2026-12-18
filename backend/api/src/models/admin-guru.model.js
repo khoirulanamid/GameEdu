@@ -62,3 +62,25 @@ export async function resetPasswordGuruAdmin(id, passwordHash) {
   );
   return cariGuruAdminDariId(id);
 }
+
+export async function catatRiwayatAdmin({ adminId, guruId, aksi, detail }) {
+  await db.execute(
+    `INSERT INTO riwayat_admin (admin_id, guru_id, aksi, detail)
+     VALUES (:adminId, :guruId, :aksi, :detail)`,
+    { adminId, guruId, aksi, detail },
+  );
+}
+
+export async function daftarRiwayatAdmin(limit = 20) {
+  const batas = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  const [baris] = await db.execute(
+    `SELECT r.id, r.aksi, r.detail, r.created_at,
+            a.nama AS admin_nama, g.nama AS guru_nama, g.email AS guru_email
+     FROM riwayat_admin r
+     LEFT JOIN guru a ON a.id = r.admin_id
+     LEFT JOIN guru g ON g.id = r.guru_id
+     ORDER BY r.id DESC
+     LIMIT ${batas}`,
+  );
+  return baris;
+}

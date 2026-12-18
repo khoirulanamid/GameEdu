@@ -1,5 +1,5 @@
 -- Schema Database DOLAN (Digital Olah Logika Ajar Nusantara)
--- 12 tabel sesuai ERD DOLAN (ERD-DOLAN_1.drawio)
+-- 12 tabel inti sesuai ERD DOLAN + 1 tabel pendukung riwayat admin
 
 CREATE DATABASE IF NOT EXISTS dolan
   CHARACTER SET utf8mb4
@@ -211,4 +211,21 @@ CREATE TABLE IF NOT EXISTS smartboard (
   CONSTRAINT fk_smartboard_guru
     FOREIGN KEY (guru_id) REFERENCES guru(id)
     ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 13. Riwayat perubahan akun oleh admin
+CREATE TABLE IF NOT EXISTS riwayat_admin (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  admin_id INT NULL,
+  guru_id INT NULL,
+  aksi VARCHAR(40) NOT NULL,
+  detail VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_riwayat_admin_admin
+    FOREIGN KEY (admin_id) REFERENCES guru(id)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_riwayat_admin_guru
+    FOREIGN KEY (guru_id) REFERENCES guru(id)
+    ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;

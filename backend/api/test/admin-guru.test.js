@@ -34,10 +34,16 @@ test('API admin guru hanya untuk admin dan menjalankan CRUD akun', async () => {
     },
   ];
   let idBerikutnya = 2;
+  const riwayat = [];
 
   const aman = ({ password_hash, ...guru }) => guru;
 
   mock.method(db, 'execute', async (sql, params = {}) => {
+    if (sql.includes('FROM riwayat_admin')) return [riwayat];
+    if (sql.startsWith('INSERT INTO riwayat_admin')) {
+      riwayat.unshift({ id: riwayat.length + 1, aksi: params.aksi, detail: params.detail, admin_nama: 'Admin Sekolah', created_at: '2026-12-18T00:00:00.000Z' });
+      return [{ insertId: riwayat.length }];
+    }
     if (sql.includes('ORDER BY peran ASC')) return [daftar.map(aman)];
     if (sql.includes('WHERE email = :email')) {
       const ditemukan = daftar.find(
@@ -163,6 +169,12 @@ test('API admin guru hanya untuk admin dan menjalankan CRUD akun', async () => {
       const daftarRes = await fetch(`${baseUrl}/api/admin/guru`, { headers });
       assert.equal(daftarRes.status, 200);
       assert.equal((await daftarRes.json()).data.length, 2);
+
+      const riwayatRes = await fetch(`${baseUrl}/api/admin/guru/riwayat`, { headers });
+      assert.equal(riwayatRes.status, 200);
+      const dataRiwayat = (await riwayatRes.json()).data;
+      assert.equal(dataRiwayat.length, 4);
+      assert.equal(dataRiwayat[0].aksi, 'reset_password');
     });
   } finally {
     mock.restoreAll();

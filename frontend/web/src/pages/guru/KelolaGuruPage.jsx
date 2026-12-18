@@ -5,6 +5,7 @@ import ResetPasswordModal from '../../components/guru/ResetPasswordModal.jsx';
 import ToastBanner from '../../components/guru/ToastBanner.jsx';
 import {
   ambilDaftarGuruAdmin,
+  ambilRiwayatGuruAdmin,
   ambilGuru,
   resetPasswordGuruAdmin,
   tambahGuruAdmin,
@@ -17,6 +18,7 @@ export default function KelolaGuruPage() {
   const adminAktif = ambilGuru();
 
   const [daftarGuru, setDaftarGuru] = useState([]);
+  const [riwayat, setRiwayat] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [errorMuat, setErrorMuat] = useState('');
   const [kataKunci, setKataKunci] = useState('');
@@ -40,8 +42,12 @@ export default function KelolaGuruPage() {
     setMemuat(true);
     setErrorMuat('');
     try {
-      const daftar = await ambilDaftarGuruAdmin();
+      const [daftar, daftarRiwayat] = await Promise.all([
+        ambilDaftarGuruAdmin(),
+        ambilRiwayatGuruAdmin(),
+      ]);
       setDaftarGuru(Array.isArray(daftar) ? daftar : []);
+      setRiwayat(Array.isArray(daftarRiwayat) ? daftarRiwayat : []);
     } catch (err) {
       setErrorMuat(
         err.message || 'Gagal memuat daftar akun guru dari server.',
@@ -54,6 +60,13 @@ export default function KelolaGuruPage() {
   useEffect(() => {
     muatDaftarGuru();
   }, [muatDaftarGuru]);
+
+  const ringkasan = useMemo(() => ({
+    total: daftarGuru.length,
+    guruAktif: daftarGuru.filter((item) => item.peran === 'guru' && item.status === 'aktif').length,
+    guruNonaktif: daftarGuru.filter((item) => item.peran === 'guru' && item.status === 'nonaktif').length,
+    admin: daftarGuru.filter((item) => item.peran === 'admin').length,
+  }), [daftarGuru]);
 
   const guruTersaring = useMemo(() => {
     const query = kataKunci.trim().toLowerCase();
@@ -143,6 +156,7 @@ export default function KelolaGuruPage() {
       const namaTarget = guruResetPassword.nama;
       setGuruResetPassword(null);
       setPesanSukses(`Kata sandi ${namaTarget} berhasil direset.`);
+      await muatDaftarGuru();
     } catch (err) {
       setErrorResetPassword(
         err.message || 'Gagal mereset kata sandi akun guru.',
@@ -198,6 +212,14 @@ export default function KelolaGuruPage() {
           </button>
         </div>
       )}
+
+
+      <section className="dolan-admin-summary" aria-label="Ringkasan akun">
+        <div className="dolan-card"><strong>{ringkasan.total}</strong><span>Total akun</span></div>
+        <div className="dolan-card"><strong>{ringkasan.guruAktif}</strong><span>Guru aktif</span></div>
+        <div className="dolan-card"><strong>{ringkasan.guruNonaktif}</strong><span>Guru nonaktif</span></div>
+        <div className="dolan-card"><strong>{ringkasan.admin}</strong><span>Admin</span></div>
+      </section>
 
       <section className="dolan-card dolan-filter-toolbar">
         <input
@@ -371,6 +393,26 @@ export default function KelolaGuruPage() {
               </tbody>
             </table>
           </div>
+        )}
+      </section>
+
+
+      <section className="dolan-card dolan-admin-history">
+        <h2>Riwayat Perubahan Akun</h2>
+        {riwayat.length === 0 ? (
+          <p className="dolan-muted-text">Belum ada perubahan akun yang tercatat.</p>
+        ) : (
+          <ul>
+            {riwayat.map((item) => (
+              <li key={item.id}>
+                <div>
+                  <strong>{item.detail}</strong>
+                  <span>Oleh {item.admin_nama || 'Admin'}</span>
+                </div>
+                <time>{new Date(item.created_at).toLocaleString('id-ID')}</time>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

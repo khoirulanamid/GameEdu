@@ -1455,6 +1455,7 @@ Respons tidak pernah mengembalikan `password_hash`.
 | Method | Endpoint | Fungsi |
 |---|---|---|
 | GET | `/api/admin/guru` | Daftar akun admin dan guru |
+| GET | `/api/admin/guru/riwayat?limit=20` | Riwayat perubahan akun oleh admin |
 | POST | `/api/admin/guru` | Tambah akun guru |
 | PUT | `/api/admin/guru/:id` | Ubah nama, email, mapel, sekolah, dan peran |
 | PUT | `/api/admin/guru/:id/status` | Ubah status `aktif` atau `nonaktif` |
@@ -1475,7 +1476,7 @@ Contoh tambah akun:
 
 Email harus unik. Kata sandi baru dan kata sandi reset minimal 8 karakter,
 lalu disimpan sebagai hash scrypt. Admin tidak dapat menonaktifkan atau
-menurunkan peran akunnya sendiri.
+menurunkan peran akunnya sendiri. Tambah, ubah, ubah status, dan reset kata sandi dicatat ke tabel `riwayat_admin`.
 
 ## Riwayat perubahan
 

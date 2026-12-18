@@ -64,6 +64,15 @@ export async function daftarGuruAdmin(req, res, next) {
   }
 }
 
+export async function riwayatGuruAdmin(req, res, next) {
+  try {
+    const riwayat = await AdminGuru.daftarRiwayatAdmin(req.query.limit);
+    return res.json({ data: riwayat, pesan: 'Riwayat perubahan akun berhasil dimuat' });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function tambahGuruAdmin(req, res, next) {
   try {
     const { data, error } = validasiPayload(req.body, { wajibPassword: true });
@@ -75,6 +84,12 @@ export async function tambahGuruAdmin(req, res, next) {
     const guru = await AdminGuru.buatGuruAdmin({
       ...data,
       passwordHash: hashPassword(data.password),
+    });
+    await AdminGuru.catatRiwayatAdmin({
+      adminId: req.admin.id,
+      guruId: guru.id,
+      aksi: 'tambah',
+      detail: `Menambah akun ${guru.nama} (${guru.email})`,
     });
     return res.status(201).json({ data: guru, pesan: 'Akun guru berhasil dibuat' });
   } catch (error) {
@@ -101,6 +116,12 @@ export async function ubahGuruAdmin(req, res, next) {
     if (emailDipakai) return kirimError(res, 409, 'Email sudah digunakan akun lain');
 
     const guru = await AdminGuru.ubahGuruAdmin(target.id, data);
+    await AdminGuru.catatRiwayatAdmin({
+      adminId: req.admin.id,
+      guruId: guru.id,
+      aksi: 'ubah',
+      detail: `Mengubah akun ${guru.nama} (${guru.email})`,
+    });
     return res.json({ data: guru, pesan: 'Akun guru berhasil diperbarui' });
   } catch (error) {
     if (error?.code === 'ER_DUP_ENTRY') {
@@ -124,6 +145,12 @@ export async function ubahStatusGuruAdmin(req, res, next) {
     }
 
     const guru = await AdminGuru.ubahStatusGuruAdmin(target.id, status);
+    await AdminGuru.catatRiwayatAdmin({
+      adminId: req.admin.id,
+      guruId: guru.id,
+      aksi: status === 'aktif' ? 'aktifkan' : 'nonaktifkan',
+      detail: `${status === 'aktif' ? 'Mengaktifkan' : 'Menonaktifkan'} akun ${guru.nama} (${guru.email})`,
+    });
     return res.json({ data: guru, pesan: 'Status akun guru berhasil diperbarui' });
   } catch (error) {
     return next(error);
@@ -144,6 +171,12 @@ export async function resetPasswordGuruAdmin(req, res, next) {
       target.id,
       hashPassword(password),
     );
+    await AdminGuru.catatRiwayatAdmin({
+      adminId: req.admin.id,
+      guruId: guru.id,
+      aksi: 'reset_password',
+      detail: `Mereset kata sandi akun ${guru.nama} (${guru.email})`,
+    });
     return res.json({ data: guru, pesan: 'Kata sandi akun guru berhasil direset' });
   } catch (error) {
     return next(error);

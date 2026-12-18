@@ -301,3 +301,8 @@ export function resetPasswordGuruAdmin(id, password) {
     body: JSON.stringify({ password }),
   });
 }
+
+export async function ambilRiwayatGuruAdmin() {
+  const hasil = await panggil('/admin/guru/riwayat?limit=20');
+  return Array.isArray(hasil) ? hasil : [];
+}
