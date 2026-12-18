@@ -250,7 +250,6 @@ export default function FormSoalPage() {
       };
       return [...prev.slice(0, posisi + 1), salinan, ...prev.slice(posisi + 1)];
     });
-    setPesanSalin(`Soal ${index + 1} berhasil disalin menjadi Soal ${index + 2}.`);
   };
 
   const pindahSoal = (index, arah) => {
