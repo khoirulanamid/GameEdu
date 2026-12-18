@@ -15,7 +15,7 @@ export default function LoginPage() {
     setMemproses(true);
     try {
       const data = await loginGuru(email, password);
-      navigate(data.guru?.peran === 'admin' ? '/guru/admin/guru' : '/guru', { replace: true });
+      navigate(data.guru?.peran === 'admin' ? '/admin/guru' : '/guru', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

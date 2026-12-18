@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ArenaLayout from './layouts/ArenaLayout.jsx';
+import AdminLayout from './layouts/AdminLayout.jsx';
 import GuruLayout from './layouts/GuruLayout.jsx';
 import ArenaBerandaPage from './pages/arena/ArenaBerandaPage.jsx';
 import ArenaLoginPage from './pages/arena/ArenaLoginPage.jsx';
@@ -9,7 +10,7 @@ import BankSoalPage from './pages/guru/BankSoalPage.jsx';
 import BerandaPage from './pages/guru/BerandaPage.jsx';
 import FormSoalPage from './pages/guru/FormSoalPage.jsx';
 import KelasSiswaPage from './pages/guru/KelasSiswaPage.jsx';
-import KelolaGuruPage from './pages/guru/KelolaGuruPage.jsx';
+import KelolaGuruPage from './pages/admin/KelolaGuruPage.jsx';
 import LaporanPage from './pages/guru/LaporanPage.jsx';
 import PengaturanPage from './pages/guru/PengaturanPage.jsx';
 import FormSesiPage from './pages/guru/FormSesiPage.jsx';
@@ -55,17 +56,21 @@ export default function Router() {
         <Route path="kelas" element={<KelasSiswaPage />} />
         <Route path="laporan" element={<LaporanPage />} />
         <Route path="pengaturan" element={<PengaturanPage />} />
-        <Route
-          path="admin/guru"
-          element={
-            <WajibAdmin>
-              <KelolaGuruPage />
-            </WajibAdmin>
-          }
-        />
+        <Route path="admin/guru" element={<Navigate to="/admin/guru" replace />} />
         <Route path="sesi" element={<SesiGamePage />} />
         <Route path="sesi/baru" element={<FormSesiPage />} />
         <Route path="sesi/:id/edit" element={<FormSesiPage />} />
+      </Route>
+      <Route
+        path="/admin"
+        element={
+          <WajibAdmin>
+            <AdminLayout />
+          </WajibAdmin>
+        }
+      >
+        <Route index element={<Navigate to="/admin/guru" replace />} />
+        <Route path="guru" element={<KelolaGuruPage />} />
       </Route>
       <Route path="/arena" element={<ArenaLayout />}>
         <Route index element={<ArenaLoginPage />} />
