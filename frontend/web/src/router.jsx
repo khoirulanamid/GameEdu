@@ -9,6 +9,7 @@ import BankSoalPage from './pages/guru/BankSoalPage.jsx';
 import BerandaPage from './pages/guru/BerandaPage.jsx';
 import FormSoalPage from './pages/guru/FormSoalPage.jsx';
 import KelasSiswaPage from './pages/guru/KelasSiswaPage.jsx';
+import KelolaGuruPage from './pages/guru/KelolaGuruPage.jsx';
 import LaporanPage from './pages/guru/LaporanPage.jsx';
 import PengaturanPage from './pages/guru/PengaturanPage.jsx';
 import FormSesiPage from './pages/guru/FormSesiPage.jsx';
@@ -27,15 +28,6 @@ function WajibAdmin({ children }) {
     return <Navigate to="/guru" replace state={{ pesan: 'Halaman itu khusus admin.' }} />;
   }
   return children;
-}
-
-function HalamanAdminMenunggu() {
-  return (
-    <section className="dolan-page">
-      <h1>Kelola Guru</h1>
-      <p>Halaman kelola guru sedang dikerjakan. Akses admin sudah aktif.</p>
-    </section>
-  );
 }
 
 function WajibPairingSmartboard({ children }) {
@@ -67,7 +59,7 @@ export default function Router() {
           path="admin/guru"
           element={
             <WajibAdmin>
-              <HalamanAdminMenunggu />
+              <KelolaGuruPage />
             </WajibAdmin>
           }
         />
