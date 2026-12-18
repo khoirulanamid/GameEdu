@@ -1,188 +1,109 @@
 import { Link, useParams } from 'react-router-dom';
-import Leaderboard from '../../components/arena/Leaderboard.jsx';
-import OptionTile from '../../components/arena/OptionTile.jsx';
-import RoomCode from '../../components/arena/RoomCode.jsx';
-import Timer from '../../components/arena/Timer.jsx';
 import { useArena } from '../../hooks/useArena.js';
+import '../../styles/arena-speed.css';
 
-function labelStatusSocket(status) {
-  if (status === 'tersambung') return 'Realtime tersambung';
-  if (status === 'menunggu_starter_kit') return 'Menunggu starter kit realtime server';
-  if (status === 'menghubungkan') return 'Menghubungkan realtime…';
-  return 'Realtime terputus';
-}
+const warnaOpsi = ['#a5b4fc', '#fdba74', '#5eead4', '#f9a8d4'];
 
 export default function SpeedClashPage() {
   const { kodeRoom } = useParams();
   const {
-    sesi,
-    peserta,
-    daftarSoal,
-    soalAktif,
-    sudahJawab,
-    kunciTerbuka,
-    pembahasanTerbuka,
-    sisaDetik,
-    fase,
-    hasilAkhir,
-    statusSocket,
-    memuat,
-    error,
-    mulaiGame,
-    bukaJawaban,
-    soalBerikutnya,
+    sesi, peserta, daftarSoal, soalAktif, sudahJawab, kunciTerbuka,
+    pembahasanTerbuka, sisaDetik, fase, hasilAkhir, statusSocket,
+    memuat, error, mulaiGame, bukaJawaban, soalBerikutnya,
   } = useArena(kodeRoom);
 
-  if (memuat) {
-    return (
-      <section className="arena-board">
-        <div className="arena-panel">
-          <p className="arena-muted">Memuat arena Speed Clash…</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (error || !sesi) {
-    return (
-      <section className="arena-board">
-        <div className="alert error">{error || 'Sesi tidak ditemukan'}</div>
-        <Link className="button ghost" to="/arena/beranda">
-          Kembali ke Beranda Arena
-        </Link>
-      </section>
-    );
-  }
+  if (memuat) return <section className="arena-speed"><div className="arena-speed-empty">Memuat arena Speed Clash…</div></section>;
+  if (error || !sesi) return (
+    <section className="arena-speed">
+      <div className="arena-speed-error">{error || 'Sesi tidak ditemukan'}</div>
+      <Link className="arena-speed-back" to="/arena/beranda">Kembali ke Beranda Arena</Link>
+    </section>
+  );
 
   const realtimeSiap = statusSocket === 'tersambung';
   const soalTampil = soalAktif || daftarSoal[0] || null;
+  const totalDetik = soalTampil?.durasiDetik || 30;
+  const persenWaktu = Math.max(0, Math.min(100, (sisaDetik / totalDetik) * 100));
+  const totalSiswa = sudahJawab.total || peserta.length;
+  const peringkat = [...peserta].sort((a, b) => (b.poin || 0) - (a.poin || 0)).slice(0, 5);
 
   return (
-    <section className="arena-board">
-      <header className="arena-topbar">
+    <section className="arena-speed">
+      <header className="arena-speed-topbar">
         <div>
-          <Link className="text-link light" to="/arena/beranda">
-            ← Beranda Arena
-          </Link>
-          <p className="eyebrow light">Speed Clash · {sesi.namaKelas}</p>
-          <h1>{sesi.nama}</h1>
-          <p className="arena-muted">
-            {sesi.namaKuis} · {daftarSoal.length} soal
-          </p>
+          <strong>GameEdu Arena</strong>
+          <span>Speed Clash · {sesi.mapel || 'Mata pelajaran'}{sesi.bab ? ` · ${sesi.bab}` : ''}</span>
         </div>
-        <div className="arena-top-widgets">
-          <RoomCode kode={sesi.kodeRoom} />
-          <span className={`arena-socket-pill ${statusSocket}`}>
-            {labelStatusSocket(statusSocket)}
-          </span>
+        <div className="arena-speed-room">
+          <span>Soal {soalTampil?.nomor || 1} / {daftarSoal.length}</span>
+          <div><small>Kode room</small><strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong></div>
         </div>
       </header>
 
-      <div className="arena-grid">
-        <div className="arena-stage">
-          {fase === 'selesai' ? (
-            <section className="arena-panel">
-              <p className="eyebrow light">Permainan Selesai</p>
-              <h2>{hasilAkhir?.juara ? `Juara: ${hasilAkhir.juara}` : 'Rekap Akhir Sesi'}</h2>
-              <p className="arena-muted">
-                Terima kasih sudah bermain! Peringkat akhir tertera di papan skor.
-              </p>
-            </section>
-          ) : fase === 'lobi' ? (
-            <section className="arena-panel">
-              <div className="arena-panel-head">
-                <h2>Lobi Pemain</h2>
-                <span>{peserta.length} siswa siap</span>
-              </div>
-              <p className="arena-muted">
-                Siswa masuk dari aplikasi mobile menggunakan kode room di atas. Kunci jawaban tidak pernah tampil sebelum dibuka.
-              </p>
-              {soalTampil && (
-                <div className="arena-preview-box">
-                  <span className="arena-pill">Pratinjau Soal #1 (tanpa kunci)</span>
-                  <p>{soalTampil.teks}</p>
+      <div className="arena-speed-grid">
+        <main>
+          <article className="arena-speed-question">
+            {fase === 'selesai' ? (
+              <>
+                <p>Permainan selesai</p>
+                <h1>{hasilAkhir?.juara ? `Juara: ${hasilAkhir.juara}` : 'Rekap akhir sesi'}</h1>
+              </>
+            ) : fase === 'lobi' ? (
+              <>
+                <p>Lobi pemain · {peserta.length} siswa siap</p>
+                <h1>{soalTampil?.teks || 'Menunggu soal pertama…'}</h1>
+              </>
+            ) : (
+              <h1>{soalTampil?.teks || 'Menunggu soal…'}</h1>
+            )}
+          </article>
+
+          <div className="arena-speed-options">
+            {(soalTampil?.opsi || []).map((opsi, index) => {
+              const adalahKunci = fase === 'reveal' && kunciTerbuka && (kunciTerbuka === opsi.huruf || kunciTerbuka?.huruf === opsi.huruf);
+              return (
+                <div key={opsi.id || opsi.huruf} className={adalahKunci ? 'arena-speed-option kunci' : 'arena-speed-option'} style={{ background: warnaOpsi[index % warnaOpsi.length] }}>
+                  <span>{opsi.huruf}</span><strong>{opsi.teks}</strong>
                 </div>
-              )}
-            </section>
-          ) : (
-            <section className="arena-panel">
-              <div className="arena-question-head">
-                <span className="arena-pill">Soal #{soalTampil?.nomor || 1}</span>
-                <span className="arena-answer-counter">
-                  Terjawab: {sudahJawab.sudah} / {sudahJawab.total || peserta.length}
-                </span>
-              </div>
+              );
+            })}
+          </div>
 
-              <Timer
-                sisaDetik={sisaDetik}
-                totalDetik={soalTampil?.durasiDetik || 30}
-              />
-
-              <h2 className="arena-question-text">{soalTampil?.teks || 'Menunggu soal…'}</h2>
-
-              <div className="arena-options-grid">
-                {(soalTampil?.opsi || []).map((opsi) => (
-                  <OptionTile
-                    key={opsi.id || opsi.huruf}
-                    huruf={opsi.huruf}
-                    teks={opsi.teks}
-                    terbuka={fase === 'reveal'}
-                    adalahKunci={
-                      fase === 'reveal' &&
-                      kunciTerbuka &&
-                      (kunciTerbuka === opsi.huruf || kunciTerbuka?.huruf === opsi.huruf)
-                    }
-                  />
-                ))}
-              </div>
-
-              {fase === 'reveal' && pembahasanTerbuka && (
-                <div className="arena-reveal-note">
-                  <strong>Pembahasan:</strong> {pembahasanTerbuka}
-                </div>
-              )}
-            </section>
+          {fase === 'reveal' && pembahasanTerbuka && (
+            <div className="arena-speed-pembahasan"><strong>Pembahasan:</strong> {pembahasanTerbuka}</div>
           )}
+          {!realtimeSiap && <p className="arena-speed-note">Pratinjau soal aktif. Permainan realtime menunggu starter kit dosen.</p>}
+        </main>
 
-          <section className="arena-panel arena-controls">
-            <div>
-              <strong>Kontrol Smartboard</strong>
-              <p className="arena-muted">
-                {realtimeSiap
-                  ? 'Kirim perintah sinkron ke seluruh perangkat siswa.'
-                  : 'Mode pratinjau REST aktif. Event realtime aktif setelah starter kit server terpasang.'}
-              </p>
-            </div>
-            <div className="actions">
-              <button
-                type="button"
-                className="button primary"
-                disabled={!realtimeSiap}
-                onClick={mulaiGame}
-              >
-                Mulai Game
-              </button>
-              <button
-                type="button"
-                className="button ghost"
-                disabled={!realtimeSiap || !soalTampil}
-                onClick={() => bukaJawaban(soalTampil?.id)}
-              >
-                Buka Jawaban
-              </button>
-              <button
-                type="button"
-                className="button ghost"
-                disabled={!realtimeSiap}
-                onClick={soalBerikutnya}
-              >
-                Soal Berikutnya
-              </button>
-            </div>
-          </section>
-        </div>
+        <aside className="arena-speed-side">
+          <article className="arena-speed-timer">
+            <p>Sisa waktu</p>
+            <strong>{sisaDetik}</strong>
+            <span>detik</span>
+            <div className="arena-speed-progress"><i style={{ width: `${persenWaktu}%` }} /></div>
+            <small><b>{sudahJawab.sudah} dari {totalSiswa} siswa</b> sudah menjawab</small>
+          </article>
 
-        <Leaderboard daftar={peserta} />
+          <article className="arena-speed-leaderboard">
+            <p>Papan peringkat</p>
+            {peringkat.length === 0 ? <span>Belum ada peserta.</span> : peringkat.map((item, index) => (
+              <div key={item.id || item.siswaId || index}>
+                <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0}</b>
+              </div>
+            ))}
+          </article>
+
+          <div className="arena-speed-controls">
+            {fase === 'lobi' ? (
+              <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Mulai game</button>
+            ) : (
+              <>
+                <button type="button" disabled={!realtimeSiap || !soalTampil} onClick={() => bukaJawaban(soalTampil?.id)}>Buka jawaban</button>
+                <button type="button" className="utama" disabled={!realtimeSiap} onClick={soalBerikutnya}>Soal berikutnya</button>
+              </>
+            )}
+          </div>
+        </aside>
       </div>
     </section>
   );
