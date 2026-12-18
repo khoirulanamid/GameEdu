@@ -47,3 +47,11 @@ export async function hapusSmartboardGuru(guruId, id) {
   );
   return hasil.affectedRows > 0;
 }
+
+export async function cariSmartboardDariKode(kodePairing) {
+  const [baris] = await db.execute(
+    'SELECT id, guru_id, nama, kode_pairing, terakhir_aktif FROM smartboard WHERE kode_pairing = :kodePairing LIMIT 1',
+    { kodePairing },
+  );
+  return baris[0] || null;
+}

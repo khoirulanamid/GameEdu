@@ -90,7 +90,8 @@ export default function PengaturanPage() {
   const [pesanPreferensi, setPesanPreferensi] = useState('');
   const [fotoProfil, setFotoProfil] = useState('');
   const [daftarSmartboard, setDaftarSmartboard] = useState([]);
-  const [namaSmartboard, setNamaSmartboard] = useState('');
+  const [kodeSmartboard, setKodeSmartboard] = useState('');
+  const kodeSmartboardRef = useRef(null);
   const [memuatSmartboard, setMemuatSmartboard] = useState(true);
   const [errorSmartboard, setErrorSmartboard] = useState('');
   const [passwordHapusAkun, setPasswordHapusAkun] = useState('');
@@ -259,10 +260,10 @@ export default function PengaturanPage() {
     event.preventDefault();
     setErrorSmartboard('');
     try {
-      const baru = await tambahSmartboard(namaSmartboard.trim());
-      setDaftarSmartboard((prev) => [...prev, baru]);
-      setNamaSmartboard('');
-      setPesanPreferensi(`Smartboard ditambahkan. Kode pairing: ${baru.kodePairing}`);
+      const baru = await tambahSmartboard(kodeSmartboard.trim().toUpperCase());
+      setDaftarSmartboard((prev) => prev.some((item) => item.id === baru.id) ? prev : [...prev, baru]);
+      setKodeSmartboard('');
+      setPesanPreferensi(`Smartboard ${baru.nama} berhasil dihubungkan.`);
     } catch (err) { setErrorSmartboard(err.message || 'Gagal menambah smartboard.'); }
   };
 
@@ -544,26 +545,37 @@ export default function PengaturanPage() {
           )}
         </section>
 
-        <section className="card pengaturan-card">
-          <div className="pengaturan-card-header">
+        <section className="card pengaturan-card pengaturan-smartboard-card">
+          <div className="pengaturan-smartboard-header">
             <h2 className="pengaturan-section-title">Smartboard terhubung</h2>
+            <button type="button" className="pengaturan-hubungkan-btn" onClick={() => kodeSmartboardRef.current?.focus()}>Hubungkan smartboard</button>
           </div>
-          <form onSubmit={handleTambahSmartboard} className="pengaturan-smartboard-form">
-            <input className="form-input" value={namaSmartboard} onChange={(e) => setNamaSmartboard(e.target.value)} placeholder="Nama smartboard, contoh: Smartboard ruang XI IPA 2" required />
-            <button type="submit" className="btn-primary">Hubungkan smartboard</button>
-          </form>
+          <div className="pengaturan-smartboard-connect">
+            <label htmlFor="kode-smartboard">Masukkan kode yang tampil di layar smartboard</label>
+            <form onSubmit={handleTambahSmartboard}>
+              <input ref={kodeSmartboardRef} id="kode-smartboard" value={kodeSmartboard} onChange={(e) => setKodeSmartboard(e.target.value.toUpperCase())} placeholder="Contoh: K7Q-29D" maxLength={10} required />
+              <button type="submit">Hubungkan</button>
+            </form>
+          </div>
           {errorSmartboard && <p className="form-error" role="alert">{errorSmartboard}</p>}
           {memuatSmartboard ? <p>Memuat smartboard...</p> : daftarSmartboard.length === 0 ? <p>Belum ada smartboard terhubung.</p> : (
             <div className="pengaturan-smartboard-list">
-              {daftarSmartboard.map((item) => (
-                <div key={item.id} className="pengaturan-smartboard-row">
-                  <div>
-                    <strong>{item.nama}</strong>
-                    <small>Kode pairing {item.kodePairing} · {item.terakhirAktif ? `Terakhir dipakai ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.terakhirAktif))}` : 'Belum pernah dipakai'}</small>
+              {daftarSmartboard.map((item) => {
+                const terakhir = item.terakhirAktif ? new Date(item.terakhirAktif) : null;
+                const aktif = terakhir && Date.now() - terakhir.getTime() < 5 * 60 * 1000;
+                return (
+                  <div key={item.id} className="pengaturan-smartboard-row">
+                    <div className="pengaturan-smartboard-info">
+                      <span className="pengaturan-smartboard-icon" aria-hidden="true">▭</span>
+                      <div>
+                        <strong>{item.nama}</strong>
+                        <small>{aktif ? `Aktif sekarang · terhubung ${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(terakhir)}` : terakhir ? `Terakhir dipakai ${new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short' }).format(terakhir)}` : `Kode ${item.kodePairing} · belum pernah dipakai`}</small>
+                      </div>
+                    </div>
+                    <button type="button" className="pengaturan-putuskan-btn" onClick={() => handlePutuskanSmartboard(item)}>Putuskan</button>
                   </div>
-                  <button type="button" className="btn-delete btn-sm-form" onClick={() => handlePutuskanSmartboard(item)}>Putuskan</button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

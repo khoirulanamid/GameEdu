@@ -319,8 +319,8 @@ export function ambilDaftarSmartboard() {
   return panggil('/smartboard');
 }
 
-export function tambahSmartboard(nama) {
-  return panggil('/smartboard', { method: 'POST', body: JSON.stringify({ nama }) });
+export function tambahSmartboard(kodePairing) {
+  return panggil('/smartboard', { method: 'POST', body: JSON.stringify({ kodePairing }) });
 }
 
 export function putuskanSmartboard(id) {

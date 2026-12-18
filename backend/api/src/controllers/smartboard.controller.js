@@ -20,8 +20,28 @@ export async function daftarSmartboard(req, res, next) {
 
 export async function tambahSmartboard(req, res, next) {
   try {
+    const kodeInput = String(req.body?.kodePairing || '').trim().toUpperCase();
+    if (kodeInput) {
+      if (!/^[A-Z0-9-]{4,10}$/.test(kodeInput)) {
+        throw new HttpError(400, 'Kode smartboard harus 4 sampai 10 karakter huruf, angka, atau tanda hubung');
+      }
+      const sudahAda = await Smartboard.cariSmartboardDariKode(kodeInput);
+      if (sudahAda) {
+        if (Number(sudahAda.guru_id) === Number(req.guru.id)) {
+          return res.json({ data: format(sudahAda), pesan: 'Smartboard sudah terhubung ke akun ini' });
+        }
+        throw new HttpError(409, 'Kode smartboard sudah terhubung ke akun guru lain');
+      }
+      const item = await Smartboard.buatSmartboardGuru({
+        guruId: req.guru.id,
+        nama: `Smartboard ${kodeInput}`,
+        kodePairing: kodeInput,
+      });
+      return res.status(201).json({ data: format(item), pesan: 'Smartboard berhasil dihubungkan' });
+    }
+
     const nama = String(req.body?.nama || '').trim();
-    if (!nama) throw new HttpError(400, 'Nama smartboard wajib diisi');
+    if (!nama) throw new HttpError(400, 'Kode smartboard wajib diisi');
     if (nama.length > 80) throw new HttpError(400, 'Nama smartboard maksimal 80 karakter');
     for (let percobaan = 0; percobaan < 20; percobaan += 1) {
       const kodePairing = `SB-${randomInt(1000, 10000)}`;
