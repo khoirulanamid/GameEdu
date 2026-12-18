@@ -12,6 +12,7 @@ import {
   buatSoal,
   ubahSoal,
 } from '../../services/api';
+import ConfirmModal from '../../components/guru/ConfirmModal';
 import OpsiInput from '../../components/guru/OpsiInput';
 import '../../styles/kuis-soal.css';
 
@@ -103,6 +104,7 @@ export default function FormSoalPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [pesanError, setPesanError] = useState('');
+  const [soalAkanDihapus, setSoalAkanDihapus] = useState(null);
 
   useEffect(() => {
     let aktif = true;
@@ -383,7 +385,7 @@ export default function FormSoalPage() {
               {!isEditMode && (
                 <div className="dolan-soal-form-tools">
                   <button type="button" className="dolan-btn-secondary" onClick={() => salinSoal(form)}>Salin soal</button>
-                  <button type="button" className="dolan-btn-danger" onClick={() => hapusSoal(form.kunciForm)} disabled={daftarFormSoal.length === 1}>Hapus soal</button>
+                  <button type="button" className="dolan-btn-danger" onClick={() => setSoalAkanDihapus({ form, nomor: index + 1 })} disabled={daftarFormSoal.length === 1}>Hapus soal</button>
                 </div>
               )}
             </div>
@@ -455,6 +457,21 @@ export default function FormSoalPage() {
           </button>
         </div>
       </form>
+
+      {soalAkanDihapus && (
+        <ConfirmModal
+          title={`Hapus Soal ${soalAkanDihapus.nomor}?`}
+          description="Soal ini akan dihapus dari daftar yang sedang kamu buat."
+          itemTitle={soalAkanDihapus.form.teks.trim() || 'Soal belum diisi'}
+          warningText="Isi soal ini tidak bisa dikembalikan setelah dihapus."
+          confirmLabel="Hapus soal"
+          onBatal={() => setSoalAkanDihapus(null)}
+          onKonfirmasi={() => {
+            hapusSoal(soalAkanDihapus.form.kunciForm);
+            setSoalAkanDihapus(null);
+          }}
+        />
+      )}
     </div>
   );
 }
