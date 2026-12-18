@@ -69,6 +69,7 @@ export default function PengaturanPage() {
       modeDefault: 'latihan',
       tampilkanPembahasan: true,
       efekSuara: true,
+      bulanMulaiTahunAjaran: 7,
     };
   });
   const [pesanPreferensi, setPesanPreferensi] = useState('');
@@ -570,6 +571,28 @@ export default function PengaturanPage() {
                 <option value={45}>45 detik</option>
                 <option value={60}>60 detik</option>
               </select>
+            </div>
+
+            <div className="form-field" style={{ marginBottom: 0 }}>
+              <label className="form-label" htmlFor="pref-bulan-tahun-ajaran">
+                Bulan mulai tahun ajaran
+              </label>
+              <select
+                id="pref-bulan-tahun-ajaran"
+                className="form-input"
+                value={preferensi.bulanMulaiTahunAjaran ?? 7}
+                onChange={(e) =>
+                  simpanPreferensiLokal({
+                    ...preferensi,
+                    bulanMulaiTahunAjaran: Number(e.target.value),
+                  })
+                }
+              >
+                {['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((namaBulan, index) => (
+                  <option key={namaBulan} value={index + 1}>{namaBulan}</option>
+                ))}
+              </select>
+              <small>Semester ganjil dimulai bulan ini selama 6 bulan, lalu semester genap 6 bulan berikutnya.</small>
             </div>
 
             <div className="form-field" style={{ marginBottom: 0 }}>

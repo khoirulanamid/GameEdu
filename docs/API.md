@@ -1358,7 +1358,7 @@ Menghapus satu siswa dari kelas milik guru.
 
 Mengambil rekap capaian kelas per level Bloom (`C1`–`C6`), ringkasan partisipasi & akurasi HOTS, daftar pola miskonsepsi (*yakin tapi salah*), siswa yang perlu perhatian, serta soal paling sulit beserta pengecoh terbanyak dari tabel `jawaban`.
 
-Mendukung query opsional `?kuisId=<id>` untuk menyaring jawaban berdasarkan satu kuis tertentu dan `?periode=YYYY-MM` untuk menyaring jawaban serta sesi selesai pada bulan tersebut. Tanpa `periode`, laporan mencakup semua waktu.
+Mendukung query opsional `?kuisId=<id>` untuk menyaring jawaban berdasarkan satu kuis tertentu dan `?mulai=YYYY-MM-DD&selesai=YYYY-MM-DD` untuk menyaring jawaban serta sesi selesai pada rentang tanggal tersebut (tanggal selesai tidak termasuk). Query lama `?periode=YYYY-MM` tetap didukung untuk satu bulan. Tanpa rentang, laporan mencakup semua waktu.
 
 **Header**: `Authorization: Bearer <token_guru>`
 

@@ -4,11 +4,10 @@ const db = dbModule.default ?? dbModule.db ?? dbModule.pool;
 
 const URUTAN_BLOOM = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
 
-export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
+export async function ambilRekapKelas(kelasId, kuisId = null, rentang = null) {
   const filterKuisSql = kuisId ? ' AND s.kuis_id = ?' : '';
-  const filterPeriodeSql = periode ? " AND j.created_at >= ? AND j.created_at < DATE_ADD(?, INTERVAL 1 MONTH)" : '';
-  const awalPeriode = periode ? `${periode}-01` : null;
-  const paramsJawaban = [kelasId, ...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : [])];
+  const filterPeriodeSql = rentang ? ' AND j.created_at >= ? AND j.created_at < ?' : '';
+  const paramsJawaban = [kelasId, ...(kuisId ? [kuisId] : []), ...(rentang ? [rentang.mulai, rentang.selesai] : [])];
 
   // 1. Akurasi per level Bloom + jumlah jawaban + miskonsepsi (yakin tapi salah)
   const [bloomRows] = await db.query(
@@ -71,8 +70,8 @@ export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
     [kelasId],
   );
 
-  const sesiFilterSql = `${kuisId ? ' AND kuis_id = ?' : ''}${periode ? ' AND COALESCE(selesai_at, mulai_at, jadwal) >= ? AND COALESCE(selesai_at, mulai_at, jadwal) < DATE_ADD(?, INTERVAL 1 MONTH)' : ''}`;
-  const sesiParams = [kelasId, ...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : [])];
+  const sesiFilterSql = `${kuisId ? ' AND kuis_id = ?' : ''}${rentang ? ' AND COALESCE(selesai_at, mulai_at, jadwal) >= ? AND COALESCE(selesai_at, mulai_at, jadwal) < ?' : ''}`;
+  const sesiParams = [kelasId, ...(kuisId ? [kuisId] : []), ...(rentang ? [rentang.mulai, rentang.selesai] : [])];
   const [[{ total_sesi = 0 } = {}]] = await db.query(
     `SELECT COUNT(*) AS total_sesi
      FROM sesi
@@ -130,7 +129,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
   }));
 
   // 4. Siswa perlu perhatian (akurasi < 60% atau belum punya jawaban)
-  const siswaParams = [...(kuisId ? [kuisId] : []), ...(periode ? [awalPeriode, awalPeriode] : []), kelasId];
+  const siswaParams = [...(kuisId ? [kuisId] : []), ...(rentang ? [rentang.mulai, rentang.selesai] : []), kelasId];
   const [siswaRows] = await db.query(
     `SELECT
        sw.id,
@@ -145,7 +144,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
        SELECT j.id, j.siswa_id, j.benar, j.yakin
        FROM jawaban j
        JOIN soal s ON s.id = j.soal_id
-       ${kuisId || periode ? `WHERE ${[kuisId ? 's.kuis_id = ?' : '', periode ? 'j.created_at >= ? AND j.created_at < DATE_ADD(?, INTERVAL 1 MONTH)' : ''].filter(Boolean).join(' AND ')}` : ''}
+       ${kuisId || rentang ? `WHERE ${[kuisId ? 's.kuis_id = ?' : '', rentang ? 'j.created_at >= ? AND j.created_at < ?' : ''].filter(Boolean).join(' AND ')}` : ''}
      ) jf ON jf.siswa_id = sw.id
      WHERE sw.kelas_id = ?
      GROUP BY sw.id, sw.nama, sw.nis, sw.tim_default
@@ -201,7 +200,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
          GROUP BY teks_pengecoh
          ORDER BY jumlah DESC
          LIMIT 1`,
-        [kelasId, row.soal_id, ...(periode ? [awalPeriode, awalPeriode] : [])],
+        [kelasId, row.soal_id, ...(rentang ? [rentang.mulai, rentang.selesai] : [])],
       );
 
       return {
@@ -218,7 +217,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null, periode = null) {
   );
 
   return {
-    periode,
+    rentang,
     ringkasan,
     per_bloom: perBloom,
     miskonsepsi,

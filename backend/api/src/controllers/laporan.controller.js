@@ -43,15 +43,26 @@ export async function rekapKelas(req, res, next) {
       }
     }
 
-    let periode = null;
-    if (req.query?.periode !== undefined && req.query.periode !== '') {
+    let rentang = null;
+    const formatTanggal = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+    if (req.query?.mulai || req.query?.selesai) {
+      if (!formatTanggal.test(req.query.mulai ?? '') || !formatTanggal.test(req.query.selesai ?? '') || req.query.mulai >= req.query.selesai) {
+        return res.status(400).json({ data: null, pesan: 'Parameter mulai dan selesai harus berformat YYYY-MM-DD dan mulai harus sebelum selesai' });
+      }
+      rentang = { mulai: req.query.mulai, selesai: req.query.selesai };
+    } else if (req.query?.periode !== undefined && req.query.periode !== '') {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.periode)) {
         return res.status(400).json({ data: null, pesan: 'Parameter periode harus berformat YYYY-MM' });
       }
-      periode = req.query.periode;
+      const [tahun, bulan] = req.query.periode.split('-').map(Number);
+      const akhir = new Date(Date.UTC(tahun, bulan, 1));
+      rentang = {
+        mulai: `${req.query.periode}-01`,
+        selesai: akhir.toISOString().slice(0, 10),
+      };
     }
 
-    const rekap = await Laporan.ambilRekapKelas(kelasId, kuisId, periode);
+    const rekap = await Laporan.ambilRekapKelas(kelasId, kuisId, rentang);
     return res.json({
       data: {
         kelas: {

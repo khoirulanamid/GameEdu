@@ -228,9 +228,11 @@ export function hapusSiswa(id) {
 export function ambilLaporanKelas(kelasId, pilihan = {}) {
   const params = new URLSearchParams();
   const kuisId = typeof pilihan === 'object' ? pilihan.kuisId : pilihan;
-  const periode = typeof pilihan === 'object' ? pilihan.periode : '';
+  const mulai = typeof pilihan === 'object' ? pilihan.mulai : '';
+  const selesai = typeof pilihan === 'object' ? pilihan.selesai : '';
   if (kuisId) params.set('kuisId', kuisId);
-  if (periode) params.set('periode', periode);
+  if (mulai) params.set('mulai', mulai);
+  if (selesai) params.set('selesai', selesai);
   const query = params.toString() ? '?' + params.toString() : '';
   return panggil('/laporan/kelas/' + kelasId + query);
 }

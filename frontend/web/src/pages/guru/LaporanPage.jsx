@@ -5,19 +5,8 @@ import {
   ambilDaftarKuis,
   ambilLaporanKelas,
 } from '../../services/api.js';
+import { pilihanPeriodeLaporan } from '../../utils/periodeSemester.js';
 import '../../styles/kelas-laporan.css';
-
-function pilihanPeriode() {
-  const hasil = [{ nilai: '', label: 'Semua periode' }];
-  const sekarang = new Date();
-  for (let i = 0; i < 12; i += 1) {
-    const tanggal = new Date(sekarang.getFullYear(), sekarang.getMonth() - i, 1);
-    const nilai = `${tanggal.getFullYear()}-${String(tanggal.getMonth() + 1).padStart(2, '0')}`;
-    const label = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(tanggal);
-    hasil.push({ nilai, label });
-  }
-  return hasil;
-}
 
 function escapeCsv(nilai) {
   const teks = String(nilai ?? '').replace(/"/g, '""');
@@ -76,7 +65,7 @@ export default function LaporanPage() {
       try {
         const hasil = await ambilLaporanKelas(
           kelasId,
-          { kuisId, periode },
+          { kuisId, ...(pilihanPeriodeLaporan().find((item) => item.nilai === periode) ?? {}) },
         );
         if (!aktif) return;
         setLaporan(hasil);
@@ -339,7 +328,7 @@ export default function LaporanPage() {
         <div className="laporan-filter-group">
           <label className="form-label" htmlFor="laporan-periode">Periode</label>
           <select id="laporan-periode" className="filter-select" value={periode} onChange={(e) => setPeriode(e.target.value)}>
-            {pilihanPeriode().map((item) => <option key={item.nilai || 'semua'} value={item.nilai}>{item.label}</option>)}
+            {pilihanPeriodeLaporan().map((item) => <option key={item.nilai || 'semua'} value={item.nilai}>{item.label}</option>)}
           </select>
         </div>
       </section>
