@@ -3,6 +3,7 @@ import * as Smartboard from '../models/smartboard.model.js';
 import { HttpError } from '../utils/httpError.js';
 import { cocokPassword, hashPassword } from '../utils/password.js';
 import { buatToken } from '../utils/token.js';
+import { catatLoginGagal } from '../utils/logLogin.js';
 import { ambilPairingSementara, buatPairingSementara } from '../utils/pairingSementara.js';
 
 function formatProfil(guru) {
@@ -41,9 +42,11 @@ export async function loginGuru(req, res, next) {
 
     const guru = await Guru.cariGuruDariEmail(email);
     if (!guru || !cocokPassword(password, guru.password_hash)) {
+      await catatLoginGagal(req, email, 'kredensial-salah');
       throw new HttpError(401, 'Email atau kata sandi salah');
     }
     if (guru.status !== 'aktif') {
+      await catatLoginGagal(req, email, 'akun-nonaktif');
       throw new HttpError(403, 'Akun dinonaktifkan, hubungi admin');
     }
     const peran = guru.peran === 'admin' ? 'admin' : 'guru';
@@ -301,9 +304,9 @@ export async function loginGuruSmartboard(req, res, next) {
     const password = String(req.body?.password || '');
     if (!email || !password) throw new HttpError(400, 'Email dan kata sandi wajib diisi');
     const guru = await Guru.cariGuruDariEmail(email);
-    if (!guru || !cocokPassword(password, guru.password_hash)) throw new HttpError(401, 'Email atau kata sandi salah');
-    if (guru.peran === 'admin') throw new HttpError(403, 'Akun admin tidak dapat masuk sebagai guru di smartboard');
-    if (guru.status !== 'aktif') throw new HttpError(403, 'Akun dinonaktifkan, hubungi admin');
+    if (!guru || !cocokPassword(password, guru.password_hash)) { await catatLoginGagal(req, email, 'kredensial-salah-smartboard'); throw new HttpError(401, 'Email atau kata sandi salah'); }
+    if (guru.peran === 'admin') { await catatLoginGagal(req, email, 'admin-di-smartboard'); throw new HttpError(403, 'Akun admin tidak dapat masuk sebagai guru di smartboard'); }
+    if (guru.status !== 'aktif') { await catatLoginGagal(req, email, 'akun-nonaktif-smartboard'); throw new HttpError(403, 'Akun dinonaktifkan, hubungi admin'); }
     let daftar = await Smartboard.daftarSmartboardGuru(guru.id);
     let smartboard = daftar[0];
     if (!smartboard) {

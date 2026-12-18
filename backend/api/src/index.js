@@ -7,6 +7,6 @@ const port = Number(process.env.PORT || 3000);
 const server = createServer(app);
 pasangRealtime(server);
 
-server.listen(port, () => {
+server.listen(port, process.env.HOST || '127.0.0.1', () => {
   console.log(`API DOLAN berjalan di http://localhost:${port}`);
 });

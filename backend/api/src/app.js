@@ -14,6 +14,9 @@ import smartboardRoutes from './routes/smartboard.routes.js';
 import soalRoutes from './routes/soal.routes.js';
 
 const app = express();
+// Backend hanya menerima lalu lintas dari nginx lokal; satu lapis proxy
+// dipercaya supaya req.ip membaca IP asli dari X-Forwarded-For.
+app.set('trust proxy', 1);
 const asalDiizinkan = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((asal) => asal.trim())
