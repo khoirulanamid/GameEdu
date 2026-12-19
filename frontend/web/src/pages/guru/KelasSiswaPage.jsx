@@ -6,10 +6,12 @@ import {
   hapusKelas,
   hapusSiswa,
   tambahSiswa,
+  ambilQrGabung,
   ubahKelas,
   ubahSiswa,
 } from '../../services/api.js';
 import { TIM } from '../../theme/tokens.js';
+import { QRCodeSVG } from 'qrcode.react';
 import '../../styles/kelas-laporan.css';
 
 const DAFTAR_TAHUN_AJARAN = [
@@ -57,6 +59,31 @@ export default function KelasSiswaPage() {
 
   // Panel impor CSV
   const [showCsvPanel, setShowCsvPanel] = useState(false);
+  const [tampilQr, setTampilQr] = useState(false);
+  const [qrBesar, setQrBesar] = useState(false);
+  const [qrToken, setQrToken] = useState('');
+  const [qrSisaDetik, setQrSisaDetik] = useState(0);
+  const [qrError, setQrError] = useState('');
+
+  async function muatQrGabung() {
+    if (!kelasTerpilih) return;
+    setQrError('');
+    try {
+      const data = await ambilQrGabung(kelasTerpilih.id);
+      setQrToken(data.token);
+      setQrSisaDetik(data.berlakuDetik || 300);
+    } catch (err) {
+      setQrToken('');
+      setQrSisaDetik(0);
+      setQrError(err instanceof Error ? err.message : 'Gagal membuat QR');
+    }
+  }
+
+  useEffect(() => {
+    if (!tampilQr || qrSisaDetik <= 0) return undefined;
+    const timer = setInterval(() => setQrSisaDetik((d) => Math.max(0, d - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [tampilQr, qrSisaDetik > 0]);
   const [csvText, setCsvText] = useState('');
   const [errorCsv, setErrorCsv] = useState('');
   const [mengimporCsv, setMengimporCsv] = useState(false);
@@ -629,6 +656,13 @@ export default function KelasSiswaPage() {
                   <button
                     type="button"
                     className="btn-secondary btn-kelas-action"
+                    onClick={() => { setTampilQr(true); setQrBesar(false); muatQrGabung(); }}
+                  >
+                    QR Gabung
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-kelas-action"
                     onClick={handleBagiTimAcak}
                     disabled={daftarSiswa.length === 0}
                   >
@@ -987,6 +1021,31 @@ export default function KelasSiswaPage() {
                 Hapus Siswa
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {tampilQr && kelasTerpilih && (
+        <div className="qr-gabung-latar" role="dialog" aria-label="QR gabung kelas" onClick={() => setTampilQr(false)}>
+          <div className={qrBesar ? 'qr-gabung-kartu besar' : 'qr-gabung-kartu'} onClick={(e) => e.stopPropagation()}>
+            <strong>Gabung kelas {kelasTerpilih.nama}</strong>
+            <p>Scan pakai kamera HP. Isi nama dan NIS, langsung jadi siswa kelas ini.</p>
+            {qrError && <p className="qr-gabung-error">{qrError}</p>}
+            {qrToken && qrSisaDetik > 0 ? (
+              <p className="qr-gabung-sisa">Berlaku {Math.floor(qrSisaDetik / 60)}:{String(qrSisaDetik % 60).padStart(2, '0')} lagi</p>
+            ) : qrToken ? (
+              <p className="qr-gabung-error">QR sudah kedaluwarsa.</p>
+            ) : (
+              <p>Membuat QR...</p>
+            )}
+            <button type="button" className="qr-gabung-qr" style={qrSisaDetik <= 0 ? { filter: 'blur(6px)', opacity: 0.5 } : undefined} onClick={() => setQrBesar((v) => !v)} aria-label="Perbesar atau perkecil QR">
+              <QRCodeSVG value={`${import.meta.env.VITE_SISWA_URL || 'https://siswa.gameedu.my.id'}/?kelas=${kelasTerpilih.kode_gabung}&t=${qrToken}`} size={qrBesar ? 420 : 200} />
+            </button>
+            <small>Kode gabung {kelasTerpilih.kode_gabung} · ketuk QR untuk {qrBesar ? 'perkecil' : 'perbesar'}</small>
+            {qrSisaDetik <= 0 && qrToken && (
+              <button type="button" className="btn-primary" onClick={muatQrGabung}>Buat QR baru</button>
+            )}
+            <button type="button" className="btn-secondary" onClick={() => setTampilQr(false)}>Tutup</button>
           </div>
         </div>
       )}

@@ -1013,3 +1013,13 @@
 @media(max-width:640px){.pengaturan-smartboard-header{align-items:flex-start;flex-direction:column}.pengaturan-smartboard-connect form{flex-direction:column}.pengaturan-smartboard-connect button{padding:13px}.pengaturan-smartboard-row{align-items:flex-start}}
 
 .pengaturan-belum-aktif{display:inline-block;margin-left:8px;border-radius:999px;background:#fef3c7;color:#92400e;padding:2px 8px;font-size:.72rem;font-weight:700;vertical-align:middle}
+.qr-gabung-latar{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.qr-gabung-kartu{background:#fff;border-radius:18px;padding:24px;display:grid;justify-items:center;gap:10px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.35);max-width:92vw}
+.qr-gabung-kartu strong{font-size:20px}
+.qr-gabung-kartu p{margin:0;color:#475569;max-width:340px}
+.qr-gabung-kartu.besar p{max-width:460px;font-size:18px}
+.qr-gabung-qr{border:0;background:#fff;padding:8px;cursor:zoom-in;line-height:0}
+.qr-gabung-kartu.besar .qr-gabung-qr{cursor:zoom-out}
+.qr-gabung-kartu small{color:#64748b}
+.qr-gabung-sisa{font-weight:800;color:#0d9488}
+.qr-gabung-error{font-weight:800;color:#dc2626}

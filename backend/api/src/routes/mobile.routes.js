@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   beranda,
+  daftar,
   daftarLatihan,
   gabungSesi,
   hasilLatihan,
@@ -14,6 +15,7 @@ import { authSiswa } from '../middleware/authSiswa.js';
 const router = Router();
 
 router.post('/masuk', masuk);
+router.post('/daftar', daftar);
 
 router.use(authSiswa);
 router.get('/beranda', beranda);

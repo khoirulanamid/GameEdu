@@ -68,7 +68,9 @@ export default function App() {
   const [periodePeringkat, setPeriodePeringkat] = useState<'minggu' | 'bulan'>('minggu');
   const [tab, setTab] = useState<'beranda' | 'latihan' | 'peringkat' | 'profil'>('beranda');
   const [error, setError] = useState('');
-  const [kodeKelas, setKodeKelas] = useState('');
+  const [kodeKelas, setKodeKelas] = useState(() => new URLSearchParams(window.location.search).get('kelas')?.toUpperCase() || '');
+  const [modeDaftar, setModeDaftar] = useState(() => Boolean(new URLSearchParams(window.location.search).get('kelas')));
+  const [namaDaftar, setNamaDaftar] = useState('');
   const [nis, setNis] = useState('');
   const [kodeRoom, setKodeRoom] = useState('');
   const [pesan, setPesan] = useState('');
@@ -234,6 +236,22 @@ export default function App() {
       setToken(data.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk');
+    }
+  }
+
+  async function daftar(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    try {
+      const data = await api<{ token: string }>('/mobile/daftar', undefined, {
+        method: 'POST',
+        body: JSON.stringify({ kodeKelas, nama: namaDaftar, nis, tokenQr: new URLSearchParams(window.location.search).get('t') || '' }),
+      });
+      localStorage.setItem(TOKEN_KEY, data.token);
+      setTab('beranda');
+      setToken(data.token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal bergabung');
     }
   }
 
@@ -446,13 +464,17 @@ export default function App() {
       <main className="login">
         <Logo />
         <h1>GameEdu</h1>
-        <p>Masuk sebagai siswa</p>
-        <form onSubmit={masuk}>
+        <p>{modeDaftar ? 'Gabung kelas sebagai siswa baru' : 'Masuk sebagai siswa'}</p>
+        <form onSubmit={modeDaftar ? daftar : masuk}>
           <label>Kode kelas<input value={kodeKelas} onChange={(e) => setKodeKelas(e.target.value.toUpperCase())} placeholder="Contoh: KLS-7Q2" required /></label>
+          {modeDaftar && <label>Nama lengkap<input value={namaDaftar} onChange={(e) => setNamaDaftar(e.target.value)} placeholder="Nama kamu" required /></label>}
           <label>NIS<input value={nis} onChange={(e) => setNis(e.target.value)} inputMode="numeric" placeholder="Nomor induk siswa" required /></label>
           {error && <div className="error">{error}</div>}
-          <button type="submit">Masuk</button>
+          <button type="submit">{modeDaftar ? 'Gabung kelas' : 'Masuk'}</button>
         </form>
+        <button type="button" className="login-ganti" onClick={() => { setModeDaftar((v) => !v); setError(''); }}>
+          {modeDaftar ? 'Sudah terdaftar? Masuk di sini' : 'Siswa baru? Daftar gabung kelas'}
+        </button>
         <small>Main sambil mikir</small>
       </main>
     );

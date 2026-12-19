@@ -547,3 +547,29 @@ export async function menangSesiTim({ kelasId, periode }) {
   }
   return menang;
 }
+
+export async function cariKelasDariKode(kodeKelas) {
+  const [baris] = await db.execute(
+    'SELECT id, nama, kode_gabung FROM kelas WHERE UPPER(kode_gabung) = :kodeKelas LIMIT 1',
+    { kodeKelas },
+  );
+  return baris[0] || null;
+}
+
+export async function timPalingSedikit(kelasId) {
+  const [baris] = await db.execute(
+    `SELECT tim_default, COUNT(*) AS jumlah FROM siswa WHERE kelas_id = :kelasId GROUP BY tim_default`,
+    { kelasId },
+  );
+  const hitung = { A: 0, B: 0, C: 0, D: 0 };
+  for (const item of baris) if (item.tim_default in hitung) hitung[item.tim_default] = Number(item.jumlah);
+  return ['A','B','C','D'].sort((a,b) => hitung[a] - hitung[b])[0];
+}
+
+export async function buatSiswaBaru(kelasId, nama, nis, tim) {
+  const [hasil] = await db.execute(
+    'INSERT INTO siswa (kelas_id, nama, nis, tim_default, login_terakhir) VALUES (:kelasId, :nama, :nis, :tim, NOW())',
+    { kelasId, nama, nis, tim },
+  );
+  return hasil.insertId;
+}

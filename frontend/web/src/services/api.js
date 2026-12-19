@@ -308,3 +308,7 @@ export function ubahPreferensiGuru(kunci, aktif) {
 export function ubahAcakOpsiGuru(aktif) {
   return panggil('/auth/acak-opsi', { method: 'PUT', body: JSON.stringify({ aktif }) });
 }
+
+export function ambilQrGabung(kelasId) {
+  return panggil(`/kelas/${kelasId}/qr-gabung`);
+}

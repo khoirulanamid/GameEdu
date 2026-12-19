@@ -1,6 +1,6 @@
 import * as Mobile from '../models/mobile.model.js';
 import { HttpError } from '../utils/httpError.js';
-import { buatToken } from '../utils/token.js';
+import { buatToken, verifikasiToken } from '../utils/token.js';
 
 const KEYAKINAN_VALID = ['ragu', 'cukup', 'yakin'];
 const PERIODE_VALID = ['minggu', 'bulan', 'semua'];
@@ -133,6 +133,37 @@ export async function masuk(req, res, next) {
       },
       pesan: 'Berhasil masuk',
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function daftar(req, res, next) {
+  try {
+    const kodeKelas = String(req.body?.kodeKelas || '').trim().toUpperCase();
+    const nama = String(req.body?.nama || '').trim().replace(/\s+/g, ' ');
+    const nis = String(req.body?.nis || '').trim();
+    if (!kodeKelas || nama.length < 2 || !/^\d{4,20}$/.test(nis)) {
+      throw new HttpError(400, 'Isi kode kelas, nama lengkap, dan NIS yang benar');
+    }
+    const kelas = await Mobile.cariKelasDariKode(kodeKelas);
+    if (!kelas) throw new HttpError(404, 'Kode kelas tidak ditemukan');
+    let isiToken;
+    try {
+      isiToken = verifikasiToken(String(req.body?.tokenQr || ''));
+    } catch {
+      throw new HttpError(401, 'QR sudah kedaluwarsa. Minta guru menampilkan QR baru.');
+    }
+    if (isiToken.peran !== 'qr-gabung' || Number(isiToken.kelasId) !== Number(kelas.id)) {
+      throw new HttpError(401, 'QR tidak berlaku untuk kelas ini. Minta guru menampilkan QR baru.');
+    }
+    const sudahAda = await Mobile.cariSiswaDariKodeKelasDanNis(kodeKelas, nis);
+    if (sudahAda) throw new HttpError(409, 'NIS ini sudah terdaftar di kelas ini. Masuk saja pakai NIS itu.');
+    const tim = await Mobile.timPalingSedikit(kelas.id);
+    const siswaId = await Mobile.buatSiswaBaru(kelas.id, nama, nis, tim);
+    const siswa = await Mobile.cariSiswaDariId(siswaId);
+    const token = buatToken({ sub: siswa.id, peran: 'siswa', kelasId: siswa.kelas_id }, 12 * 60 * 60);
+    return res.status(201).json({ data: { token, siswa: formatSiswa(siswa) }, pesan: 'Berhasil bergabung ke kelas' });
   } catch (error) {
     return next(error);
   }

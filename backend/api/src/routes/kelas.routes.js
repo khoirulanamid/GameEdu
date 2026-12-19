@@ -4,6 +4,7 @@ import {
   buatKelas,
   daftarKelas,
   hapusKelas,
+  qrGabung,
   ubahKelas,
 } from '../controllers/kelas.controller.js';
 import {
@@ -21,6 +22,7 @@ router.post('/', buatKelas);
 router.put('/:id', ubahKelas);
 router.delete('/:id', hapusKelas);
 
+router.get('/:id/qr-gabung', qrGabung);
 router.get('/:id/siswa', daftarSiswaByKelas);
 router.post('/:id/siswa', tambahSiswa);
 

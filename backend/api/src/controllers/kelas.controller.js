@@ -1,4 +1,5 @@
 import * as Kelas from '../models/kelas.model.js';
+import { buatToken } from '../utils/token.js';
 
 function parseId(raw) {
   if (!/^\d+$/.test(String(raw ?? ''))) return null;
@@ -153,6 +154,24 @@ export async function hapusKelas(req, res, next) {
     return res.json({
       data: { id },
       pesan: 'Kelas berhasil dihapus',
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function qrGabung(req, res, next) {
+  try {
+    const id = parseId(req.params.id);
+    const kelas = id ? await Kelas.cariById(id) : null;
+    if (!kelas || Number(kelas.guru_id) !== Number(req.guru.id)) {
+      return res.status(404).json({ data: null, pesan: 'Kelas tidak ditemukan' });
+    }
+    const berlakuDetik = 5 * 60;
+    const token = buatToken({ peran: 'qr-gabung', kelasId: kelas.id, kodeKelas: kelas.kode_gabung }, berlakuDetik);
+    return res.json({
+      data: { token, kodeKelas: kelas.kode_gabung, berlakuDetik, kedaluwarsaPada: Date.now() + berlakuDetik * 1000 },
+      pesan: 'QR gabung berlaku 5 menit',
     });
   } catch (err) {
     return next(err);
