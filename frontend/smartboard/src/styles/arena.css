@@ -162,4 +162,4 @@
 .arena-controls .actions .button.primary{border-color:#f97316;background:#f97316;color:#111827}
 .arena-controls .actions .button:disabled{opacity:.45;cursor:not-allowed}
 
-.arena-controls .actions .button:first-child{flex-basis:100%}
+.arena-controls .actions .button.mulai{flex-basis:100%}

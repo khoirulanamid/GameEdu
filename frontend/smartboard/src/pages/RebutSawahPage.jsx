@@ -167,14 +167,16 @@ export default function RebutSawahPage() {
               </p>
             </div>
             <div className="actions">
-              <button
-                type="button"
-                className="button primary"
-                disabled={!realtimeSiap}
-                onClick={mulaiGame}
-              >
-                Mulai Game
-              </button>
+              {fase === 'lobi' && (
+                <button
+                  type="button"
+                  className="button primary mulai"
+                  disabled={!realtimeSiap}
+                  onClick={mulaiGame}
+                >
+                  Mulai Game
+                </button>
+              )}
               <button
                 type="button"
                 className="button ghost"

@@ -150,7 +150,7 @@ export function useArena(kodeRoom) {
         if (Array.isArray(data.petak)) setPetakSawah(data.petak);
         if (data.timGiliran) setTimGiliran(data.timGiliran);
         if (data.nomor) setNomorSawah(data.nomor);
-        if (data.fase === 'pilih') { setSoalAktif(null); setKunciTerbuka(null); setFase('lobi'); setHasilAkhir(null); }
+        if (data.fase === 'pilih') { setSoalAktif(null); setKunciTerbuka(null); setFase('pilih'); setHasilAkhir(null); }
       }),
       dengarkanEvent('sawah:pilihan-hidupkan', (data) => setPilihanHidupkan(data)),
       dengarkanEvent('sawah:hadiah-dipilih', () => setPilihanHidupkan(null)),
