@@ -224,6 +224,7 @@ export function pasangRealtime(serverHttp) {
         const kunciTampil = soal.opsi.find((item) => Number(item.id) === Number(kunciOpsi?.id));
         const peserta = await ambilPeserta(state.sesi.id);
         const durasiMs = Number(soal.durasiDetik || 30) * 1000;
+        const hasilPerSiswa = new Map();
 
         for (const item of peserta) {
           const jawaban = state.jawaban.get(item.siswaId);
@@ -249,16 +250,28 @@ export function pasangRealtime(serverHttp) {
           if (poin > 0) {
             await db.execute('UPDATE peserta_sesi SET poin = poin + :poin WHERE id = :id', { poin, id: item.id });
           }
-          const hasil = {
+          hasilPerSiswa.set(item.siswaId, {
             benar,
             poin,
             kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
             kunciTeks: kunciOpsi?.teks || null,
             pembahasan: soalRows[0]?.pembahasan || '',
+            waktuDetik: jawaban ? Math.max(1, Math.round(jawaban.waktuMs / 1000)) : null,
+            terjawab: Boolean(jawaban),
+          });
+        }
+
+        const papan = await ambilPeserta(state.sesi.id);
+        for (const [siswaId, hasil] of hasilPerSiswa) {
+          const urutan = papan.findIndex((item) => Number(item.siswaId) === Number(siswaId));
+          const lengkap = {
+            ...hasil,
+            peringkat: urutan >= 0 ? urutan + 1 : null,
+            totalPoin: urutan >= 0 ? Number(papan[urutan].poin || 0) : null,
           };
           for (const [, sock] of io.sockets.sockets) {
-            if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === Number(item.siswaId) && sock.data.sesiId === state.sesi.id) {
-              sock.emit('answer:result', hasil);
+            if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === Number(siswaId) && sock.data.sesiId === state.sesi.id) {
+              sock.emit('answer:result', lengkap);
             }
           }
         }
@@ -268,7 +281,7 @@ export function pasangRealtime(serverHttp) {
           kunciTeks: kunciOpsi?.teks || null,
           pembahasan: soalRows[0]?.pembahasan || '',
         });
-        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', await ambilPeserta(state.sesi.id));
+        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
       } catch (error) {
         console.error('answer:reveal gagal', error.message);
       }

@@ -13,7 +13,7 @@ type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: st
 type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean };
 type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
-type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string };
+type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null };
 type Beranda = {
   siswa: Siswa;
   sesiBerlangsung: Sesi[];
@@ -543,6 +543,29 @@ export default function App() {
     );
   }
 
+  if (sesiMasuk && soalArena && hasilArena) {
+    const benar = Boolean(hasilArena.benar);
+    return (
+      <main className="room arena-hasil-layar">
+        <div className="arena-hasil-atas"><span>Soal {soalArena.nomor} / {soalArena.totalSoal}</span></div>
+        <section className={`arena-hasil-kartu ${benar ? 'benar' : 'salah'}`}>
+          <div className="arena-hasil-ikon">{benar ? '✓' : '✕'}</div>
+          <h1>{benar ? 'Benar!' : hasilArena.terjawab === false ? 'Belum menjawab' : 'Belum tepat'}</h1>
+          <p>{benar ? `+${hasilArena.poin || 0} poin` : '+0 poin'}{hasilArena.waktuDetik ? ` · menjawab dalam ${hasilArena.waktuDetik} detik` : ''}</p>
+          {!benar && hasilArena.kunciTeks && <p className="arena-hasil-kunci">Jawaban yang benar: {hasilArena.kunci ? `${hasilArena.kunci}. ` : ''}{hasilArena.kunciTeks}</p>}
+        </section>
+        <section className="arena-hasil-angka">
+          <article><small>Peringkat</small><strong>{hasilArena.peringkat ? `#${hasilArena.peringkat}` : '-'}</strong></article>
+          <article><small>Total poin</small><strong className="oranye">{hasilArena.totalPoin ?? 0}</strong></article>
+        </section>
+        {hasilArena.pembahasan && (
+          <section className="arena-hasil-bahas"><small>Pembahasan</small><p>{hasilArena.pembahasan}</p></section>
+        )}
+        <p className="arena-hasil-tunggu">Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>
+      </main>
+    );
+  }
+
   if (sesiMasuk && soalArena) {
     return (
       <main className="room arena-soal">
@@ -559,14 +582,7 @@ export default function App() {
         ) : (
           <input className="arena-isian" value={isianArena} onChange={(e) => setIsianArena(e.target.value)} placeholder="Tulis jawabanmu" disabled={jawabanTerkirim || Boolean(hasilArena)} />
         )}
-        {hasilArena ? (
-          <div className="room-pesan arena-hasil">
-            <strong>{hasilArena.benar ? `Benar! +${hasilArena.poin || 0} poin` : 'Belum tepat.'}</strong>
-            <span>Kunci: {hasilArena.kunci ? `${hasilArena.kunci}. ` : ''}{hasilArena.kunciTeks || ''}</span>
-            {hasilArena.pembahasan && <span>{hasilArena.pembahasan}</span>}
-            <span>Tunggu guru membuka soal berikutnya.</span>
-          </div>
-        ) : jawabanTerkirim ? (
+        {jawabanTerkirim ? (
           <div className="room-pesan">Jawaban terkirim. Tunggu guru membuka kunci jawaban.</div>
         ) : (
           <button className="room-masuk arena-kirim" type="button" onClick={kirimJawabanArena} disabled={!pilihanArena && !isianArena.trim()}>Kirim jawaban</button>

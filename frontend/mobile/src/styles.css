@@ -96,3 +96,22 @@
 .catatan-yakin{display:flex;gap:12px;background:#fff1e6;color:#7c2d12;border-radius:16px;padding:18px;margin-top:18px;line-height:1.55}.catatan-yakin p{margin:0}
 .judul-jawabanmu{font-size:1.05rem;margin:24px 0 12px}.grid-jawaban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.grid-jawaban button{border:0;border-radius:12px;padding:16px 0;font-weight:800}.grid-jawaban button.benar{background:#ccfbf1;color:#115e59}.grid-jawaban button.salah{background:#ffe4e6;color:#be123c;border:1px solid #fda4af}
 .hasil-aksi-bawah{display:flex;gap:12px;margin-top:14px}.hasil-aksi-bawah button{flex:1;border:1px solid #cbd5e1;background:white;border-radius:14px;padding:16px;font-weight:800}
+
+.arena-hasil-layar{justify-content:flex-start;text-align:left;align-items:stretch}
+.arena-hasil-atas{color:#c7d2fe;margin-bottom:18px}
+.arena-hasil-kartu{border-radius:24px;padding:34px 24px;text-align:center;color:#042f2e}
+.arena-hasil-kartu.benar{background:#5eead4}
+.arena-hasil-kartu.salah{background:#f9a8d4;color:#500724}
+.arena-hasil-ikon{font-size:2.6rem;font-weight:900;line-height:1}
+.arena-hasil-kartu h1{margin:10px 0 8px;font-size:2.2rem}
+.arena-hasil-kartu p{margin:0;color:inherit;font-weight:700}
+.arena-hasil-kunci{margin-top:12px!important;font-weight:600!important}
+.arena-hasil-angka{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.arena-hasil-angka article{background:#17164a;border:1px solid #312e81;border-radius:18px;padding:18px}
+.arena-hasil-angka small{color:#c7d2fe;display:block;margin-bottom:6px}
+.arena-hasil-angka strong{font-size:1.9rem}
+.arena-hasil-angka strong.oranye{color:#fdba74}
+.arena-hasil-bahas{background:#17164a;border:1px solid #312e81;border-radius:18px;padding:18px;margin-top:16px}
+.arena-hasil-bahas small{color:#c7d2fe;display:block;margin-bottom:8px}
+.arena-hasil-bahas p{margin:0;color:white;line-height:1.55}
+.arena-hasil-tunggu{margin-top:auto!important;padding-top:36px;text-align:center;font-size:.92rem}
