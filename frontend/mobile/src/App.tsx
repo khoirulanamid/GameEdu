@@ -118,6 +118,13 @@ export default function App() {
   }, [token]);
 
   useEffect(() => {
+    if (!token || tab !== 'peringkat') return;
+    api<{ peringkatSiswa: Peringkat[] }>('/mobile/peringkat?periode=minggu', token)
+      .then((data) => setPeringkat(data.peringkatSiswa))
+      .catch(() => {});
+  }, [token, tab]);
+
+  useEffect(() => {
     if (!sesiMasuk || !token) return undefined;
     const socket = io(API.replace(/\/api$/, ''), { auth: { token } });
     socketRef.current = socket;
