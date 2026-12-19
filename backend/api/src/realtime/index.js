@@ -83,10 +83,30 @@ const BIAYA_TEBUS = 1000;
 function batasSalahState(state) {
   return state.sesi.mode === 'arena' ? Number(state.sesi.batas_salah ?? 3) : 0;
 }
-function hitungKapten(peserta) {
+function acakUrutanKapten(peserta) {
   return Object.fromEntries(['A','B','C','D'].map((tim) => {
-    const anggota = peserta.filter((x) => x.tim === tim).sort((a,b) => a.siswaId - b.siswaId);
-    return [tim, (anggota.find((x) => !x.tereliminasi) || anggota[0])?.siswaId || null];
+    const anggota = peserta.filter((x) => x.tim === tim).map((x) => x.siswaId);
+    for (let i = anggota.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [anggota[i], anggota[j]] = [anggota[j], anggota[i]];
+    }
+    return [tim, anggota];
+  }));
+}
+
+function hitungKapten(peserta, urutanKapten, kaptenSekarang = {}) {
+  return Object.fromEntries(['A','B','C','D'].map((tim) => {
+    const anggota = peserta.filter((x) => x.tim === tim);
+    const hidup = new Set(anggota.filter((x) => !x.tereliminasi).map((x) => Number(x.siswaId)));
+    const sekarang = Number(kaptenSekarang[tim]);
+    if (sekarang && hidup.has(sekarang)) return [tim, sekarang];
+    const urutan = urutanKapten?.[tim] || anggota.map((x) => x.siswaId);
+    const mulai = urutan.findIndex((id) => Number(id) === sekarang);
+    for (let geser = 1; geser <= urutan.length; geser += 1) {
+      const calon = Number(urutan[(mulai + geser) % urutan.length]);
+      if (hidup.has(calon)) return [tim, calon];
+    }
+    return [tim, urutan[0] || null];
   }));
 }
 async function klaimPetak(state, separuh) {
@@ -103,7 +123,7 @@ async function selesaiGiliranSawah(io, state) {
   state.timGiliran = urutan[(urutan.indexOf(state.timGiliran) + 1) % urutan.length];
   state.petakDipilih = null;
   state.pilihanHidupkan = null;
-  state.kapten = hitungKapten(await ambilPeserta(state.sesi.id));
+  state.kapten = hitungKapten(await ambilPeserta(state.sesi.id), state.urutanKapten, state.kapten);
   io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
     petak: await ambilPetak(state.sesi.id),
     timGiliran: state.timGiliran,
@@ -254,9 +274,11 @@ export function pasangRealtime(serverHttp) {
           jawaban: new Map(),
           totalPeserta: peserta.length,
           timGiliran: 'A',
-          kapten: hitungKapten(peserta),
+          urutanKapten: acakUrutanKapten(peserta),
+          kapten: {},
           pilihanHidupkan: null,
         };
+        state.kapten = hitungKapten(peserta, state.urutanKapten, {});
         permainan.set(sesi.id, state);
         await socket.join(namaRoom(sesi.id));
         socket.data.sesiId = sesi.id;
@@ -404,7 +426,7 @@ export function pasangRealtime(serverHttp) {
         io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
         if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
           const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
-          state.kapten = hitungKapten(await ambilPeserta(state.sesi.id));
+          state.kapten = hitungKapten(await ambilPeserta(state.sesi.id), state.urutanKapten, state.kapten);
           const papanBaru = await ambilPeserta(state.sesi.id);
           const temanMati = papanBaru.filter((item) => item.tim === state.timGiliran && item.tereliminasi);
           const kaptenHidup = papanBaru.find((item) => Number(item.siswaId) === Number(state.kapten[state.timGiliran]) && !item.tereliminasi);
