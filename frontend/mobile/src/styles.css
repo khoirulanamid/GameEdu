@@ -249,3 +249,10 @@
 
 .bawah button{justify-items:center}
 .bawah svg{display:block}
+
+.popup-pasang{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(402px,calc(100% - 28px));z-index:60;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px 14px;box-shadow:0 20px 45px rgba(15,23,42,.22)}
+.popup-pasang img{width:44px;height:44px;border-radius:12px}
+.popup-pasang div{flex:1;display:grid;gap:2px}
+.popup-pasang small{color:#64748b}
+.popup-pasang-utama{border:0;background:#2f63ed;color:#fff;border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
+.popup-pasang-tutup{border:0;background:transparent;color:#64748b;font-size:1.3rem;cursor:pointer;padding:4px}

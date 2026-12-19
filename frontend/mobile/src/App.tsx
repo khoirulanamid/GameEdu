@@ -73,6 +73,7 @@ export default function App() {
   const [namaDaftar, setNamaDaftar] = useState('');
   const [acaraPasang, setAcaraPasang] = useState<any>(null);
   const [petunjukPasang, setPetunjukPasang] = useState(false);
+  const [tampilPopupPasang, setTampilPopupPasang] = useState(false);
 
   async function pasangAplikasi() {
     if (acaraPasang) {
@@ -85,7 +86,11 @@ export default function App() {
   }
 
   useEffect(() => {
-    const tangkap = (event: Event) => { event.preventDefault(); setAcaraPasang(event); };
+    const tangkap = (event: Event) => {
+      event.preventDefault();
+      setAcaraPasang(event);
+      if (!localStorage.getItem('gameedu-popup-pasang-ditutup')) setTampilPopupPasang(true);
+    };
     window.addEventListener('beforeinstallprompt', tangkap);
     return () => window.removeEventListener('beforeinstallprompt', tangkap);
   }, []);
@@ -1113,6 +1118,18 @@ export default function App() {
         </section>
       )}
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}
+
+      {tampilPopupPasang && acaraPasang && (
+        <div className="popup-pasang" role="dialog" aria-label="Pasang aplikasi GameEdu">
+          <img src="/icon-192.png" alt="" />
+          <div>
+            <strong>Pasang GameEdu</strong>
+            <small>Buka lebih cepat dari layar utama HP</small>
+          </div>
+          <button type="button" className="popup-pasang-utama" onClick={async () => { setTampilPopupPasang(false); await pasangAplikasi(); }}>Pasang</button>
+          <button type="button" className="popup-pasang-tutup" aria-label="Tutup" onClick={() => { localStorage.setItem('gameedu-popup-pasang-ditutup', '1'); setTampilPopupPasang(false); }}>×</button>
+        </div>
+      )}
 
       <nav className="bawah">
         {([
