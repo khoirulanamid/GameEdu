@@ -816,7 +816,7 @@ export default function App() {
                   return (
                     <div className="peringkat-saya">
                       <strong>#{timSaya.peringkat}</strong>
-                      <span>{timSaya.peringkat === 1 ? `Tim ${timSaya.namaTim} peringkat 1. Pertahankan!` : `Tim ${timSaya.namaTim} · ${poinNaikTim} poin lagi untuk naik ke #${timSaya.peringkat - 1}`}</span>
+                      <span>{timSaya.peringkat === 1 ? `Tim ${timSaya.namaTim} peringkat 1!` : `Tim ${timSaya.namaTim} · ${poinNaikTim} poin lagi untuk naik ke #${timSaya.peringkat - 1}`}</span>
                       <b>{timSaya.totalPoin}</b>
                     </div>
                   );
