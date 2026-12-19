@@ -193,7 +193,7 @@ export function pasangRealtime(serverHttp) {
         io.to(namaRoom(sesi.id)).emit('leaderboard:update', peserta);
         if (sesi.template === 'rebut_sawah') {
           state.fase = 'sawah-pilih';
-          io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A' });
+          io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A', fase: 'pilih' });
         } else {
           kirimSoal(io, state);
         }
@@ -310,6 +310,7 @@ export function pasangRealtime(serverHttp) {
           io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
             petak: await ambilPetak(state.sesi.id),
             timGiliran: state.timGiliran,
+            fase: 'reveal',
           });
         }
       } catch (error) {
@@ -339,6 +340,7 @@ export function pasangRealtime(serverHttp) {
           io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
             petak: await ambilPetak(state.sesi.id),
             timGiliran: state.timGiliran,
+            fase: 'pilih',
           });
         } else {
           kirimSoal(io, state);

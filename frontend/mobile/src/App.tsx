@@ -166,12 +166,14 @@ export default function App() {
       if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
     });
-    socket.on('sawah:update', (data: { petak: PetakSawah[]; timGiliran: string }) => {
+    socket.on('sawah:update', (data: { petak: PetakSawah[]; timGiliran: string; fase?: string }) => {
       setPetakSawah(data.petak || []);
       setTimGiliran(data.timGiliran || 'A');
       setPetakPilihan(null);
-      setSoalArena(null);
-      setHasilArena(null);
+      if (data.fase !== 'reveal') {
+        setSoalArena(null);
+        setHasilArena(null);
+      }
     });
     socket.on('sawah:suara', (data: { hitung: Record<string, number> }) => setSuaraTim(data.hitung || {}));
     socket.on('sawah:final', (data: { opsiId: number }) => { setJawabanTimAkhir(data.opsiId); setJawabanTerkirim(true); });
