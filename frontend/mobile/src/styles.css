@@ -225,3 +225,8 @@
 
 .mobile{position:relative}
 .notif-panel{position:absolute;top:86px;right:20px;left:20px;z-index:50;margin:0;box-shadow:0 20px 45px rgba(15,23,42,.22);border:1px solid #e2e8f0}
+
+.notif-panel{background:#fff;border-radius:18px;padding:16px}
+.notif-daftar{display:grid;gap:8px;max-height:216px;overflow-y:auto}
+.notif-item{display:grid;gap:2px;text-align:left;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:64px}
+.notif-item small{color:#64748b}

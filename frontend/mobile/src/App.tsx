@@ -890,7 +890,14 @@ export default function App() {
       {tab === 'beranda' && tampilNotif && (
         <section className="panel notif-panel">
           <strong>Notifikasi</strong>
-          <p>{sesiAktif ? `Ada sesi ${sesiAktif.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'} ${sesiAktif.mapel} kode room ${sesiAktif.kodeRoom}.` : 'Belum ada pemberitahuan baru.'}</p>
+          <div className="notif-daftar">
+            {beranda.sesiBerlangsung.length > 0 ? beranda.sesiBerlangsung.map((sesi) => (
+              <button key={sesi.id} type="button" className="notif-item" onClick={() => { setTampilNotif(false); bukaRoom(sesi.kodeRoom); }}>
+                <strong>{sesi.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'} {sesi.mapel}</strong>
+                <small>Kode room {sesi.kodeRoom} · {sesi.status === 'berlangsung' ? 'Sedang berlangsung' : 'Sesi berikutnya'}</small>
+              </button>
+            )) : <p>Belum ada pemberitahuan baru.</p>}
+          </div>
         </section>
       )}
       {tab === 'beranda' && <>
