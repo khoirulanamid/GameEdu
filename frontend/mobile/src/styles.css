@@ -222,3 +222,6 @@
 .login .login-ganti{background:transparent;color:#2f63ed;padding:8px;margin-bottom:12px}
 
 .petunjuk-pasang{background:#dbeafe;color:#1e3a8a;border-radius:12px;padding:12px;text-align:center}
+
+.mobile{position:relative}
+.notif-panel{position:absolute;top:86px;right:20px;left:20px;z-index:50;margin:0;box-shadow:0 20px 45px rgba(15,23,42,.22);border:1px solid #e2e8f0}
