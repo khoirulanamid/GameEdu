@@ -185,16 +185,24 @@ export function pasangRealtime(serverHttp) {
         socket.data.sesiId = sesi.id;
         await socket.join(namaRoom(sesi.id));
         const state = permainan.get(sesi.id);
+        if (state && pengguna.peran === 'siswa') {
+          const [cekStatus] = await db.execute('SELECT poin, jumlah_salah, tereliminasi, sudah_tebus FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: sesi.id, siswaId: pengguna.sub });
+          if (cekStatus[0]) {
+            socket.emit('arena:status', { tereliminasi: Boolean(cekStatus[0].tereliminasi), jumlahSalah: Number(cekStatus[0].jumlah_salah || 0), sudahTebus: Boolean(cekStatus[0].sudah_tebus), totalPoin: Number(cekStatus[0].poin || 0), batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS });
+          }
+        }
+        if (state?.fase === 'selesai' && state.hasilAkhir) {
+          socket.emit('game:end', state.hasilAkhir);
+        }
         if (state?.fase === 'sawah-pilih') {
           socket.emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: state.timGiliran, fase: 'pilih', nomor: state.indeks + 1, totalSoal: state.soal.length, kaptenId: state.kapten?.[state.timGiliran] || null });
         }
-        if (state?.fase === 'soal') {
+        if (state && (state.fase === 'soal' || state.fase === 'reveal')) {
           const soal = state.soal[state.indeks];
           socket.emit('question:show', {
             soalId: soal.id,
             nomor: state.indeks + 1,
             totalSoal: state.soal.length,
-            kaptenId: state.kapten?.[state.timGiliran] || null,
             teks: soal.teks,
             tipe: soal.tipe,
             opsi: soal.opsi,
@@ -203,7 +211,23 @@ export function pasangRealtime(serverHttp) {
             timGiliran: state.timGiliran || null,
             petakDipilih: state.petakDipilih || null,
             kaptenId: state.kapten?.[state.timGiliran] || null,
+            batasSalah: batasSalahState(state),
+            biayaTebus: BIAYA_TEBUS,
           });
+          if (state.sesi.template === 'rebut_sawah') {
+            socket.emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: state.timGiliran, fase: state.fase === 'reveal' ? 'reveal' : 'soal', nomor: state.indeks + 1, totalSoal: state.soal.length, kaptenId: state.kapten?.[state.timGiliran] || null });
+            const hitung = {};
+            for (const pilihan of state.suaraTim.values()) hitung[pilihan] = (hitung[pilihan] || 0) + 1;
+            socket.emit('sawah:suara', { hitung, totalSuara: state.suaraTim.size });
+            if (state.jawabanTimAkhir) socket.emit('sawah:final', { opsiId: typeof state.jawabanTimAkhir === 'number' ? state.jawabanTimAkhir : null, isian: typeof state.jawabanTimAkhir === 'string' ? state.jawabanTimAkhir : null });
+          }
+          socket.emit('answer:count', { sudah: state.jawaban.size, total: state.totalPeserta });
+          if (state.fase === 'reveal' && state.kunciTerakhir) {
+            const pribadi = pengguna.peran === 'siswa' ? state.hasilTerakhir?.get(Number(pengguna.sub)) || state.hasilTerakhir?.get(pengguna.sub) : null;
+            socket.emit('answer:result', pribadi ? { ...pribadi, ...state.kunciTerakhir } : state.kunciTerakhir);
+            socket.emit('leaderboard:update', await ambilPeserta(sesi.id));
+            if (state.pilihanHidupkan) socket.emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
+          }
         }
       } catch (error) {
         console.error('room:join gagal', error.message);
@@ -355,6 +379,8 @@ export function pasangRealtime(serverHttp) {
           });
         }
 
+        state.hasilTerakhir = hasilPerSiswa;
+        state.kunciTerakhir = { kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null, kunciTeks: kunciOpsi?.teks || null, pembahasan: pembahasanTampil };
         const papan = await ambilPeserta(state.sesi.id);
         for (const [siswaId, hasil] of hasilPerSiswa) {
           const urutan = papan.findIndex((item) => Number(item.siswaId) === Number(siswaId));
@@ -411,11 +437,8 @@ export function pasangRealtime(serverHttp) {
           state.fase = 'selesai';
           await db.execute("UPDATE sesi SET status = 'selesai', selesai_at = NOW() WHERE id = :id", { id: state.sesi.id });
           const skorAkhir = await ambilPeserta(state.sesi.id);
-          io.to(namaRoom(state.sesi.id)).emit('game:end', {
-            juara: skorAkhir[0]?.nama || null,
-            skorAkhir,
-          });
-          permainan.delete(state.sesi.id);
+          state.hasilAkhir = { juara: skorAkhir[0]?.nama || null, skorAkhir };
+          io.to(namaRoom(state.sesi.id)).emit('game:end', state.hasilAkhir);
           return;
         }
         if (state.sesi.template === 'rebut_sawah') {
@@ -536,7 +559,7 @@ export function pasangRealtime(serverHttp) {
         if (teman) {
           for (const [, sock] of io.sockets.sockets) {
             if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === hidupkanId && sock.data.sesiId === state.sesi.id) {
-              sock.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS });
+              sock.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS, dihidupkan: true });
             }
           }
         }
