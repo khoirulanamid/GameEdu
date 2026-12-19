@@ -20,7 +20,7 @@ const WARNA_TIM: Record<string, { bg: string; fg: string }> = {
   A: { bg: '#A5B4FC', fg: '#1E1B4B' }, B: { bg: '#FDBA74', fg: '#431407' },
   C: { bg: '#5EEAD4', fg: '#042F2E' }, D: { bg: '#F9A8D4', fg: '#500724' },
 };
-type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null };
+type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null; jumlahSalah?: number; batasSalah?: number; tereliminasi?: boolean; sudahTebus?: boolean; biayaTebus?: number };
 type Beranda = {
   siswa: Siswa;
   sesiBerlangsung: Sesi[];
@@ -93,6 +93,8 @@ export default function App() {
   const [suaraTim, setSuaraTim] = useState<Record<string, number>>({});
   const [pilihanSuara, setPilihanSuara] = useState<number | null>(null);
   const [jawabanTimAkhir, setJawabanTimAkhir] = useState<number | null>(null);
+  const [statusArena, setStatusArena] = useState<{ tereliminasi?: boolean; jumlahSalah?: number; batasSalah?: number; sudahTebus?: boolean; biayaTebus?: number }>({});
+  const [pilihanHidupkan, setPilihanHidupkan] = useState<{ kaptenId: number; teman: { siswaId: number; nama: string }[]; nilaiPetak: number } | null>(null);
   const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
@@ -165,6 +167,7 @@ export default function App() {
     });
     socket.on('answer:result', (hasil: HasilArena) => {
       if (hasil && typeof hasil.totalPoin === 'number') setPoinArena(hasil.totalPoin);
+      if (hasil && 'tereliminasi' in hasil) setStatusArena({ tereliminasi: hasil.tereliminasi, jumlahSalah: hasil.jumlahSalah, batasSalah: hasil.batasSalah, sudahTebus: hasil.sudahTebus, biayaTebus: hasil.biayaTebus });
       if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
     });
@@ -179,6 +182,13 @@ export default function App() {
     });
     socket.on('sawah:suara', (data: { hitung: Record<string, number> }) => setSuaraTim(data.hitung || {}));
     socket.on('sawah:final', (data: { opsiId: number | null; isian?: string | null }) => { setJawabanTimAkhir(data.opsiId || -1); setJawabanTerkirim(true); });
+    socket.on('arena:status', (data: { tereliminasi?: boolean; jumlahSalah?: number; sudahTebus?: boolean; totalPoin?: number; biayaTebus?: number }) => {
+      setStatusArena((prev) => ({ ...prev, ...data }));
+      if (typeof data.totalPoin === 'number') setPoinArena(data.totalPoin);
+      setHasilArena((prev) => prev ? { ...prev, tereliminasi: data.tereliminasi, sudahTebus: data.sudahTebus, totalPoin: data.totalPoin } : prev);
+    });
+    socket.on('sawah:pilihan-hidupkan', (data: { kaptenId: number; teman: { siswaId: number; nama: string }[]; nilaiPetak: number }) => setPilihanHidupkan(data));
+    socket.on('sawah:hadiah-dipilih', () => setPilihanHidupkan(null));
     socket.on('game:end', (hasil: { juara?: string }) => setPermainanSelesai(hasil || {}));
     return () => { socket.disconnect(); socketRef.current = null; };
   }, [sesiMasuk, token, namaPanggilan]);
@@ -645,6 +655,7 @@ export default function App() {
           <strong>{sisaDetikArena} dtk</strong>
         </div>
         <section className="arena-soal-kartu"><h1>{soalArena.teks}</h1></section>
+        {statusArena.tereliminasi && anggotaTim && <p className="sawah-diskusi-petunjuk"><strong>Kamu tereliminasi:</strong> tidak bisa vote, tapi tetap bisa diskusi. Timmu bisa menghidupkanmu saat jawaban tim benar.</p>}
         <p className="sawah-diskusi-petunjuk">{anggotaTim ? (soalArena.tipe === 'isian' ? 'Tulis jawaban timmu, lalu kapten mengirimnya.' : 'Pilih jawabanmu. Suara tim terlihat oleh semua anggota.') : `Tim ${NAMA_TIM[timSoal]} sedang berdiskusi. Tunggu giliran timmu.`}</p>
         {soalArena.tipe === 'isian' && (
           <input className="arena-isian" value={isianArena} onChange={(e) => setIsianArena(e.target.value)} placeholder="Tulis jawaban tim" disabled={!anggotaTim || Boolean(jawabanTimAkhir)} />
@@ -657,7 +668,7 @@ export default function App() {
               <button
                 key={opsi.id}
                 type="button"
-                disabled={!anggotaTim || Boolean(jawabanTimAkhir)}
+                disabled={!anggotaTim || Boolean(jawabanTimAkhir) || Boolean(statusArena.tereliminasi)}
                 className={`warna-${index % 4} ${pilihanSuara === opsi.id || jawabanTimAkhir === opsi.id ? 'dipilih' : ''} ${saran && !jawabanTimAkhir ? 'saran' : ''}`}
                 onClick={() => { setPilihanSuara(opsi.id); socketRef.current?.emit('sawah:vote', { opsiId: opsi.id }); }}
               >
@@ -696,6 +707,32 @@ export default function App() {
         {hasilArena.pembahasan && (
           <section className="arena-hasil-bahas"><small>Pembahasan</small><p>{hasilArena.pembahasan}</p></section>
         )}
+        {hasilArena.batasSalah ? <p className="arena-hasil-tunggu">Salah {hasilArena.jumlahSalah || 0} dari {hasilArena.batasSalah} batas eliminasi.</p> : null}
+        {pilihanHidupkan && Number(pilihanHidupkan.kaptenId) === Number(beranda.siswa.id) ? (
+          <section className="arena-pilihan-hidupkan">
+            <strong>Timmu benar. Pilih hadiah:</strong>
+            <button type="button" onClick={() => socketRef.current?.emit('sawah:pilih-hadiah', {})}>Poin petak penuh {pilihanHidupkan.nilaiPetak}</button>
+            {pilihanHidupkan.teman.map((teman) => (
+              <button key={teman.siswaId} type="button" onClick={() => socketRef.current?.emit('sawah:pilih-hadiah', { hidupkanSiswaId: teman.siswaId })}>
+                Hidupkan {teman.nama}, poin petak separuh {Math.ceil(pilihanHidupkan.nilaiPetak / 2)}
+              </button>
+            ))}
+          </section>
+        ) : pilihanHidupkan ? (
+          <p className="arena-hasil-tunggu">Kapten tim sedang memilih: poin penuh atau hidupkan teman.</p>
+        ) : null}
+        {hasilArena.tereliminasi ? (
+          <section className="arena-tereliminasi">
+            <strong>Kamu tereliminasi.</strong>
+            {soalArena.template === 'rebut_sawah'
+              ? <p>Kamu tidak bisa vote, tapi tetap bisa diskusi. Timmu bisa menghidupkanmu saat jawaban tim benar.</p>
+              : hasilArena.sudahTebus
+                ? <p>Tebusan sudah dipakai. Kamu nonton sampai permainan selesai.</p>
+                : (hasilArena.totalPoin || 0) >= (hasilArena.biayaTebus || 1000)
+                  ? <button type="button" onClick={() => socketRef.current?.emit('arena:tebus')}>Tebus nyawa {hasilArena.biayaTebus || 1000} poin</button>
+                  : <p>Poinmu belum cukup untuk tebus {hasilArena.biayaTebus || 1000} poin. Kamu nonton sampai selesai.</p>}
+          </section>
+        ) : null}
         <p className="arena-hasil-tunggu">Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>
       </main>
     );
@@ -711,7 +748,16 @@ export default function App() {
           <h1>{soalArena.teks}</h1>
           <small>Lihat juga di smartboard · sisa {sisaDetikArena} detik</small>
         </section>
-        {soalArena.opsi.length > 0 ? (
+        {statusArena.tereliminasi ? (
+          <section className="arena-tereliminasi">
+            <strong>Kamu tereliminasi, nonton saja.</strong>
+            {statusArena.sudahTebus
+              ? <p>Tebusan sudah dipakai.</p>
+              : poinArena >= (statusArena.biayaTebus || 1000)
+                ? <button type="button" onClick={() => socketRef.current?.emit('arena:tebus')}>Tebus nyawa {statusArena.biayaTebus || 1000} poin</button>
+                : <p>Poinmu {poinArena}, belum cukup untuk tebus {statusArena.biayaTebus || 1000} poin.</p>}
+          </section>
+        ) : soalArena.opsi.length > 0 ? (
           <div className="arena-opsi-grid">
             {soalArena.opsi.map((opsi, index) => (
               <button key={opsi.id} type="button" disabled={jawabanTerkirim} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : jawabanTerkirim ? 'redup' : ''}`} onClick={() => kirimJawabanArena(opsi.id)}>

@@ -13,7 +13,7 @@ function hitungSkorTim(petakSawah) {
   const jumlah = { A: 0, B: 0, C: 0, D: 0 };
   for (const p of petakSawah) {
     if (p.timPemilik && skor[p.timPemilik] !== undefined) {
-      skor[p.timPemilik] += Number(p.nilai || 0);
+      skor[p.timPemilik] += Number(p.poinPanen ?? p.poin_panen ?? p.nilai ?? 0);
       jumlah[p.timPemilik] += 1;
     }
   }
@@ -36,6 +36,7 @@ export default function RebutSawahPage() {
     kunciTerbuka,
     sisaDetik,
     fase,
+    pilihanHidupkan,
     statusSocket,
     memuat,
     error,
@@ -135,7 +136,9 @@ export default function RebutSawahPage() {
             <div>
               <strong>Kontrol Rebut Sawah</strong>
               <p className="arena-muted">
-                {realtimeSiap
+                {pilihanHidupkan
+                  ? 'Jawaban tim benar. Kapten memilih di HP: poin petak penuh, atau hidupkan teman dengan poin separuh.'
+                  : realtimeSiap
                   ? 'Kapten tim memilih petak bertanda tunas.'
                   : 'Papan 5×5 siap. Pemilihan petak realtime menunggu starter kit server.'}
               </p>
@@ -160,7 +163,7 @@ export default function RebutSawahPage() {
               <button
                 type="button"
                 className="button ghost"
-                disabled={!realtimeSiap}
+                disabled={!realtimeSiap || Boolean(pilihanHidupkan)}
                 onClick={soalBerikutnya}
               >
                 Soal Berikutnya

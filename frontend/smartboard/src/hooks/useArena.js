@@ -22,6 +22,7 @@ export function useArena(kodeRoom) {
   const [sisaDetik, setSisaDetik] = useState(0);
   const [fase, setFase] = useState('lobi');
   const [hasilAkhir, setHasilAkhir] = useState(null);
+  const [pilihanHidupkan, setPilihanHidupkan] = useState(null);
   const [statusSocket, setStatusSocket] = useState('menghubungkan');
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
@@ -151,6 +152,8 @@ export function useArena(kodeRoom) {
         if (data.nomor) setNomorSawah(data.nomor);
         if (data.fase === 'pilih') { setSoalAktif(null); setKunciTerbuka(null); setFase('lobi'); setHasilAkhir(null); }
       }),
+      dengarkanEvent('sawah:pilihan-hidupkan', (data) => setPilihanHidupkan(data)),
+      dengarkanEvent('sawah:hadiah-dipilih', () => setPilihanHidupkan(null)),
       dengarkanEvent('game:end', (data) => {
         setFase('selesai');
         setHasilAkhir(data || null);
@@ -203,6 +206,7 @@ export function useArena(kodeRoom) {
     sisaDetik,
     fase,
     hasilAkhir,
+    pilihanHidupkan,
     statusSocket,
     memuat,
     error,

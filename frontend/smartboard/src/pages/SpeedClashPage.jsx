@@ -90,7 +90,7 @@ export default function SpeedClashPage() {
             <p>Papan peringkat</p>
             {peringkat.length === 0 ? <span>Belum ada peserta.</span> : peringkat.map((item, index) => (
               <div key={item.id || item.siswaId || index}>
-                <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0}</b>
+                <span>{index + 1}</span><strong>{item.nama}{item.tereliminasi ? ' · Tereliminasi' : ''}</strong><b>{item.poin || 0}</b>
               </div>
             ))}
           </article>

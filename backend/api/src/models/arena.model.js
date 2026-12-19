@@ -85,7 +85,7 @@ export async function cariSesiArena(guruId, kodeRoom) {
     ),
     daftarSoalTanpaKunci(sesi.kuis_id),
     db.execute(
-      `SELECT id, baris, kolom, nilai, tim_pemilik
+      `SELECT id, baris, kolom, nilai, tim_pemilik, poin_panen
        FROM petak_sawah
        WHERE sesi_id = :sesiId
        ORDER BY baris ASC, kolom ASC`,

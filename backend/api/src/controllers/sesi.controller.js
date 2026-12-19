@@ -30,6 +30,7 @@ function validasiSesi(body, sesiLama = {}) {
     kelasId: angkaPositif(body.kelasId ?? sesiLama.kelas_id, 'Kelas'),
     template: body.template ?? sesiLama.template ?? 'speed_clash',
     mode: body.mode ?? sesiLama.mode ?? 'latihan',
+    batasSalah: Number(body.batasSalah ?? sesiLama.batas_salah ?? 3),
     status: body.status ?? sesiLama.status ?? 'draf',
     jadwal: tanggalMysql(body.jadwal === undefined ? sesiLama.jadwal : body.jadwal),
   };
@@ -37,6 +38,9 @@ function validasiSesi(body, sesiLama = {}) {
   if (!data.nama) throw new HttpError(400, 'Nama sesi wajib diisi');
   if (!TEMPLATE.includes(data.template)) {
     throw new HttpError(400, 'Template harus speed_clash atau rebut_sawah');
+  }
+  if (!Number.isInteger(data.batasSalah) || data.batasSalah < 0 || data.batasSalah > 5) {
+    throw new HttpError(400, 'Batas salah harus 0 (mati) sampai 5');
   }
   if (!MODE.includes(data.mode)) {
     throw new HttpError(400, 'Mode harus latihan atau arena');
@@ -66,6 +70,7 @@ function formatSesi(sesi) {
     nama: sesi.nama,
     template: sesi.template,
     mode: sesi.mode,
+    batasSalah: Number(sesi.batas_salah ?? 3),
     kodeRoom: sesi.kode_room,
     status: sesi.status,
     jadwal: sesi.jadwal,

@@ -31,7 +31,7 @@ async function ambilSesiDariId(sesiId) {
 
 async function ambilPeserta(sesiId) {
   const [baris] = await db.execute(
-    `SELECT ps.id, ps.siswa_id, ps.tim, ps.poin, ps.tereliminasi, sw.nama
+    `SELECT ps.id, ps.siswa_id, ps.tim, ps.poin, ps.tereliminasi, ps.jumlah_salah, ps.sudah_tebus, sw.nama
      FROM peserta_sesi ps JOIN siswa sw ON sw.id = ps.siswa_id
      WHERE ps.sesi_id = :sesiId
      ORDER BY ps.poin DESC, sw.nama ASC`,
@@ -44,6 +44,8 @@ async function ambilPeserta(sesiId) {
     tim: item.tim,
     poin: Number(item.poin || 0),
     tereliminasi: Boolean(item.tereliminasi),
+    jumlahSalah: Number(item.jumlah_salah || 0),
+    sudahTebus: Boolean(item.sudah_tebus),
   }));
 }
 
@@ -70,13 +72,47 @@ async function siapkanPetak(sesiId) {
 
 async function ambilPetak(sesiId) {
   const [baris] = await db.execute(
-    `SELECT id, baris, kolom, nilai, tim_pemilik AS timPemilik
+    `SELECT id, baris, kolom, nilai, tim_pemilik AS timPemilik, poin_panen AS poinPanen
      FROM petak_sawah WHERE sesi_id = :sesiId ORDER BY baris, kolom`,
     { sesiId },
   );
   return baris;
 }
 
+const BIAYA_TEBUS = 1000;
+function batasSalahState(state) {
+  return state.sesi.mode === 'arena' ? Number(state.sesi.batas_salah ?? 3) : 0;
+}
+function hitungKapten(peserta) {
+  return Object.fromEntries(['A','B','C','D'].map((tim) => {
+    const anggota = peserta.filter((x) => x.tim === tim).sort((a,b) => a.siswaId - b.siswaId);
+    return [tim, (anggota.find((x) => !x.tereliminasi) || anggota[0])?.siswaId || null];
+  }));
+}
+async function klaimPetak(state, separuh) {
+  if (!state.petakDipilih) return;
+  await db.execute(
+    `UPDATE petak_sawah SET tim_pemilik = :tim, poin_panen = :nilai
+     WHERE sesi_id = :sesiId AND baris = :baris AND kolom = :kolom AND tim_pemilik IS NULL`,
+    { tim: state.timGiliran, nilai: separuh ? Math.ceil(state.petakDipilih.nilai / 2) : state.petakDipilih.nilai,
+      sesiId: state.sesi.id, baris: state.petakDipilih.baris, kolom: state.petakDipilih.kolom },
+  );
+}
+async function selesaiGiliranSawah(io, state) {
+  const urutan = ['A', 'B', 'C', 'D'];
+  state.timGiliran = urutan[(urutan.indexOf(state.timGiliran) + 1) % urutan.length];
+  state.petakDipilih = null;
+  state.pilihanHidupkan = null;
+  state.kapten = hitungKapten(await ambilPeserta(state.sesi.id));
+  io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
+    petak: await ambilPetak(state.sesi.id),
+    timGiliran: state.timGiliran,
+    fase: 'reveal',
+    kaptenId: state.kapten?.[state.timGiliran] || null,
+    batasSalah: batasSalahState(state),
+    biayaTebus: BIAYA_TEBUS,
+  });
+}
 function kirimSoal(io, state) {
   const soal = state.soal[state.indeks];
   state.fase = 'soal';
@@ -183,7 +219,7 @@ export function pasangRealtime(serverHttp) {
         if (soal.length === 0) return;
         await db.execute("UPDATE sesi SET status = 'berlangsung', mulai_at = NOW(), selesai_at = NULL WHERE id = :id", { id: sesi.id });
         await db.execute('DELETE FROM jawaban WHERE sesi_id = :id', { id: sesi.id });
-        await db.execute('UPDATE peserta_sesi SET poin = 0, tereliminasi = 0 WHERE sesi_id = :id', { id: sesi.id });
+        await db.execute('UPDATE peserta_sesi SET poin = 0, tereliminasi = 0, jumlah_salah = 0, sudah_tebus = 0 WHERE sesi_id = :id', { id: sesi.id });
         if (sesi.template === 'rebut_sawah') await siapkanPetak(sesi.id);
         const peserta = await ambilPeserta(sesi.id);
         const state = {
@@ -194,12 +230,18 @@ export function pasangRealtime(serverHttp) {
           jawaban: new Map(),
           totalPeserta: peserta.length,
           timGiliran: 'A',
-          kapten: Object.fromEntries(['A','B','C','D'].map((tim) => [tim, peserta.filter((x) => x.tim === tim).sort((a,b) => a.siswaId - b.siswaId)[0]?.siswaId || null])),
+          kapten: hitungKapten(peserta),
+          pilihanHidupkan: null,
         };
         permainan.set(sesi.id, state);
         await socket.join(namaRoom(sesi.id));
         socket.data.sesiId = sesi.id;
         io.to(namaRoom(sesi.id)).emit('leaderboard:update', peserta);
+        for (const [, sock] of io.sockets.sockets) {
+          if (sock.data.pengguna?.peran === 'siswa' && sock.data.sesiId === sesi.id) {
+            sock.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, sudahTebus: false, batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS });
+          }
+        }
         if (sesi.template === 'rebut_sawah') {
           state.fase = 'sawah-pilih';
           io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A', fase: 'pilih', kaptenId: state.kapten.A });
@@ -219,6 +261,8 @@ export function pasangRealtime(serverHttp) {
         const soal = state.soal[state.indeks];
         if (Number(payload.soalId) !== Number(soal.id)) return;
         if (state.jawaban.has(pengguna.sub)) return;
+        const [cek] = await db.execute('SELECT tereliminasi FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: state.sesi.id, siswaId: pengguna.sub });
+        if (cek[0]?.tereliminasi) return;
         state.jawaban.set(pengguna.sub, {
           opsiId: payload.opsiId ? Number(payload.opsiId) : null,
           opsi: payload.opsi || null,
@@ -274,6 +318,27 @@ export function pasangRealtime(serverHttp) {
           if (poin > 0) {
             await db.execute('UPDATE peserta_sesi SET poin = poin + :poin WHERE id = :id', { poin, id: item.id });
           }
+          const batas = batasSalahState(state);
+          let jumlahSalah = Number(item.jumlahSalah || 0);
+          let tereliminasi = Boolean(item.tereliminasi);
+          if (batas > 0 && !tereliminasi) {
+            let salahHitung = false;
+            if (state.sesi.template === 'rebut_sawah') {
+              if (item.tim === state.timGiliran) {
+                const suara = state.suaraTim.get(item.siswaId);
+                if (suara) salahHitung = Number(suara) !== Number(kunciOpsi?.id);
+                else if (soal.tipe === 'isian' && Number(item.siswaId) === Number(state.kapten?.[state.timGiliran])) salahHitung = !benar;
+              }
+            } else {
+              salahHitung = !benar;
+            }
+            if (salahHitung) {
+              jumlahSalah += 1;
+              tereliminasi = jumlahSalah >= batas;
+              await db.execute('UPDATE peserta_sesi SET jumlah_salah = :jumlahSalah, tereliminasi = :tereliminasi WHERE id = :id',
+                { jumlahSalah, tereliminasi: tereliminasi ? 1 : 0, id: item.id });
+            }
+          }
           hasilPerSiswa.set(item.siswaId, {
             benar,
             poin,
@@ -282,6 +347,11 @@ export function pasangRealtime(serverHttp) {
             pembahasan: pembahasanTampil,
             waktuDetik: jawaban ? Math.max(1, Math.round(jawaban.waktuMs / 1000)) : null,
             terjawab: Boolean(jawaban),
+            jumlahSalah,
+            batasSalah: batasSalahState(state),
+            tereliminasi,
+            sudahTebus: Boolean(item.sudahTebus),
+            biayaTebus: BIAYA_TEBUS,
           });
         }
 
@@ -308,21 +378,19 @@ export function pasangRealtime(serverHttp) {
         io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
         if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
           const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
-          if (adaBenar) {
-            await db.execute(
-              'UPDATE petak_sawah SET tim_pemilik = :tim WHERE sesi_id = :sesiId AND baris = :baris AND kolom = :kolom AND tim_pemilik IS NULL',
-              { tim: state.timGiliran, sesiId: state.sesi.id, baris: state.petakDipilih.baris, kolom: state.petakDipilih.kolom },
-            );
+          state.kapten = hitungKapten(await ambilPeserta(state.sesi.id));
+          const papanBaru = await ambilPeserta(state.sesi.id);
+          const temanMati = papanBaru.filter((item) => item.tim === state.timGiliran && item.tereliminasi);
+          const kaptenHidup = papanBaru.find((item) => Number(item.siswaId) === Number(state.kapten[state.timGiliran]) && !item.tereliminasi);
+          if (adaBenar && temanMati.length > 0 && kaptenHidup && batasSalahState(state) > 0) {
+            state.pilihanHidupkan = { tim: state.timGiliran, kaptenId: kaptenHidup.siswaId,
+              teman: temanMati.map((item) => ({ siswaId: item.siswaId, nama: item.nama })),
+              nilaiPetak: state.petakDipilih.nilai };
+            io.to(namaRoom(state.sesi.id)).emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
+          } else {
+            if (adaBenar) await klaimPetak(state, false);
+            await selesaiGiliranSawah(io, state);
           }
-          const urutan = ['A', 'B', 'C', 'D'];
-          state.timGiliran = urutan[(urutan.indexOf(state.timGiliran) + 1) % urutan.length];
-          state.petakDipilih = null;
-          io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
-            petak: await ambilPetak(state.sesi.id),
-            timGiliran: state.timGiliran,
-            fase: 'reveal',
-            kaptenId: state.kapten?.[state.timGiliran] || null,
-          });
         }
       } catch (error) {
         console.error('answer:reveal gagal', error.message);
@@ -334,6 +402,10 @@ export function pasangRealtime(serverHttp) {
         if (pengguna.peran !== 'smartboard') return;
         const state = permainan.get(socket.data.sesiId);
         if (!state) return;
+        if (state.pilihanHidupkan) {
+          io.to(namaRoom(state.sesi.id)).emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
+          return;
+        }
         state.indeks += 1;
         if (state.indeks >= state.soal.length) {
           state.fase = 'selesai';
@@ -370,7 +442,8 @@ export function pasangRealtime(serverHttp) {
         const state = permainan.get(socket.data.sesiId);
         if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'soal') return;
         if ((socket.data.tim || 'A') !== state.timGiliran || state.jawabanTimAkhir) return;
-        if (state.kapten?.[state.timGiliran] && Number(pengguna.sub) !== Number(state.kapten[state.timGiliran])) return;
+        const [cekVote] = await db.execute('SELECT tereliminasi FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: state.sesi.id, siswaId: pengguna.sub });
+        if (cekVote[0]?.tereliminasi) return;
         const opsiId = Number(payload.opsiId);
         if (!opsiId) return;
         state.suaraTim.set(pengguna.sub, opsiId);
@@ -425,11 +498,52 @@ export function pasangRealtime(serverHttp) {
         const bersebelahan = petak.some((item) => item.timPemilik === state.timGiliran
           && Math.abs(item.baris - baris) + Math.abs(item.kolom - kolom) === 1);
         if (!bersebelahan) return;
-        state.petakDipilih = { baris, kolom };
+        state.petakDipilih = { baris, kolom, nilai: Number(target.nilai) };
         kirimSoal(io, state);
       } catch (error) {
         console.error('sawah:pick gagal', error.message);
       }
+    });
+    socket.on('arena:tebus', async () => {
+      try {
+        if (pengguna.peran !== 'siswa') return;
+        const state = permainan.get(socket.data.sesiId);
+        if (!state || state.sesi.template === 'rebut_sawah' || batasSalahState(state) === 0) return;
+        const [rows] = await db.execute('SELECT * FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: state.sesi.id, siswaId: pengguna.sub });
+        const item = rows[0];
+        if (!item || !item.tereliminasi || item.sudah_tebus || Number(item.poin) < BIAYA_TEBUS) return;
+        await db.execute('UPDATE peserta_sesi SET poin = poin - :biaya, tereliminasi = 0, jumlah_salah = 0, sudah_tebus = 1 WHERE id = :id', { biaya: BIAYA_TEBUS, id: item.id });
+        socket.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, sudahTebus: true, totalPoin: Number(item.poin) - BIAYA_TEBUS, biayaTebus: BIAYA_TEBUS });
+        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', await ambilPeserta(state.sesi.id));
+      } catch (error) { console.error('arena:tebus gagal', error.message); }
+    });
+
+    socket.on('sawah:pilih-hadiah', async (payload = {}) => {
+      try {
+        if (pengguna.peran !== 'siswa') return;
+        const state = permainan.get(socket.data.sesiId);
+        if (!state?.pilihanHidupkan) return;
+        if (Number(pengguna.sub) !== Number(state.pilihanHidupkan.kaptenId)) return;
+        const hidupkanId = Number(payload.hidupkanSiswaId) || null;
+        const teman = state.pilihanHidupkan.teman.find((item) => Number(item.siswaId) === hidupkanId);
+        if (hidupkanId && !teman) return;
+        if (teman) {
+          await db.execute('UPDATE peserta_sesi SET tereliminasi = 0, jumlah_salah = 0 WHERE sesi_id = :sesiId AND siswa_id = :siswaId', { sesiId: state.sesi.id, siswaId: hidupkanId });
+          await klaimPetak(state, true);
+        } else {
+          await klaimPetak(state, false);
+        }
+        if (teman) {
+          for (const [, sock] of io.sockets.sockets) {
+            if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === hidupkanId && sock.data.sesiId === state.sesi.id) {
+              sock.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS });
+            }
+          }
+        }
+        io.to(namaRoom(state.sesi.id)).emit('sawah:hadiah-dipilih', { hidupkanSiswaId: hidupkanId, nama: teman?.nama || null, separuh: Boolean(teman) });
+        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', await ambilPeserta(state.sesi.id));
+        await selesaiGiliranSawah(io, state);
+      } catch (error) { console.error('sawah:pilih-hadiah gagal', error.message); }
     });
   });
 

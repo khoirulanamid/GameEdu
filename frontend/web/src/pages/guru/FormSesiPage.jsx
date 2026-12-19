@@ -46,6 +46,7 @@ export default function FormSesiPage() {
     kelasId: sesiLama?.kelasId || '',
     template: sesiLama?.template || 'speed_clash',
     mode: sesiLama?.mode || ambilPreferensiLokal().modeDefault || 'latihan',
+    batasSalah: sesiLama?.batasSalah ?? 3,
     status: sesiLama?.status || 'draf',
     jadwal: nilaiJadwal(sesiLama?.jadwal),
   });
@@ -93,6 +94,7 @@ export default function FormSesiPage() {
     const payload = {
       ...form,
       nama: form.nama.trim() || kuisTerpilih?.judul || 'Sesi game',
+      batasSalah: Number(form.batasSalah),
       kuisId: Number(form.kuisId),
       kelasId: Number(form.kelasId),
       status: sesiLama?.status === 'selesai' ? 'selesai' : form.jadwal ? 'terjadwal' : 'berlangsung',
@@ -220,6 +222,16 @@ export default function FormSesiPage() {
               Arena · eliminasi + revival
             </button>
           </div>
+          {form.mode === 'arena' && (
+            <label style={{ display: 'grid', gap: 6, marginTop: 14, maxWidth: 360 }}>
+              Tereliminasi sesudah salah berapa kali?
+              <select name="batasSalah" value={form.batasSalah} onChange={ubahField}>
+                <option value={0}>Tidak ada eliminasi</option>
+                {[1,2,3,4,5].map((n) => <option key={n} value={n}>Salah {n} kali</option>)}
+              </select>
+              <small>Sendiri: bisa tebus 1.000 poin sekali. Tim: teman dihidupkan tim, poin petak separuh.</small>
+            </label>
+          )}
         </section>
 
         {error && <div className="sesi-alert error" role="alert">{error}</div>}
