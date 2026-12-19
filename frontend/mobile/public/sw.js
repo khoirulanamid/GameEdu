@@ -1,4 +1,4 @@
-const CACHE = 'gameedu-siswa-v1';
+const CACHE = 'gameedu-siswa-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

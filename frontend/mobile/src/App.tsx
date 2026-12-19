@@ -72,6 +72,17 @@ export default function App() {
   const [modeDaftar, setModeDaftar] = useState(() => Boolean(new URLSearchParams(window.location.search).get('kelas')));
   const [namaDaftar, setNamaDaftar] = useState('');
   const [acaraPasang, setAcaraPasang] = useState<any>(null);
+  const [petunjukPasang, setPetunjukPasang] = useState(false);
+
+  async function pasangAplikasi() {
+    if (acaraPasang) {
+      acaraPasang.prompt();
+      await acaraPasang.userChoice;
+      setAcaraPasang(null);
+    } else {
+      setPetunjukPasang(true);
+    }
+  }
 
   useEffect(() => {
     const tangkap = (event: Event) => { event.preventDefault(); setAcaraPasang(event); };
@@ -482,10 +493,11 @@ export default function App() {
         <button type="button" className="login-ganti" onClick={() => { setModeDaftar((v) => !v); setError(''); }}>
           {modeDaftar ? 'Sudah terdaftar? Masuk di sini' : 'Siswa baru? Daftar gabung kelas'}
         </button>
-        {acaraPasang && (
-          <button type="button" className="login-ganti" onClick={async () => { acaraPasang.prompt(); await acaraPasang.userChoice; setAcaraPasang(null); }}>
-            Pasang aplikasi GameEdu di HP ini
-          </button>
+        <button type="button" className="login-ganti" onClick={pasangAplikasi}>
+          Pasang aplikasi GameEdu di HP ini
+        </button>
+        {petunjukPasang && (
+          <p className="petunjuk-pasang">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>
         )}
         <small>Main sambil mikir</small>
       </main>
@@ -1044,7 +1056,8 @@ export default function App() {
           </section>
         );
       })()}
-      {tab === 'profil' && <section className="panel profil"><div className="avatar besar">{inisial}</div><h2>{beranda.siswa.nama}</h2><p>{beranda.siswa.kelas} · NIS {beranda.siswa.nis} · Tim {NAMA_TIM[beranda.siswa.tim] || beranda.siswa.tim}</p><p>Poin sesi {beranda.statistik.poinSesi} · Akurasi {beranda.statistik.akurasiPersen}% · {beranda.statistik.totalLatihan} latihan selesai · rata-rata skor {beranda.statistik.rataRataSkor}</p><label>Nama panggilan di arena<input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder={namaDepan} maxLength={30} /></label>{acaraPasang && <button type="button" onClick={async () => { acaraPasang.prompt(); await acaraPasang.userChoice; setAcaraPasang(null); }}>Pasang aplikasi GameEdu</button>}
+      {tab === 'profil' && <section className="panel profil"><div className="avatar besar">{inisial}</div><h2>{beranda.siswa.nama}</h2><p>{beranda.siswa.kelas} · NIS {beranda.siswa.nis} · Tim {NAMA_TIM[beranda.siswa.tim] || beranda.siswa.tim}</p><p>Poin sesi {beranda.statistik.poinSesi} · Akurasi {beranda.statistik.akurasiPersen}% · {beranda.statistik.totalLatihan} latihan selesai · rata-rata skor {beranda.statistik.rataRataSkor}</p><label>Nama panggilan di arena<input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder={namaDepan} maxLength={30} /></label>{<button type="button" onClick={pasangAplikasi}>Pasang aplikasi GameEdu</button>}
+        {petunjukPasang && <p className="petunjuk-pasang">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>}
         <button type="button" onClick={() => { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('gameedu-sesi-masuk'); setSesiMasuk(null); setToken(''); setBeranda(null); }}>Keluar</button></section>}
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}
 
