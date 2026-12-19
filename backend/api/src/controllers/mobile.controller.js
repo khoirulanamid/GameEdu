@@ -28,6 +28,7 @@ function formatSiswa(siswa) {
     kelasId: siswa.kelas_id,
     kelas: siswa.nama_kelas,
     tim: siswa.tim_default || 'A',
+    fotoProfil: siswa.foto_profil || null,
   };
 }
 
@@ -523,6 +524,20 @@ export async function peringkat(req, res, next) {
       },
       pesan: 'Peringkat berhasil diambil',
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function ubahFoto(req, res, next) {
+  try {
+    const siswa = await wajibSiswa(req.siswa.id);
+    const foto = String(req.body?.fotoProfil || '');
+    if (!/^data:image\/(png|jpeg|webp);base64,/.test(foto) || foto.length > 1400000) {
+      throw new HttpError(400, 'Foto harus gambar PNG, JPG, atau WebP maksimal 1 MB');
+    }
+    await Mobile.ubahFotoSiswa(siswa.id, foto);
+    return res.json({ data: { fotoProfil: foto }, pesan: 'Foto profil berhasil diganti' });
   } catch (error) {
     return next(error);
   }

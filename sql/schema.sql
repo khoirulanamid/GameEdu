@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS siswa (
   nama VARCHAR(100) NOT NULL,
   nis VARCHAR(20) NOT NULL,
   tim_default CHAR(1) NOT NULL DEFAULT 'A',
+  foto_profil MEDIUMTEXT NULL,
   login_terakhir DATETIME NULL,
   CONSTRAINT uq_siswa_kelas_nis UNIQUE (kelas_id, nis),
   CONSTRAINT chk_siswa_tim_default CHECK (tim_default IN ('A', 'B', 'C', 'D')),

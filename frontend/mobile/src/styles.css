@@ -230,3 +230,19 @@
 .notif-daftar{display:grid;gap:8px;max-height:216px;overflow-y:auto}
 .notif-item{display:grid;gap:2px;text-align:left;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:64px}
 .notif-item small{color:#64748b}
+
+.avatar.foto{object-fit:cover}
+.panel.profil{gap:14px}
+.panel.profil h2{margin:0}
+.profil-sub{margin:0;color:#64748b}
+.profil-ganti-foto{display:inline-block;margin:0 auto;border:1px solid #cbd5e1;border-radius:999px;padding:8px 18px;font-weight:700;color:#2f63ed;cursor:pointer;background:#eff6ff}
+.profil-pesan-foto{margin:0;color:#0d9488;font-weight:700}
+.profil-statistik{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profil-statistik div{background:#f4f7ff;border-radius:14px;padding:12px;display:grid;gap:2px}
+.profil-statistik b{font-size:1.25rem}
+.profil-statistik small{color:#64748b}
+.profil-panggilan{display:grid;gap:8px;text-align:left;font-weight:700}
+.profil-panggilan input{width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px 16px;font:inherit;background:#f8fafc;outline:none}
+.profil-panggilan input:focus{border-color:#2f63ed;background:#fff;box-shadow:0 0 0 4px rgba(47,99,237,.15)}
+.panel.profil button.profil-pasang{background:#2f63ed;color:#fff;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;cursor:pointer}
+.panel.profil button.profil-keluar{background:#fff;color:#dc2626;border:1.5px solid #fecaca;border-radius:14px;padding:15px;font:inherit;font-weight:800;cursor:pointer}

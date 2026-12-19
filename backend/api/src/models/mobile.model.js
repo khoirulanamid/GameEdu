@@ -8,6 +8,7 @@ export async function cariSiswaDariKodeKelasDanNis(kodeKelas, nis) {
        sw.nama,
        sw.nis,
        sw.tim_default,
+       sw.foto_profil,
        sw.login_terakhir,
        k.nama AS nama_kelas,
        k.tahun_ajaran,
@@ -34,6 +35,7 @@ export async function cariSiswaDariId(siswaId) {
        sw.nama,
        sw.nis,
        sw.tim_default,
+       sw.foto_profil,
        sw.login_terakhir,
        k.nama AS nama_kelas,
        k.tahun_ajaran,
@@ -481,6 +483,7 @@ export async function peringkatKelas({ kelasId, periode }) {
        sw.nama,
        sw.nis,
        sw.tim_default,
+       sw.foto_profil,
        COALESCE(ps_agg.poin_sesi, 0) AS poin_sesi,
        COALESCE(lt_agg.poin_latihan, 0) AS poin_latihan,
        (COALESCE(ps_agg.poin_sesi, 0) + COALESCE(lt_agg.poin_latihan, 0)) AS total_poin
@@ -572,4 +575,8 @@ export async function buatSiswaBaru(kelasId, nama, nis, tim) {
     { kelasId, nama, nis, tim },
   );
   return hasil.insertId;
+}
+
+export async function ubahFotoSiswa(siswaId, fotoProfil) {
+  await db.execute('UPDATE siswa SET foto_profil = :fotoProfil WHERE id = :siswaId', { siswaId, fotoProfil });
 }

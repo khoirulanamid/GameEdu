@@ -9,6 +9,7 @@ import {
   masuk,
   mulaiLatihan,
   peringkat,
+  ubahFoto,
 } from '../controllers/mobile.controller.js';
 import { authSiswa } from '../middleware/authSiswa.js';
 
@@ -19,6 +20,7 @@ router.post('/daftar', daftar);
 
 router.use(authSiswa);
 router.get('/beranda', beranda);
+router.put('/foto', ubahFoto);
 router.post('/sesi/gabung', gabungSesi);
 router.get('/latihan', daftarLatihan);
 router.post('/latihan/:kuisId/mulai', mulaiLatihan);

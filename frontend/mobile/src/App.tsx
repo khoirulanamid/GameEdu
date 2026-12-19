@@ -5,7 +5,7 @@ import './styles.css';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 const TOKEN_KEY = 'dolan-token-siswa';
 
-type Siswa = { id: number; nama: string; nis: string; kelas: string; tim: string };
+type Siswa = { id: number; nama: string; nis: string; kelas: string; tim: string; fotoProfil?: string | null };
 type Sesi = { id: number; nama: string; template: string; kodeRoom: string; status: string; judulKuis: string; mapel: string };
 type Latihan = { id: number; judul: string; mapel: string; bab?: string; jumlahSoal: number; skorTerakhir: number | null; bloomAwal?: string; bloomAkhir?: string; kesulitan?: string; progresTerjawab?: number };
 type SoalLatihan = { id: number; nomor: number; tipe: string; teks: string; bloom: string; kesulitan: string; durasiDetik: number; petunjuk?: string | null; opsi: { id: number; huruf: string; teks: string }[] };
@@ -240,6 +240,28 @@ export default function App() {
 
   const saya = useMemo(() => peringkat.find((item) => item.adalahSaya), [peringkat]);
   const sesiAktif = beranda?.sesiBerlangsung.find((item) => item.status === 'berlangsung') || beranda?.sesiBerlangsung[0];
+
+  const [pesanFoto, setPesanFoto] = useState('');
+
+  async function gantiFoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const berkas = event.target.files?.[0];
+    event.target.value = '';
+    if (!berkas) return;
+    if (berkas.size > 1024 * 1024) { setPesanFoto('Foto maksimal 1 MB.'); return; }
+    const fotoProfil = await new Promise<string>((resolve, reject) => {
+      const pembaca = new FileReader();
+      pembaca.onload = () => resolve(String(pembaca.result || ''));
+      pembaca.onerror = reject;
+      pembaca.readAsDataURL(berkas);
+    });
+    try {
+      await api('/mobile/foto', token, { method: 'PUT', body: JSON.stringify({ fotoProfil }) });
+      setBeranda((prev) => prev ? { ...prev, siswa: { ...prev.siswa, fotoProfil } } : prev);
+      setPesanFoto('Foto berhasil diganti.');
+    } catch (err) {
+      setPesanFoto(err instanceof Error ? err.message : 'Gagal mengganti foto');
+    }
+  }
 
   async function masuk(event: FormEvent) {
     event.preventDefault();
@@ -882,7 +904,7 @@ export default function App() {
   return (
     <main className="mobile">
       {tab === 'beranda' && <header className="profil-atas">
-        <div className="avatar">{inisial}</div>
+        {beranda.siswa.fotoProfil ? <img className="avatar foto" src={beranda.siswa.fotoProfil} alt="" /> : <div className="avatar">{inisial}</div>}
         <div><small>{beranda.siswa.kelas}</small><h1>Hai, {namaDepan}</h1></div>
         <button className="notif" type="button" aria-label="Notifikasi" onClick={() => setTampilNotif(!tampilNotif)}>♢{sesiAktif && <i />}</button>
       </header>}
@@ -1063,9 +1085,33 @@ export default function App() {
           </section>
         );
       })()}
-      {tab === 'profil' && <section className="panel profil"><div className="avatar besar">{inisial}</div><h2>{beranda.siswa.nama}</h2><p>{beranda.siswa.kelas} · NIS {beranda.siswa.nis} · Tim {NAMA_TIM[beranda.siswa.tim] || beranda.siswa.tim}</p><p>Poin sesi {beranda.statistik.poinSesi} · Akurasi {beranda.statistik.akurasiPersen}% · {beranda.statistik.totalLatihan} latihan selesai · rata-rata skor {beranda.statistik.rataRataSkor}</p><label>Nama panggilan di arena<input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder={namaDepan} maxLength={30} /></label>{<button type="button" onClick={pasangAplikasi}>Pasang aplikasi GameEdu</button>}
-        {petunjukPasang && <p className="petunjuk-pasang">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>}
-        <button type="button" onClick={() => { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('gameedu-sesi-masuk'); setSesiMasuk(null); setToken(''); setBeranda(null); }}>Keluar</button></section>}
+      {tab === 'profil' && (
+        <section className="panel profil">
+          {beranda.siswa.fotoProfil
+            ? <img className="avatar besar foto" src={beranda.siswa.fotoProfil} alt="" />
+            : <div className="avatar besar">{inisial}</div>}
+          <label className="profil-ganti-foto">
+            Ganti foto
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={gantiFoto} hidden />
+          </label>
+          {pesanFoto && <p className="profil-pesan-foto">{pesanFoto}</p>}
+          <h2>{beranda.siswa.nama}</h2>
+          <p className="profil-sub">{beranda.siswa.kelas} · NIS {beranda.siswa.nis} · Tim {NAMA_TIM[beranda.siswa.tim] || beranda.siswa.tim}</p>
+          <div className="profil-statistik">
+            <div><b>{beranda.statistik.poinSesi}</b><small>Poin sesi</small></div>
+            <div><b>{beranda.statistik.akurasiPersen}%</b><small>Akurasi</small></div>
+            <div><b>{beranda.statistik.totalLatihan}</b><small>Latihan selesai</small></div>
+            <div><b>{beranda.statistik.rataRataSkor}</b><small>Rata-rata skor</small></div>
+          </div>
+          <label className="profil-panggilan">
+            <span>Nama panggilan di arena</span>
+            <input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder={namaDepan} maxLength={30} />
+          </label>
+          <button type="button" className="profil-pasang" onClick={pasangAplikasi}>Pasang aplikasi GameEdu</button>
+          {petunjukPasang && <p className="petunjuk-pasang">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>}
+          <button type="button" className="profil-keluar" onClick={() => { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('gameedu-sesi-masuk'); setSesiMasuk(null); setToken(''); setBeranda(null); }}>Keluar</button>
+        </section>
+      )}
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}
 
       <nav className="bawah">
