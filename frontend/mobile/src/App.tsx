@@ -583,7 +583,7 @@ export default function App() {
         {soalArena.opsi.length > 0 ? (
           <div className="arena-opsi-grid">
             {soalArena.opsi.map((opsi, index) => (
-              <button key={opsi.id} type="button" disabled={jawabanTerkirim} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : ''}`} onClick={() => kirimJawabanArena(opsi.id)}>
+              <button key={opsi.id} type="button" disabled={jawabanTerkirim} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : jawabanTerkirim ? 'redup' : ''}`} onClick={() => kirimJawabanArena(opsi.id)}>
                 <span>{opsi.huruf}</span><strong>{opsi.teks}</strong>
               </button>
             ))}
@@ -595,7 +595,7 @@ export default function App() {
           </>
         )}
         {jawabanTerkirim ? (
-          <p className="arena-soal-catatan">Jawaban terkirim. Tunggu guru membuka kunci jawaban.</p>
+          <p className="arena-soal-catatan terkunci">{pilihanArena ? `Jawaban ${soalArena.opsi.find((opsi) => opsi.id === pilihanArena)?.huruf || ''} terkunci. Tunggu jawaban dibuka.` : 'Jawaban terkunci. Tunggu jawaban dibuka.'}</p>
         ) : soalArena.opsi.length > 0 ? (
           <p className="arena-soal-catatan">Ketuk satu jawaban. Jawaban tercepat yang benar dapat poin lebih besar.</p>
         ) : null}
