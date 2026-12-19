@@ -163,8 +163,8 @@
 .peringkat-inisial.tim-a{background:#a5b4fc;color:#1e1b4b}.peringkat-inisial.tim-b{background:#fdba74;color:#431407}.peringkat-inisial.tim-c{background:#5eead4;color:#042f2e}.peringkat-inisial.tim-d{background:#f9a8d4;color:#500724}
 .peringkat-daftar strong{flex:1;min-width:0}
 .peringkat-daftar strong small{display:block;color:#64748b;font-weight:500;margin-top:2px}
-.peringkat-saya{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(390px,calc(100% - 40px));z-index:5;display:flex;align-items:center;gap:12px;background:#172554;color:white;border-radius:16px;padding:16px;box-shadow:0 14px 30px rgba(23,37,84,.28)}
-.peringkat-saya span{flex:1;font-size:.92rem}
+.peringkat-saya{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(390px,calc(100% - 40px));z-index:5;display:flex;align-items:center;gap:10px;background:#172554;color:white;border-radius:14px;padding:11px 16px;box-shadow:0 14px 30px rgba(23,37,84,.28)}
+.peringkat-saya span{flex:1;font-size:.88rem;line-height:1.35}
 
 .peringkat-tim{display:grid!important;gap:10px}
 .peringkat-tim.saya{outline:2px solid #2f63ed}
