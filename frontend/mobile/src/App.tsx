@@ -905,7 +905,7 @@ export default function App() {
     <main className="mobile">
       {tab === 'beranda' && <header className="profil-atas">
         {beranda.siswa.fotoProfil ? <img className="avatar foto" src={beranda.siswa.fotoProfil} alt="" /> : <div className="avatar">{inisial}</div>}
-        <div><small>{beranda.siswa.kelas}</small><h1>Hai, {namaDepan}</h1></div>
+        <div><small>{beranda.siswa.kelas}</small><h1>Hai, {namaPanggilan || namaDepan}</h1></div>
         <button className="notif" type="button" aria-label="Notifikasi" onClick={() => setTampilNotif(!tampilNotif)}>♢{sesiAktif && <i />}</button>
       </header>}
 
