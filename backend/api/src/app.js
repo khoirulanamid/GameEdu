@@ -49,7 +49,7 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', (req, res) => {
-  res.json({ data: { status: 'ok' }, pesan: 'API DOLAN berjalan' });
+  res.json({ data: { status: 'ok' }, pesan: 'API GameEdu berjalan' });
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/admin/guru', adminGuruRoutes);

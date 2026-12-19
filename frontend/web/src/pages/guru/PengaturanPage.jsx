@@ -394,7 +394,7 @@ export default function PengaturanPage() {
                 <button type="button" className="btn-secondary btn-sm-form" onClick={() => fotoInputRef.current?.click()}>Ganti foto</button>
                 <div>
                   <div style={{ fontWeight: 700 }}>
-                    {profil.nama || 'Pengguna DOLAN'}
+                    {profil.nama || 'Pengguna GameEdu'}
                   </div>
                   <div style={{ fontSize: '0.88rem', opacity: 0.75 }}>
                     {profil.email || '-'}
