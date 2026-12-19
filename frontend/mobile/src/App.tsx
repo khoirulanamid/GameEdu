@@ -13,7 +13,7 @@ type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: st
 type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean; tim?: string; namaTim?: string };
 type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number; menangSesi?: number; adalahTimSaya?: boolean };
-type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
+type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number; template?: string; timGiliran?: string | null; petakDipilih?: { baris: number; kolom: number } | null };
 type PetakSawah = { id: number; baris: number; kolom: number; nilai: number; timPemilik: string | null };
 const NAMA_TIM: Record<string, string> = { A: 'Komering', B: 'Ogan', C: 'Lematang', D: 'Musi' };
 const WARNA_TIM: Record<string, { bg: string; fg: string }> = {
@@ -88,6 +88,9 @@ export default function App() {
   const [petakSawah, setPetakSawah] = useState<PetakSawah[]>([]);
   const [timGiliran, setTimGiliran] = useState('A');
   const [petakPilihan, setPetakPilihan] = useState<PetakSawah | null>(null);
+  const [suaraTim, setSuaraTim] = useState<Record<string, number>>({});
+  const [pilihanSuara, setPilihanSuara] = useState<number | null>(null);
+  const [jawabanTimAkhir, setJawabanTimAkhir] = useState<number | null>(null);
   const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
@@ -152,6 +155,10 @@ export default function App() {
       setHasilArena(null);
       setPermainanSelesai(null);
       setSisaDetikArena(Number(soal.durasiDetik || 30));
+      setSuaraTim({});
+      setPilihanSuara(null);
+      setJawabanTimAkhir(null);
+      if (soal.timGiliran) setTimGiliran(soal.timGiliran);
       mulaiSoalRef.current = Date.now();
     });
     socket.on('answer:result', (hasil: HasilArena) => {
@@ -166,6 +173,8 @@ export default function App() {
       setSoalArena(null);
       setHasilArena(null);
     });
+    socket.on('sawah:suara', (data: { hitung: Record<string, number> }) => setSuaraTim(data.hitung || {}));
+    socket.on('sawah:final', (data: { opsiId: number }) => { setJawabanTimAkhir(data.opsiId); setJawabanTerkirim(true); });
     socket.on('game:end', (hasil: { juara?: string }) => setPermainanSelesai(hasil || {}));
     return () => { socket.disconnect(); socketRef.current = null; };
   }, [sesiMasuk, token, namaPanggilan]);
@@ -612,6 +621,49 @@ export default function App() {
         >
           {giliranSaya ? (petakPilihan ? `Tanam di petak ${petakPilihan.nilai} poin` : 'Pilih petak dulu') : `Giliran Tim ${NAMA_TIM[timGiliran]}`}
         </button>
+      </main>
+    );
+  }
+
+  if (sesiMasuk && soalArena && !hasilArena && soalArena.template === 'rebut_sawah') {
+    const timSaya = beranda.siswa.tim || 'A';
+    const timSoal = soalArena.timGiliran || timGiliran;
+    const anggotaTim = timSaya === timSoal;
+    const petak = petakSawah.find((item) => item.baris === soalArena.petakDipilih?.baris && item.kolom === soalArena.petakDipilih?.kolom);
+    const suaraTerbanyak = Math.max(0, ...Object.values(suaraTim));
+    return (
+      <main className="room arena-soal sawah-diskusi">
+        <div className="arena-soal-atas">
+          <span>Tim {NAMA_TIM[timSoal]}{soalArena.petakDipilih ? ` · petak ${soalArena.petakDipilih.baris + 1}·${soalArena.petakDipilih.kolom + 1}` : ''}{petak ? ` · ${petak.nilai} poin` : ''}</span>
+          <strong>{sisaDetikArena} dtk</strong>
+        </div>
+        <section className="arena-soal-kartu"><h1>{soalArena.teks}</h1></section>
+        <p className="sawah-diskusi-petunjuk">{anggotaTim ? 'Pilih jawabanmu. Suara tim terlihat oleh semua anggota.' : `Tim ${NAMA_TIM[timSoal]} sedang berdiskusi. Tunggu giliran timmu.`}</p>
+        <div className="sawah-diskusi-opsi">
+          {soalArena.opsi.map((opsi, index) => {
+            const suara = suaraTim[String(opsi.id)] || 0;
+            const saran = suara > 0 && suara === suaraTerbanyak;
+            return (
+              <button
+                key={opsi.id}
+                type="button"
+                disabled={!anggotaTim || Boolean(jawabanTimAkhir)}
+                className={`warna-${index % 4} ${pilihanSuara === opsi.id || jawabanTimAkhir === opsi.id ? 'dipilih' : ''} ${saran && !jawabanTimAkhir ? 'saran' : ''}`}
+                onClick={() => { setPilihanSuara(opsi.id); socketRef.current?.emit('sawah:vote', { opsiId: opsi.id }); }}
+              >
+                <span>{opsi.huruf}</span><strong>{opsi.teks}</strong><small>{suara} suara</small>
+              </button>
+            );
+          })}
+        </div>
+        <section className="sawah-diskusi-catatan">
+          <p>{jawabanTimAkhir ? 'Jawaban akhir tim terkirim. Tunggu guru membuka kunci jawaban.' : 'Kapten mengirim jawaban akhir tim. Jawaban dengan suara terbanyak ditandai sebagai saran.'}</p>
+        </section>
+        {anggotaTim && !jawabanTimAkhir && (
+          <button type="button" className="sawah-diskusi-kirim" disabled={!pilihanSuara} onClick={() => pilihanSuara && socketRef.current?.emit('sawah:final', { opsiId: pilihanSuara })}>
+            Kirim jawaban tim (kapten)
+          </button>
+        )}
       </main>
     );
   }

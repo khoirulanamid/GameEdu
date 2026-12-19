@@ -83,6 +83,8 @@ function kirimSoal(io, state) {
   state.fase = 'soal';
   state.jawaban = new Map();
   state.mulaiSoalAt = Date.now();
+  state.suaraTim = new Map();
+  state.jawabanTimAkhir = null;
   io.to(namaRoom(state.sesi.id)).emit('question:show', {
     soalId: soal.id,
     nomor: state.indeks + 1,
@@ -91,6 +93,9 @@ function kirimSoal(io, state) {
     tipe: soal.tipe,
     opsi: soal.opsi,
     durasiDetik: Number(soal.durasiDetik || 30),
+    template: state.sesi.template,
+    timGiliran: state.timGiliran || null,
+    petakDipilih: state.petakDipilih || null,
   });
   io.to(namaRoom(state.sesi.id)).emit('answer:count', { sudah: 0, total: state.totalPeserta });
 }
@@ -340,6 +345,48 @@ export function pasangRealtime(serverHttp) {
         }
       } catch (error) {
         console.error('question:next gagal', error.message);
+      }
+    });
+
+    socket.on('sawah:vote', async (payload = {}) => {
+      try {
+        if (pengguna.peran !== 'siswa') return;
+        const state = permainan.get(socket.data.sesiId);
+        if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'soal') return;
+        if ((socket.data.tim || 'A') !== state.timGiliran || state.jawabanTimAkhir) return;
+        const opsiId = Number(payload.opsiId);
+        if (!opsiId) return;
+        state.suaraTim.set(pengguna.sub, opsiId);
+        const hitung = {};
+        for (const pilihan of state.suaraTim.values()) hitung[pilihan] = (hitung[pilihan] || 0) + 1;
+        io.to(namaRoom(state.sesi.id)).emit('sawah:suara', { hitung, totalSuara: state.suaraTim.size });
+      } catch (error) {
+        console.error('sawah:vote gagal', error.message);
+      }
+    });
+
+    socket.on('sawah:final', async (payload = {}) => {
+      try {
+        if (pengguna.peran !== 'siswa') return;
+        const state = permainan.get(socket.data.sesiId);
+        if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'soal') return;
+        if ((socket.data.tim || 'A') !== state.timGiliran || state.jawabanTimAkhir) return;
+        const opsiId = Number(payload.opsiId);
+        if (!opsiId) return;
+        state.jawabanTimAkhir = opsiId;
+        const peserta = await ambilPeserta(state.sesi.id);
+        for (const item of peserta.filter((x) => x.tim === state.timGiliran)) {
+          state.jawaban.set(item.siswaId, {
+            opsiId,
+            opsi: null,
+            isian: null,
+            waktuMs: Math.max(0, Math.min(Date.now() - state.mulaiSoalAt, Number(state.soal[state.indeks].durasiDetik || 30) * 1000)),
+          });
+        }
+        io.to(namaRoom(state.sesi.id)).emit('sawah:final', { opsiId });
+        io.to(namaRoom(state.sesi.id)).emit('answer:count', { sudah: state.jawaban.size, total: state.totalPeserta });
+      } catch (error) {
+        console.error('sawah:final gagal', error.message);
       }
     });
 

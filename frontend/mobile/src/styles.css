@@ -196,3 +196,18 @@
 .sawah-mobile-lumbung{font-size:1.5rem;line-height:1}
 .sawah-mobile-tombol{margin-top:auto;border:0;border-radius:16px;background:#14532d;color:white;padding:18px;font-size:1.05rem;font-weight:900}
 .sawah-mobile-tombol:disabled{opacity:.65}
+
+.sawah-diskusi-petunjuk{color:#c7d2fe;margin:0 0 16px!important;font-size:.92rem}
+.sawah-diskusi-opsi{display:grid;gap:12px}
+.sawah-diskusi-opsi button{border:0;border-radius:16px;padding:17px;display:flex;align-items:center;gap:14px;text-align:left;color:#111827}
+.sawah-diskusi-opsi button span{width:38px;height:38px;border-radius:10px;background:rgba(17,24,39,.14);display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.sawah-diskusi-opsi button strong{flex:1;font-size:1.1rem}
+.sawah-diskusi-opsi button small{font-weight:800}
+.sawah-diskusi-opsi .warna-0{background:#a5b4fc}.sawah-diskusi-opsi .warna-1{background:#fdba74}.sawah-diskusi-opsi .warna-2{background:#5eead4}.sawah-diskusi-opsi .warna-3{background:#f9a8d4}
+.sawah-diskusi-opsi button.saran{outline:3px solid white}
+.sawah-diskusi-opsi button.dipilih{outline:4px solid white;box-shadow:0 0 0 4px #f97316}
+.sawah-diskusi-opsi button:disabled{opacity:.85}
+.sawah-diskusi-catatan{margin-top:auto;background:#17164a;border:1px solid #312e81;border-radius:16px;padding:17px}
+.sawah-diskusi-catatan p{margin:0!important;color:#e0e7ff!important;line-height:1.55}
+.sawah-diskusi-kirim{margin-top:14px;border:0;border-radius:16px;background:#f97316;color:#1c1005;padding:18px;font-size:1.05rem;font-weight:900}
+.sawah-diskusi-kirim:disabled{opacity:.55}
