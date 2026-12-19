@@ -50,7 +50,7 @@ function Splash() {
       <p>Digital Olah Logika<br />Ajar Nusantara</p>
       <span className="slogan">Main sambil mikir</span>
       <div className="loading"><i /></div>
-      <div className="unuha">Logo<br />UNUHA</div>
+      <img className="unuha" src="/logo-unuha.png" alt="Logo Universitas Nurul Huda" />
       <small>Dikembangkan oleh</small>
       <strong>Pendidikan Teknologi Informasi<br />Universitas Nurul Huda</strong>
     </main>
