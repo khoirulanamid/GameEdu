@@ -809,13 +809,18 @@ export default function App() {
                     <small>{item.jumlahSiswa} anggota{item.menangSesi ? ` · menang ${item.menangSesi} sesi` : ''}</small>
                   </article>
                 ))}
-                {saya && (
-                  <div className="peringkat-saya">
-                    <strong>#{saya.peringkat}</strong>
-                    <span>{saya.peringkat === 1 ? 'Kamu peringkat 1. Pertahankan!' : `Kamu · ${poinNaik} poin lagi untuk naik ke #${saya.peringkat - 1}`}</span>
-                    <b>{saya.totalPoin}</b>
-                  </div>
-                )}
+                {(() => {
+                  const timSaya = peringkatTim.find((item) => item.adalahTimSaya);
+                  if (!timSaya) return null;
+                  const poinNaikTim = timSaya.peringkat > 1 ? Math.max(0, (peringkatTim[timSaya.peringkat - 2]?.totalPoin ?? timSaya.totalPoin) - timSaya.totalPoin + 1) : 0;
+                  return (
+                    <div className="peringkat-saya">
+                      <strong>#{timSaya.peringkat}</strong>
+                      <span>{timSaya.peringkat === 1 ? `Tim ${timSaya.namaTim} peringkat 1. Pertahankan!` : `Tim ${timSaya.namaTim} · ${poinNaikTim} poin lagi untuk naik ke #${timSaya.peringkat - 1}`}</span>
+                      <b>{timSaya.totalPoin}</b>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </section>
