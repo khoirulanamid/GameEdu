@@ -526,6 +526,17 @@ export default function App() {
         {petunjukPasang && (
           <p className="petunjuk-pasang">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>
         )}
+                {tampilPopupPasang && acaraPasang && (
+          <div className="popup-pasang" role="dialog" aria-label="Pasang aplikasi GameEdu">
+            <img src="/icon-192.png" alt="" />
+            <div>
+              <strong>Pasang GameEdu</strong>
+              <small>Buka lebih cepat dari layar utama HP</small>
+            </div>
+            <button type="button" className="popup-pasang-utama" onClick={async () => { setTampilPopupPasang(false); await pasangAplikasi(); }}>Pasang</button>
+            <button type="button" className="popup-pasang-tutup" aria-label="Tutup" onClick={() => { localStorage.setItem('gameedu-popup-pasang-ditutup', '1'); setTampilPopupPasang(false); }}>×</button>
+          </div>
+        )}
         <small>Main sambil mikir</small>
       </main>
     );
