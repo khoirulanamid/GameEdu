@@ -132,3 +132,36 @@
 .arena-opsi-grid button:disabled{opacity:.8}
 .arena-soal-catatan{margin:22px 0 0!important;text-align:center;font-size:.92rem}
 .arena-soal-catatan.terkunci{color:#fdba74;font-weight:700}
+
+.peringkat-layar{display:grid;gap:14px}
+.peringkat-judul{display:flex;align-items:baseline;justify-content:space-between}
+.peringkat-judul h2{margin:0;font-size:1.5rem}
+.peringkat-judul span{color:#64748b;font-size:.9rem}
+.peringkat-mode{display:grid;grid-template-columns:1fr 1fr;background:#e2e8f0;border-radius:14px;padding:4px}
+.peringkat-mode button{border:0;background:transparent;border-radius:11px;padding:11px;font-weight:700;color:#475569}
+.peringkat-mode button.aktif{background:white;color:#172554;box-shadow:0 2px 8px rgba(23,37,84,.12)}
+.peringkat-periode{display:flex;gap:10px}
+.peringkat-periode button{border:1px solid #cbd5e1;background:white;border-radius:999px;padding:9px 16px;font-weight:700;color:#475569}
+.peringkat-periode button.aktif{background:#172554;border-color:#172554;color:white}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:10px;margin-top:8px}
+.podium-item{display:grid;justify-items:center;gap:5px;text-align:center}
+.podium-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#172554}
+.podium-item.juara-1 .podium-avatar{width:72px;height:72px;font-size:1.25rem}
+.podium-avatar.tosca{background:#5eead4}.podium-avatar.oranye{background:#fdba74}.podium-avatar.ungu{background:#a5b4fc}.podium-avatar.pink{background:#f9a8d4}
+.podium-avatar.saya{outline:3px solid #2f63ed}
+.podium-item strong{font-size:.95rem}
+.podium-item small{color:#64748b}
+.podium-blok{width:100%;border-radius:14px 14px 0 0;background:#dbe4f5;display:grid;place-items:center;font-weight:900;font-size:1.2rem;color:#334155}
+.podium-item.juara-1 .podium-blok{height:92px;background:#2f63ed;color:white}
+.podium-item.juara-2 .podium-blok{height:64px}
+.podium-item.juara-3 .podium-blok{height:52px}
+.peringkat-daftar{display:grid;gap:10px}
+.peringkat-daftar article{display:flex;align-items:center;gap:12px;background:white;border-radius:16px;padding:14px 16px}
+.peringkat-daftar article.saya{outline:2px solid #2f63ed}
+.peringkat-nomor{color:#64748b;font-weight:800;width:22px;text-align:center}
+.peringkat-inisial{width:42px;height:42px;border-radius:50%;background:#eef2ff;color:#3730a3;display:grid;place-items:center;font-weight:900;font-size:.85rem;flex:0 0 auto}
+.peringkat-inisial.tim-a{background:#a5b4fc;color:#1e1b4b}.peringkat-inisial.tim-b{background:#fdba74;color:#431407}.peringkat-inisial.tim-c{background:#5eead4;color:#042f2e}.peringkat-inisial.tim-d{background:#f9a8d4;color:#500724}
+.peringkat-daftar strong{flex:1;min-width:0}
+.peringkat-daftar strong small{display:block;color:#64748b;font-weight:500;margin-top:2px}
+.peringkat-saya{position:sticky;bottom:92px;display:flex;align-items:center;gap:12px;background:#172554;color:white;border-radius:16px;padding:16px}
+.peringkat-saya span{flex:1;font-size:.92rem}

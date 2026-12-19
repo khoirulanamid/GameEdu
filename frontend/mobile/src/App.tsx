@@ -11,7 +11,8 @@ type Latihan = { id: number; judul: string; mapel: string; bab?: string; jumlahS
 type SoalLatihan = { id: number; nomor: number; tipe: string; teks: string; bloom: string; kesulitan: string; durasiDetik: number; opsi: { id: number; huruf: string; teks: string }[] };
 type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: string; teks: string } | null; pembahasan?: string };
 type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
-type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean };
+type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean; tim?: string; namaTim?: string };
+type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number };
 type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
 type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null };
 type Beranda = {
@@ -56,6 +57,9 @@ export default function App() {
   const [beranda, setBeranda] = useState<Beranda | null>(null);
   const [latihan, setLatihan] = useState<Latihan[]>([]);
   const [peringkat, setPeringkat] = useState<Peringkat[]>([]);
+  const [peringkatTim, setPeringkatTim] = useState<PeringkatTim[]>([]);
+  const [modePeringkat, setModePeringkat] = useState<'siswa' | 'tim'>('siswa');
+  const [periodePeringkat, setPeriodePeringkat] = useState<'minggu' | 'bulan'>('minggu');
   const [tab, setTab] = useState<'beranda' | 'latihan' | 'peringkat' | 'profil'>('beranda');
   const [error, setError] = useState('');
   const [kodeKelas, setKodeKelas] = useState('');
@@ -105,11 +109,12 @@ export default function App() {
     Promise.all([
       api<Beranda>('/mobile/beranda', token),
       api<Latihan[]>('/mobile/latihan', token),
-      api<{ peringkatSiswa: Peringkat[] }>('/mobile/peringkat?periode=minggu', token),
+      api<{ peringkatSiswa: Peringkat[]; peringkatTim: PeringkatTim[] }>('/mobile/peringkat?periode=minggu', token),
     ]).then(([dataBeranda, dataLatihan, dataPeringkat]) => {
       setBeranda(dataBeranda);
       setLatihan(dataLatihan);
       setPeringkat(dataPeringkat.peringkatSiswa);
+      setPeringkatTim(dataPeringkat.peringkatTim || []);
       setError('');
     }).catch((err: Error) => {
       localStorage.removeItem(TOKEN_KEY);
@@ -120,10 +125,10 @@ export default function App() {
 
   useEffect(() => {
     if (!token || tab !== 'peringkat') return;
-    api<{ peringkatSiswa: Peringkat[] }>('/mobile/peringkat?periode=minggu', token)
-      .then((data) => setPeringkat(data.peringkatSiswa))
+    api<{ peringkatSiswa: Peringkat[]; peringkatTim: PeringkatTim[] }>(`/mobile/peringkat?periode=${periodePeringkat}`, token)
+      .then((data) => { setPeringkat(data.peringkatSiswa); setPeringkatTim(data.peringkatTim || []); })
       .catch(() => {});
-  }, [token, tab]);
+  }, [token, tab, periodePeringkat]);
 
   useEffect(() => {
     if (!sesiMasuk || !token) return undefined;
@@ -741,7 +746,70 @@ export default function App() {
           </section>
         );
       })()}
-      {tab === 'peringkat' && <section className="panel"><h2>Peringkat kelas</h2>{peringkat.map((item) => <article key={item.id} className={item.adalahSaya ? 'saya' : ''}><span>#{item.peringkat}</span><strong>{item.nama}</strong><b>{item.totalPoin} poin</b></article>)}</section>}
+      {tab === 'peringkat' && (() => {
+        const inisialNama = (nama: string) => nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase();
+        const warnaAvatar = ['tosca', 'oranye', 'ungu', 'pink'];
+        const podium = [peringkat[1], peringkat[0], peringkat[2]].filter(Boolean);
+        const sisaPeringkat = peringkat.slice(3);
+        const poinNaik = saya && saya.peringkat > 1 ? Math.max(0, (peringkat[saya.peringkat - 2]?.totalPoin ?? saya.totalPoin) - saya.totalPoin + 1) : 0;
+        return (
+          <section className="peringkat-layar">
+            <div className="peringkat-judul"><h2>Peringkat</h2><span>{beranda.siswa.kelas}</span></div>
+            <div className="peringkat-mode">
+              <button type="button" className={modePeringkat === 'siswa' ? 'aktif' : ''} onClick={() => setModePeringkat('siswa')}>Siswa</button>
+              <button type="button" className={modePeringkat === 'tim' ? 'aktif' : ''} onClick={() => setModePeringkat('tim')}>Tim</button>
+            </div>
+            <div className="peringkat-periode">
+              <button type="button" className={periodePeringkat === 'minggu' ? 'aktif' : ''} onClick={() => setPeriodePeringkat('minggu')}>Minggu ini</button>
+              <button type="button" className={periodePeringkat === 'bulan' ? 'aktif' : ''} onClick={() => setPeriodePeringkat('bulan')}>Bulan ini</button>
+            </div>
+            {modePeringkat === 'siswa' ? (
+              <>
+                {podium.length > 0 && (
+                  <div className="podium">
+                    {podium.map((item) => (
+                      <div key={item.id} className={`podium-item juara-${item.peringkat}`}>
+                        <div className={`podium-avatar ${warnaAvatar[(item.peringkat - 1) % 4]} ${item.adalahSaya ? 'saya' : ''}`}>{inisialNama(item.nama)}</div>
+                        <strong>{item.nama.split(' ')[0]}{item.adalahSaya ? ' (kamu)' : ''}</strong>
+                        <small>{item.totalPoin} poin</small>
+                        <div className="podium-blok">{item.peringkat}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="peringkat-daftar">
+                  {sisaPeringkat.map((item) => (
+                    <article key={item.id} className={item.adalahSaya ? 'saya' : ''}>
+                      <span className="peringkat-nomor">{item.peringkat}</span>
+                      <span className="peringkat-inisial">{inisialNama(item.nama)}</span>
+                      <strong>{item.nama}{item.adalahSaya ? ' (kamu)' : ''}</strong>
+                      <b>{item.totalPoin}</b>
+                    </article>
+                  ))}
+                </div>
+                {saya && (
+                  <div className="peringkat-saya">
+                    <strong>#{saya.peringkat}</strong>
+                    <span>{saya.peringkat === 1 ? 'Kamu peringkat 1. Pertahankan!' : `Kamu · ${poinNaik} poin lagi untuk naik ke #${saya.peringkat - 1}`}</span>
+                    <b>{saya.totalPoin}</b>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="peringkat-daftar">
+                {peringkatTim.map((item) => (
+                  <article key={item.tim}>
+                    <span className="peringkat-nomor">{item.peringkat}</span>
+                    <span className={`peringkat-inisial tim-${item.tim.toLowerCase()}`}>{item.tim}</span>
+                    <strong>Tim {item.namaTim}<small>{item.jumlahSiswa} siswa</small></strong>
+                    <b>{item.totalPoin}</b>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })()}
       {tab === 'profil' && <section className="panel profil"><div className="avatar besar">{inisial}</div><h2>{beranda.siswa.nama}</h2><p>{beranda.siswa.kelas} · NIS {beranda.siswa.nis}</p><button type="button" onClick={() => { localStorage.removeItem(TOKEN_KEY); setToken(''); setBeranda(null); }}>Keluar</button></section>}
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}
 
