@@ -132,6 +132,29 @@ export default function RebutSawahPage() {
             </section>
           )}
 
+        </div>
+
+        <div className="arena-side-stack">
+          <section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
+            <small>{selesai ? 'Permainan selesai' : 'Giliran menanam'}</small>
+            <h2>{selesai ? `Juara Tim ${juaraTim[0]?.nama}` : `Tim ${TIM[timGiliran || 'A'].nama}`}</h2>
+            <p>{selesai ? 'Panen akhir ada di bawah.' : 'Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.'}</p>
+          </section>
+          <section className="sawah-petunjuk">
+            <p>Ketuk petak bertanda tunas untuk membuka soal. Petak tengah adalah <strong>lumbung padi (500)</strong>: soal tersulit, panen terbesar.</p>
+          </section>
+          <section className="sawah-panen">
+            <small>{selesai ? 'Hasil panen akhir' : 'Hasil panen sementara'}</small>
+            {papanTim.map((item) => (
+              <div key={item.tim} className="sawah-panen-baris">
+                <span className="sawah-lingkaran kecil" style={{ backgroundColor: TIM[item.tim].bg, color: TIM[item.tim].fg }}>{item.tim}</span>
+                <strong>Tim {item.nama}</strong>
+                <span>{item.jumlahPetak} petak</span>
+                <b>{item.poin}</b>
+              </div>
+            ))}
+          </section>
+          <Leaderboard daftar={peserta} judul="Peserta Room" />
           {!selesai && (<section className="arena-panel arena-controls">
             <div>
               <strong>Kontrol Rebut Sawah</strong>
@@ -170,29 +193,6 @@ export default function RebutSawahPage() {
               </button>
             </div>
           </section>)}
-        </div>
-
-        <div className="arena-side-stack">
-          <section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
-            <small>{selesai ? 'Permainan selesai' : 'Giliran menanam'}</small>
-            <h2>{selesai ? `Juara Tim ${juaraTim[0]?.nama}` : `Tim ${TIM[timGiliran || 'A'].nama}`}</h2>
-            <p>{selesai ? 'Panen akhir ada di bawah.' : 'Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.'}</p>
-          </section>
-          <section className="sawah-petunjuk">
-            <p>Ketuk petak bertanda tunas untuk membuka soal. Petak tengah adalah <strong>lumbung padi (500)</strong>: soal tersulit, panen terbesar.</p>
-          </section>
-          <section className="sawah-panen">
-            <small>{selesai ? 'Hasil panen akhir' : 'Hasil panen sementara'}</small>
-            {papanTim.map((item) => (
-              <div key={item.tim} className="sawah-panen-baris">
-                <span className="sawah-lingkaran kecil" style={{ backgroundColor: TIM[item.tim].bg, color: TIM[item.tim].fg }}>{item.tim}</span>
-                <strong>Tim {item.nama}</strong>
-                <span>{item.jumlahPetak} petak</span>
-                <b>{item.poin}</b>
-              </div>
-            ))}
-          </section>
-          <Leaderboard daftar={peserta} judul="Peserta Room" />
         </div>
       </div>
     </section>
