@@ -1115,8 +1115,16 @@ export default function App() {
       {pesan && tab !== 'beranda' && <div className="pesan">{pesan}</div>}
 
       <nav className="bawah">
-        {([['beranda', '⌂', 'Beranda'], ['latihan', '☰', 'Latihan'], ['peringkat', '♛', 'Peringkat'], ['profil', '○', 'Profil']] as const).map(([key, ikon, label]) => (
-          <button key={key} type="button" className={tab === key ? 'aktif' : ''} onClick={() => setTab(key)}><span>{ikon}</span>{label}</button>
+        {([
+          ['beranda', 'Beranda', <path key="i" d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z" />],
+          ['latihan', 'Latihan', <path key="i" d="M6 3.5h9L19 7v13.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Zm8.5 0V7H19M8.5 12h7M8.5 16h7" />],
+          ['peringkat', 'Peringkat', <path key="i" d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 5.5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4.4M12 14v3.5M8.5 21h7M10 17.5h4l.7 3.5H9.3Z" />],
+          ['profil', 'Profil', <path key="i" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-7.5 9a7.5 7.5 0 0 1 15 0" />],
+        ] as const).map(([key, label, ikon]) => (
+          <button key={key} type="button" className={tab === key ? 'aktif' : ''} onClick={() => setTab(key)}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ikon}</svg>
+            {label}
+          </button>
         ))}
       </nav>
     </main>

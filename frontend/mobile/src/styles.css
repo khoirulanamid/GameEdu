@@ -246,3 +246,6 @@
 .profil-panggilan input:focus{border-color:#2f63ed;background:#fff;box-shadow:0 0 0 4px rgba(47,99,237,.15)}
 .panel.profil button.profil-pasang{background:#2f63ed;color:#fff;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;cursor:pointer}
 .panel.profil button.profil-keluar{background:#fff;color:#dc2626;border:1.5px solid #fecaca;border-radius:14px;padding:15px;font:inherit;font-weight:800;cursor:pointer}
+
+.bawah button{justify-items:center}
+.bawah svg{display:block}
