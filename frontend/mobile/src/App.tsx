@@ -39,7 +39,7 @@ function Splash() {
     <main className="splash">
       <span className="kotak kanan" /><span className="kotak kiri" />
       <Logo />
-      <h1>DOLAN</h1>
+      <h1>GameEdu</h1>
       <p>Digital Olah Logika<br />Ajar Nusantara</p>
       <span className="slogan">Main sambil mikir</span>
       <div className="loading"><i /></div>
@@ -384,7 +384,7 @@ export default function App() {
     return (
       <main className="login">
         <Logo />
-        <h1>DOLAN</h1>
+        <h1>GameEdu</h1>
         <p>Masuk sebagai siswa</p>
         <form onSubmit={masuk}>
           <label>Kode kelas<input value={kodeKelas} onChange={(e) => setKodeKelas(e.target.value.toUpperCase())} placeholder="Contoh: KLS-7Q2" required /></label>
