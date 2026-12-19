@@ -85,7 +85,8 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
      WHERE TABLE_SCHEMA = ? AND ((TABLE_NAME = 'sesi' AND COLUMN_NAME = 'batas_salah')
        OR (TABLE_NAME = 'peserta_sesi' AND COLUMN_NAME IN ('jumlah_salah', 'sudah_tebus'))
        OR (TABLE_NAME = 'soal' AND COLUMN_NAME = 'petunjuk')
-       OR (TABLE_NAME = 'siswa' AND COLUMN_NAME = 'foto_profil'))`,
+       OR (TABLE_NAME = 'siswa' AND COLUMN_NAME = 'foto_profil')
+       OR (TABLE_NAME = 'guru' AND COLUMN_NAME = 'keluar_otomatis_menit'))`,
     [dbName],
   );
   const adaGame = new Set(kolomGame.map((row) => `${row.TABLE_NAME}.${row.COLUMN_NAME}`));
@@ -96,6 +97,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   if (kolomPetak.length === 0) await connection.query('ALTER TABLE petak_sawah ADD COLUMN poin_panen INT NULL AFTER tim_pemilik');
   if (!adaGame.has('soal.petunjuk')) await connection.query('ALTER TABLE soal ADD COLUMN petunjuk TEXT NULL');
   if (!adaGame.has('siswa.foto_profil')) await connection.query('ALTER TABLE siswa ADD COLUMN foto_profil MEDIUMTEXT NULL AFTER tim_default');
+  if (!adaGame.has('guru.keluar_otomatis_menit')) await connection.query('ALTER TABLE guru ADD COLUMN keluar_otomatis_menit INT NOT NULL DEFAULT 30 AFTER efek_suara');
   await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
   await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");
   await connection.query(

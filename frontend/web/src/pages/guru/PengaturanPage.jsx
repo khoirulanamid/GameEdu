@@ -12,6 +12,7 @@ import {
   tambahSmartboard,
   ubahAcakOpsiGuru,
   ubahPreferensiGuru,
+  ubahKeluarOtomatisGuru,
   ubahFotoProfilGuru,
   ubahProfilGuru,
 } from '../../services/api.js';
@@ -107,7 +108,7 @@ export default function PengaturanPage() {
       const data = await ambilProfilGuru();
       setProfil(data);
       setFotoProfil(data.fotoProfil || '');
-      setPreferensi((prev) => ({ ...prev, acakOpsiJawaban: data.acakOpsiJawaban ?? true, tampilkanPembahasan: data.tampilkanPembahasan ?? true, efekSuara: data.efekSuara ?? true }));
+      setPreferensi((prev) => ({ ...prev, acakOpsiJawaban: data.acakOpsiJawaban ?? true, tampilkanPembahasan: data.tampilkanPembahasan ?? true, efekSuara: data.efekSuara ?? true, keluarOtomatisMenit: data.keluarOtomatisMenit ?? 30 }));
       setNama(data.nama ?? '');
       setMapel(data.mapel ?? '');
       setSekolah(data.sekolah ?? '');
@@ -791,8 +792,13 @@ export default function PengaturanPage() {
         <section className="card pengaturan-card">
           <div className="pengaturan-card-header"><h2 className="pengaturan-section-title">Keamanan dan notifikasi</h2></div>
           <div className="form-field">
-            <label className="form-label" htmlFor="pref-keluar-otomatis">Keluar otomatis di smartboard <span className="pengaturan-belum-aktif">Belum aktif</span></label>
-            <select id="pref-keluar-otomatis" className="form-input" value={preferensi.keluarOtomatisMenit ?? 30} onChange={(e) => simpanPreferensiLokal({ ...preferensi, keluarOtomatisMenit: Number(e.target.value) })}>
+            <label className="form-label" htmlFor="pref-keluar-otomatis">Keluar otomatis di smartboard</label>
+            <select id="pref-keluar-otomatis" className="form-input" value={preferensi.keluarOtomatisMenit ?? 30} onChange={async (e) => {
+                const menit = Number(e.target.value);
+                simpanPreferensiLokal({ ...preferensi, keluarOtomatisMenit: menit });
+                try { await ubahKeluarOtomatisGuru(menit); }
+                catch (err) { setErrorProfil(err.message || 'Gagal menyimpan pengaturan.'); }
+              }}>
               <option value={15}>15 menit tidak aktif</option>
               <option value={30}>30 menit tidak aktif</option>
               <option value={60}>60 menit tidak aktif</option>

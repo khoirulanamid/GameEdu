@@ -55,3 +55,11 @@ export async function cariSmartboardDariKode(kodePairing) {
   );
   return baris[0] || null;
 }
+
+export async function cariSmartboardDariId(id) {
+  const [rows] = await db.execute(
+    'SELECT id, guru_id, nama, kode_pairing, terakhir_aktif FROM smartboard WHERE id = :id LIMIT 1',
+    { id },
+  );
+  return rows[0] || null;
+}

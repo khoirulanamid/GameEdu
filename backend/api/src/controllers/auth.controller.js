@@ -19,6 +19,7 @@ function formatProfil(guru) {
     acakOpsiJawaban: guru.acak_opsi_jawaban === undefined ? true : Boolean(guru.acak_opsi_jawaban),
     tampilkanPembahasan: guru.tampilkan_pembahasan === undefined ? true : Boolean(guru.tampilkan_pembahasan),
     efekSuara: guru.efek_suara === undefined ? true : Boolean(guru.efek_suara),
+    keluarOtomatisMenit: guru.keluar_otomatis_menit === undefined ? 30 : Number(guru.keluar_otomatis_menit),
     created_at: guru.created_at,
   };
 }
@@ -276,8 +277,12 @@ export async function ubahAcakOpsi(req, res, next) {
 
 export async function ubahPreferensi(req, res, next) {
   try {
-    if (typeof req.body?.aktif !== 'boolean') throw new HttpError(400, 'Pilihan harus true atau false');
-    const terbaru = await Guru.ubahPreferensiGuru(req.guru.id, req.body.kunci, req.body.aktif);
+    let nilai = req.body?.aktif;
+    if (req.body?.kunci === 'keluarOtomatisMenit') {
+      nilai = Number(req.body?.nilai);
+      if (![0, 15, 30, 60].includes(nilai)) throw new HttpError(400, 'Pilihan keluar otomatis harus 0, 15, 30, atau 60 menit');
+    } else if (typeof nilai !== 'boolean') throw new HttpError(400, 'Pilihan harus true atau false');
+    const terbaru = await Guru.ubahPreferensiGuru(req.guru.id, req.body.kunci, nilai);
     if (!terbaru) throw new HttpError(400, 'Pengaturan tidak dikenal');
     return res.json({ data: formatProfil(terbaru), pesan: 'Pengaturan berhasil disimpan' });
   } catch (error) { return next(error); }
@@ -331,6 +336,18 @@ export async function loginGuruSmartboard(req, res, next) {
     return res.json({
       data: { token, smartboard: { id: smartboard.id, guruId: guru.id, nama: smartboard.nama, terakhirAktif: smartboard.terakhir_aktif } },
       pesan: 'Berhasil masuk sebagai guru di smartboard',
+    });
+  } catch (error) { return next(error); }
+}
+
+export async function pengaturanSmartboard(req, res, next) {
+  try {
+    const papan = await Smartboard.cariSmartboardDariId(req.smartboard.id);
+    if (!papan) throw new HttpError(401, 'Smartboard tidak terhubung');
+    const guru = await Guru.cariGuruDariId(papan.guru_id);
+    return res.json({
+      data: { keluarOtomatisMenit: guru?.keluar_otomatis_menit === undefined ? 30 : Number(guru.keluar_otomatis_menit) },
+      pesan: 'Pengaturan smartboard',
     });
   } catch (error) { return next(error); }
 }

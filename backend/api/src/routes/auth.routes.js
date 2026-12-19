@@ -7,6 +7,7 @@ import {
   loginGuru,
   loginGuruSmartboard,
   pairingSmartboard,
+  pengaturanSmartboard,
   statusKodePairingSementara,
   ubahAcakOpsi,
   ubahPreferensi,
@@ -14,6 +15,7 @@ import {
   ubahProfil,
 } from '../controllers/auth.controller.js';
 import { authProfil } from '../middleware/authProfil.js';
+import { wajibPeran } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -23,6 +25,7 @@ router.post('/pairing-sementara', buatKodePairingSementara);
 router.get('/pairing-sementara/:kode', statusKodePairingSementara);
 router.post('/login-smartboard', loginGuruSmartboard);
 router.get('/profil', authProfil, ambilProfil);
+router.get('/pengaturan-smartboard', wajibPeran('smartboard'), pengaturanSmartboard);
 router.put('/profil', authProfil, ubahProfil);
 router.put('/foto-profil', authProfil, ubahFotoProfil);
 router.put('/acak-opsi', authProfil, ubahAcakOpsi);

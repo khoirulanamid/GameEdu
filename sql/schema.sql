@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS guru (
   acak_opsi_jawaban TINYINT(1) NOT NULL DEFAULT 1,
   tampilkan_pembahasan TINYINT(1) NOT NULL DEFAULT 1,
   efek_suara TINYINT(1) NOT NULL DEFAULT 1,
+  keluar_otomatis_menit INT NOT NULL DEFAULT 30,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_guru_email UNIQUE (email)
 ) ENGINE=InnoDB;

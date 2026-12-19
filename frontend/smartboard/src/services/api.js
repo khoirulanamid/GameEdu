@@ -18,3 +18,5 @@ export async function statusKodePairingSementara(kode) { const data = await pang
 export async function loginGuruSmartboard(email, password) { return simpanSmartboard(await panggil('/auth/login-smartboard', { method: 'POST', body: JSON.stringify({ email, password }) }, null)); }
 export function ambilSesiArena() { return panggil('/arena/sesi'); }
 export function ambilDetailSesiArena(kodeRoom) { return panggil(`/arena/sesi/${kodeRoom}`); }
+
+export function ambilPengaturanSmartboard() { return panggil('/auth/pengaturan-smartboard'); }

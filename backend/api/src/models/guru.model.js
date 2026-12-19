@@ -13,7 +13,7 @@ export async function cariGuruDariEmail(email) {
 
 export async function cariGuruDariId(id) {
   const [baris] = await db.execute(
-    `SELECT id, nama, email, mapel, sekolah, peran, status, foto_profil, acak_opsi_jawaban, tampilkan_pembahasan, efek_suara, created_at
+    `SELECT id, nama, email, mapel, sekolah, peran, status, foto_profil, acak_opsi_jawaban, tampilkan_pembahasan, efek_suara, keluar_otomatis_menit, created_at
      FROM guru
      WHERE id = :id
      LIMIT 1`,
@@ -63,11 +63,12 @@ export async function ubahFotoProfilGuru(id, fotoProfil) {
   return cariGuruDariId(id);
 }
 
-const KOLOM_PREFERENSI = { acakOpsiJawaban: 'acak_opsi_jawaban', tampilkanPembahasan: 'tampilkan_pembahasan', efekSuara: 'efek_suara' };
+const KOLOM_PREFERENSI = { acakOpsiJawaban: 'acak_opsi_jawaban', tampilkanPembahasan: 'tampilkan_pembahasan', efekSuara: 'efek_suara', keluarOtomatisMenit: 'keluar_otomatis_menit' };
 export async function ubahPreferensiGuru(id, kunci, aktif) {
   const kolom = KOLOM_PREFERENSI[kunci];
   if (!kolom) return null;
-  await db.execute(`UPDATE guru SET ${kolom} = :aktif WHERE id = :id`, { id, aktif: aktif ? 1 : 0 });
+  const nilai = kunci === 'keluarOtomatisMenit' ? Number(aktif) : (aktif ? 1 : 0);
+  await db.execute(`UPDATE guru SET ${kolom} = :aktif WHERE id = :id`, { id, aktif: nilai });
   return cariGuruDariId(id);
 }
 export async function ubahAcakOpsiGuru(id, aktif) {
