@@ -74,6 +74,7 @@ export default function App() {
   const [jawabanTerkirim, setJawabanTerkirim] = useState(false);
   const [hasilArena, setHasilArena] = useState<HasilArena | null>(null);
   const [sisaDetikArena, setSisaDetikArena] = useState(0);
+  const [poinArena, setPoinArena] = useState(0);
   const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
@@ -140,6 +141,7 @@ export default function App() {
       mulaiSoalRef.current = Date.now();
     });
     socket.on('answer:result', (hasil: HasilArena) => {
+      if (hasil && typeof hasil.totalPoin === 'number') setPoinArena(hasil.totalPoin);
       if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
     });
@@ -153,12 +155,14 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [soalArena, hasilArena, sisaDetikArena]);
 
-  function kirimJawabanArena() {
+  function kirimJawabanArena(opsiId?: number) {
     if (!soalArena || jawabanTerkirim) return;
-    if (!pilihanArena && !isianArena.trim()) return;
+    const pilihan = opsiId ?? pilihanArena;
+    if (!pilihan && !isianArena.trim()) return;
+    if (opsiId) setPilihanArena(opsiId);
     socketRef.current?.emit('answer:submit', {
       soalId: soalArena.soalId,
-      opsiId: pilihanArena,
+      opsiId: pilihan,
       isian: isianArena.trim() || null,
       waktuMs: Date.now() - mulaiSoalRef.current,
     });
@@ -567,26 +571,34 @@ export default function App() {
   }
 
   if (sesiMasuk && soalArena) {
+    const persenWaktu = soalArena.durasiDetik > 0 ? Math.max(0, Math.min(100, (sisaDetikArena / soalArena.durasiDetik) * 100)) : 0;
     return (
       <main className="room arena-soal">
-        <div className="arena-soal-atas"><span>Soal {soalArena.nomor} / {soalArena.totalSoal}</span><strong>{sisaDetikArena} detik</strong></div>
-        <h1>{soalArena.teks}</h1>
+        <div className="arena-soal-atas"><span>Soal {soalArena.nomor} / {soalArena.totalSoal}</span><span>{namaPanggilan || beranda.siswa.nama.split(' ')[0]} · <strong>{poinArena} poin</strong></span></div>
+        <div className="arena-waktu"><i style={{ width: `${persenWaktu}%` }} /></div>
+        <section className="arena-soal-kartu">
+          <h1>{soalArena.teks}</h1>
+          <small>Lihat juga di smartboard · sisa {sisaDetikArena} detik</small>
+        </section>
         {soalArena.opsi.length > 0 ? (
-          <div className="arena-opsi">
+          <div className="arena-opsi-grid">
             {soalArena.opsi.map((opsi, index) => (
-              <button key={opsi.id} type="button" disabled={jawabanTerkirim || Boolean(hasilArena)} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : ''}`} onClick={() => setPilihanArena(opsi.id)}>
+              <button key={opsi.id} type="button" disabled={jawabanTerkirim} className={`warna-${index % 4} ${pilihanArena === opsi.id ? 'dipilih' : ''}`} onClick={() => kirimJawabanArena(opsi.id)}>
                 <span>{opsi.huruf}</span><strong>{opsi.teks}</strong>
               </button>
             ))}
           </div>
         ) : (
-          <input className="arena-isian" value={isianArena} onChange={(e) => setIsianArena(e.target.value)} placeholder="Tulis jawabanmu" disabled={jawabanTerkirim || Boolean(hasilArena)} />
+          <>
+            <input className="arena-isian" value={isianArena} onChange={(e) => setIsianArena(e.target.value)} placeholder="Tulis jawabanmu" disabled={jawabanTerkirim} />
+            {!jawabanTerkirim && <button className="room-masuk arena-kirim" type="button" onClick={() => kirimJawabanArena()} disabled={!isianArena.trim()}>Kirim jawaban</button>}
+          </>
         )}
         {jawabanTerkirim ? (
-          <div className="room-pesan">Jawaban terkirim. Tunggu guru membuka kunci jawaban.</div>
-        ) : (
-          <button className="room-masuk arena-kirim" type="button" onClick={kirimJawabanArena} disabled={!pilihanArena && !isianArena.trim()}>Kirim jawaban</button>
-        )}
+          <p className="arena-soal-catatan">Jawaban terkirim. Tunggu guru membuka kunci jawaban.</p>
+        ) : soalArena.opsi.length > 0 ? (
+          <p className="arena-soal-catatan">Ketuk satu jawaban. Jawaban tercepat yang benar dapat poin lebih besar.</p>
+        ) : null}
       </main>
     );
   }
