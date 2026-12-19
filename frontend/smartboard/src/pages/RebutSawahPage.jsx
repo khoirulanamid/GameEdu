@@ -162,7 +162,7 @@ export default function RebutSawahPage() {
               </button>
               <button
                 type="button"
-                className="button ghost"
+                className="button primary"
                 disabled={!realtimeSiap || Boolean(pilihanHidupkan)}
                 onClick={soalBerikutnya}
               >
