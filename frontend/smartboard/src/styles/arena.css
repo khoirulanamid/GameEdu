@@ -119,3 +119,36 @@
 }
 
 .arena-room-qr{display:grid;justify-items:center;gap:6px;background:white;color:#312e81;border-radius:14px;padding:8px;font-size:.72rem;font-weight:800}
+
+/* Rebut Sawah seperti mockup */
+.sawah-topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.sawah-judul{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sawah-judul h1{margin:0;font-size:1.9rem}
+.sawah-badge{background:#14532d;color:#86efac;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:800}
+.sawah-subjudul{color:#cbd5e1}
+.sawah-top-kanan{display:flex;align-items:center;gap:16px}
+.sawah-musim{color:#cbd5e1}
+.sawah-papan{background:#7c5a36;border-radius:26px;padding:18px}
+.sawah-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.sawah-plot{aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:3px solid transparent;background:repeating-linear-gradient(0deg,#4d9b8f 0 10px,#57a89c 10px 20px);color:#ecfdf5}
+.sawah-plot.dimiliki{background:repeating-linear-gradient(90deg,#65a30d 0 10px,#74b816 10px 20px)}
+.sawah-plot.tunas{border:2px dashed #ecfdf5}
+.sawah-plot.lumbung{background:#f59e0b;color:#451a03}
+.sawah-lingkaran{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+.sawah-lingkaran.kecil{width:34px;height:34px;font-size:.95rem;flex:0 0 auto}
+.sawah-nilai{background:rgba(6,40,32,.55);color:#ecfdf5;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.9rem}
+.sawah-tunas{font-size:1.3rem}
+.sawah-lumbung-ikon{font-size:2rem;line-height:1}
+.sawah-lumbung-teks{font-weight:900;font-size:.9rem}
+.sawah-giliran{border-radius:20px;padding:22px}
+.sawah-giliran small{font-weight:700;opacity:.75}
+.sawah-giliran h2{margin:6px 0 8px;font-size:2rem}
+.sawah-giliran p{margin:0;line-height:1.5}
+.sawah-petunjuk{border:2px dashed rgba(134,239,172,.45);border-radius:20px;padding:20px;color:#dcfce7}
+.sawah-petunjuk p{margin:0;line-height:1.6}
+.sawah-panen{background:rgba(16,24,40,.86);border:1px solid rgba(148,163,184,.22);border-radius:20px;padding:20px;display:grid;gap:14px}
+.sawah-panen small{color:#94a3b8}
+.sawah-panen-baris{display:flex;align-items:center;gap:12px}
+.sawah-panen-baris strong{flex:1}
+.sawah-panen-baris span{color:#cbd5e1}
+.sawah-panen-baris b{color:#fde68a;font-size:1.1rem;min-width:44px;text-align:right}

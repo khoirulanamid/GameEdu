@@ -8,26 +8,18 @@ import Timer from '../components/Timer.jsx';
 import { useArena } from '../hooks/useArena.js';
 import { TIM } from '../theme/tokens.js';
 
-function hitungSkorTim(petakSawah, peserta) {
+function hitungSkorTim(petakSawah) {
   const skor = { A: 0, B: 0, C: 0, D: 0 };
+  const jumlah = { A: 0, B: 0, C: 0, D: 0 };
   for (const p of petakSawah) {
     if (p.timPemilik && skor[p.timPemilik] !== undefined) {
       skor[p.timPemilik] += Number(p.nilai || 0);
-    }
-  }
-  for (const siswa of peserta) {
-    if (siswa.tim && skor[siswa.tim] !== undefined) {
-      skor[siswa.tim] += Number(siswa.poin || 0);
+      jumlah[p.timPemilik] += 1;
     }
   }
   return Object.entries(TIM)
-    .map(([kode, info]) => ({
-      id: kode,
-      nama: info.nama,
-      tim: kode,
-      poin: skor[kode],
-    }))
-    .sort((a, b) => b.poin - a.poin);
+    .map(([kode, info]) => ({ id: kode, nama: info.nama, tim: kode, poin: skor[kode], jumlahPetak: jumlah[kode] }))
+    .sort((a, b) => b.poin - a.poin || b.jumlahPetak - a.jumlahPetak);
 }
 
 export default function RebutSawahPage() {
@@ -74,27 +66,19 @@ export default function RebutSawahPage() {
 
   const realtimeSiap = statusSocket === 'tersambung';
   const soalTampil = soalAktif || daftarSoal[0] || null;
-  const papanTim = hitungSkorTim(petakSawah, peserta);
+  const papanTim = hitungSkorTim(petakSawah);
 
   return (
     <section className="arena-board">
-      <header className="arena-topbar">
-        <div>
-          <Link className="text-link light" to="/beranda">
-            ← Beranda Arena
-          </Link>
-          <p className="eyebrow light">Rebut Sawah · {sesi.namaKelas}</p>
-          <h1>{sesi.nama}</h1>
-          <div className="arena-turn-info">
-            <span>Giliran tim aktif:</span>
-            <TeamBadge tim={timGiliran} />
-          </div>
+      <header className="sawah-topbar">
+        <div className="sawah-judul">
+          <h1>Rebut Sawah</h1>
+          <span className="sawah-badge">Territory Grid</span>
+          <span className="sawah-subjudul">{sesi.nama} · mode Arena</span>
         </div>
-        <div className="arena-top-widgets">
+        <div className="sawah-top-kanan">
+          <span className="sawah-musim">Musim tanam {Math.min((soalTampil?.nomor || 1), daftarSoal.length || 12)} / {daftarSoal.length || 12}</span>
           <RoomCode kode={sesi.kodeRoom} />
-          <span className={`arena-socket-pill ${statusSocket}`}>
-            {realtimeSiap ? 'Realtime tersambung' : 'Menghubungkan realtime'}
-          </span>
         </div>
       </header>
 
@@ -139,7 +123,7 @@ export default function RebutSawahPage() {
               <strong>Kontrol Rebut Sawah</strong>
               <p className="arena-muted">
                 {realtimeSiap
-                  ? 'Kapten tim memilih petak lewat event sawah:pick dari aplikasi mobile.'
+                  ? 'Kapten tim memilih petak bertanda tunas.'
                   : 'Papan 5×5 siap. Pemilihan petak realtime menunggu starter kit server.'}
               </p>
             </div>
@@ -173,7 +157,25 @@ export default function RebutSawahPage() {
         </div>
 
         <div className="arena-side-stack">
-          <Leaderboard daftar={papanTim} judul="Skor Tim" />
+          <section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
+            <small>Giliran menanam</small>
+            <h2>Tim {TIM[timGiliran || 'A'].nama}</h2>
+            <p>Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.</p>
+          </section>
+          <section className="sawah-petunjuk">
+            <p>Ketuk petak bertanda tunas untuk membuka soal. Petak tengah adalah <strong>lumbung padi (500)</strong>: soal tersulit, panen terbesar.</p>
+          </section>
+          <section className="sawah-panen">
+            <small>Hasil panen sementara</small>
+            {papanTim.map((item) => (
+              <div key={item.tim} className="sawah-panen-baris">
+                <span className="sawah-lingkaran kecil" style={{ backgroundColor: TIM[item.tim].bg, color: TIM[item.tim].fg }}>{item.tim}</span>
+                <strong>Tim {item.nama}</strong>
+                <span>{item.jumlahPetak} petak</span>
+                <b>{item.poin}</b>
+              </div>
+            ))}
+          </section>
           <Leaderboard daftar={peserta} judul="Peserta Room" />
         </div>
       </div>

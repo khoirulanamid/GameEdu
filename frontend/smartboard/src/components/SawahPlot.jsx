@@ -1,24 +1,34 @@
 import { TIM } from '../theme/tokens.js';
 
-export default function SawahPlot({ petak, sorot = false }) {
+export default function SawahPlot({ petak, tunas = false }) {
   const pemilik = petak?.timPemilik ? TIM[petak.timPemilik] : null;
-  const style = pemilik
-    ? { backgroundColor: pemilik.bg, color: pemilik.fg, borderColor: pemilik.fg }
-    : undefined;
+  const lumbung = petak.baris === 2 && petak.kolom === 2;
+  const kelas = [
+    'sawah-plot',
+    pemilik ? 'dimiliki' : 'kosong',
+    tunas && !pemilik ? 'tunas' : '',
+    lumbung ? 'lumbung' : '',
+  ].join(' ');
+  const style = pemilik ? { borderColor: pemilik.bg } : undefined;
 
   return (
-    <div
-      className={sorot ? 'sawah-plot sorot' : 'sawah-plot'}
-      style={style}
-      title={`Baris ${petak.baris}, Kolom ${petak.kolom} (${petak.nilai} poin)`}
-    >
-      <span className="sawah-coord">
-        {petak.baris},{petak.kolom}
-      </span>
-      <strong className="sawah-value">{petak.nilai}</strong>
-      <span className="sawah-owner">
-        {petak.timPemilik ? `Tim ${petak.timPemilik}` : 'Kosong'}
-      </span>
+    <div className={kelas} style={style} title={`Baris ${petak.baris + 1}, Kolom ${petak.kolom + 1} (${petak.nilai} poin)`}>
+      {lumbung && !pemilik ? (
+        <>
+          <span className="sawah-lumbung-ikon">⌂</span>
+          <span className="sawah-lumbung-teks">Lumbung {petak.nilai}</span>
+        </>
+      ) : pemilik ? (
+        <>
+          <span className="sawah-lingkaran" style={{ backgroundColor: pemilik.bg, color: pemilik.fg }}>{petak.timPemilik}</span>
+          <span className="sawah-nilai">{petak.nilai}</span>
+        </>
+      ) : (
+        <>
+          {tunas && <span className="sawah-tunas">🌱</span>}
+          <span className="sawah-nilai">{petak.nilai}</span>
+        </>
+      )}
     </div>
   );
 }

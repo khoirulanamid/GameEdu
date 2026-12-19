@@ -1,34 +1,25 @@
-import { TIM } from '../theme/tokens.js';
 import SawahPlot from './SawahPlot.jsx';
-import TeamBadge from './TeamBadge.jsx';
+
+function petakTunas(petak, timGiliran) {
+  if (!timGiliran) return new Set();
+  const milik = new Set(petak.filter((p) => p.timPemilik === timGiliran).map((p) => `${p.baris},${p.kolom}`));
+  const hasil = new Set();
+  for (const p of petak) {
+    if (p.timPemilik) continue;
+    const tetangga = [[p.baris - 1, p.kolom], [p.baris + 1, p.kolom], [p.baris, p.kolom - 1], [p.baris, p.kolom + 1]];
+    if (tetangga.some(([b, k]) => milik.has(`${b},${k}`))) hasil.add(`${p.baris},${p.kolom}`);
+  }
+  return hasil;
+}
 
 export default function SawahBoard({ petak = [], timGiliran = null }) {
+  const tunas = petakTunas(petak, timGiliran);
+  const urut = [...petak].sort((a, b) => a.baris - b.baris || a.kolom - b.kolom);
   return (
-    <section className="arena-panel">
-      <div className="arena-panel-head">
-        <h3>Papan Rebut Sawah 5×5</h3>
-        {timGiliran ? (
-          <div className="arena-turn-info">
-            <span>Giliran:</span>
-            <TeamBadge tim={timGiliran} ukuran="sm" />
-          </div>
-        ) : (
-          <span>25 petak</span>
-        )}
-      </div>
-
+    <section className="sawah-papan">
       <div className="sawah-grid">
-        {petak.map((item) => (
-          <SawahPlot
-            key={item.id || `${item.baris}-${item.kolom}`}
-            petak={item}
-          />
-        ))}
-      </div>
-
-      <div className="sawah-legend">
-        {Object.keys(TIM).map((kode) => (
-          <TeamBadge key={kode} tim={kode} ukuran="sm" />
+        {urut.map((item) => (
+          <SawahPlot key={item.id || `${item.baris}-${item.kolom}`} petak={item} tunas={tunas.has(`${item.baris},${item.kolom}`)} />
         ))}
       </div>
     </section>

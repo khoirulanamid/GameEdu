@@ -50,13 +50,20 @@ async function ambilPeserta(sesiId) {
 async function siapkanPetak(sesiId) {
   const [ada] = await db.execute('SELECT COUNT(*) AS total FROM petak_sawah WHERE sesi_id = :sesiId', { sesiId });
   if (Number(ada[0]?.total || 0) >= 25) return;
-  const nilai = [100, 200, 300, 500];
+  const polaNilai = [
+    [100, 100, 200, 100, 100],
+    [100, 300, 300, 300, 100],
+    [200, 300, 500, 300, 200],
+    [100, 300, 300, 300, 100],
+    [100, 100, 200, 100, 100],
+  ];
+  const sudut = { '0,0': 'A', '0,4': 'B', '4,0': 'C', '4,4': 'D' };
   for (let baris = 0; baris < 5; baris += 1) {
     for (let kolom = 0; kolom < 5; kolom += 1) {
       await db.execute(
         `INSERT IGNORE INTO petak_sawah (sesi_id, baris, kolom, nilai, tim_pemilik)
-         VALUES (:sesiId, :baris, :kolom, :nilai, NULL)`,
-        { sesiId, baris, kolom, nilai: nilai[(baris + kolom) % nilai.length] },
+         VALUES (:sesiId, :baris, :kolom, :nilai, :pemilik)`,
+        { sesiId, baris, kolom, nilai: polaNilai[baris][kolom], pemilik: sudut[`${baris},${kolom}`] || null },
       );
     }
   }
