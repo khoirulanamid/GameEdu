@@ -71,6 +71,13 @@ export default function App() {
   const [kodeKelas, setKodeKelas] = useState(() => new URLSearchParams(window.location.search).get('kelas')?.toUpperCase() || '');
   const [modeDaftar, setModeDaftar] = useState(() => Boolean(new URLSearchParams(window.location.search).get('kelas')));
   const [namaDaftar, setNamaDaftar] = useState('');
+  const [acaraPasang, setAcaraPasang] = useState<any>(null);
+
+  useEffect(() => {
+    const tangkap = (event: Event) => { event.preventDefault(); setAcaraPasang(event); };
+    window.addEventListener('beforeinstallprompt', tangkap);
+    return () => window.removeEventListener('beforeinstallprompt', tangkap);
+  }, []);
   const [nis, setNis] = useState('');
   const [kodeRoom, setKodeRoom] = useState('');
   const [pesan, setPesan] = useState('');
@@ -475,6 +482,11 @@ export default function App() {
         <button type="button" className="login-ganti" onClick={() => { setModeDaftar((v) => !v); setError(''); }}>
           {modeDaftar ? 'Sudah terdaftar? Masuk di sini' : 'Siswa baru? Daftar gabung kelas'}
         </button>
+        {acaraPasang && (
+          <button type="button" className="login-ganti" onClick={async () => { acaraPasang.prompt(); await acaraPasang.userChoice; setAcaraPasang(null); }}>
+            Pasang aplikasi GameEdu di HP ini
+          </button>
+        )}
         <small>Main sambil mikir</small>
       </main>
     );
