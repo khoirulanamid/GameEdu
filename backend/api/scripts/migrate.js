@@ -44,7 +44,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   const [kolomRows] = await connection.query(
     `SELECT COLUMN_NAME
      FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'guru' AND COLUMN_NAME IN ('peran', 'status', 'foto_profil', 'acak_opsi_jawaban')`,
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'guru' AND COLUMN_NAME IN ('peran', 'status', 'foto_profil', 'acak_opsi_jawaban', 'tampilkan_pembahasan', 'efek_suara')`,
     [dbName],
   );
   const kolomAda = new Set(kolomRows.map((row) => row.COLUMN_NAME));
@@ -71,6 +71,14 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   if (!kolomAda.has('acak_opsi_jawaban')) {
     await connection.query('ALTER TABLE guru ADD COLUMN acak_opsi_jawaban TINYINT(1) NOT NULL DEFAULT 1 AFTER foto_profil');
     perubahan.push('acak_opsi_jawaban');
+  }
+  if (!kolomAda.has('tampilkan_pembahasan')) {
+    await connection.query('ALTER TABLE guru ADD COLUMN tampilkan_pembahasan TINYINT(1) NOT NULL DEFAULT 1 AFTER acak_opsi_jawaban');
+    perubahan.push('tampilkan_pembahasan');
+  }
+  if (!kolomAda.has('efek_suara')) {
+    await connection.query('ALTER TABLE guru ADD COLUMN efek_suara TINYINT(1) NOT NULL DEFAULT 1 AFTER tampilkan_pembahasan');
+    perubahan.push('efek_suara');
   }
   await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
   await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");

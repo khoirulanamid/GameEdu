@@ -301,6 +301,10 @@ export function ubahFotoProfilGuru(fotoProfil) {
 }
 
 
+export function ubahPreferensiGuru(kunci, aktif) {
+  return panggil('/auth/preferensi', { method: 'PUT', body: JSON.stringify({ kunci, aktif }) });
+}
+
 export function ubahAcakOpsiGuru(aktif) {
   return panggil('/auth/acak-opsi', { method: 'PUT', body: JSON.stringify({ aktif }) });
 }

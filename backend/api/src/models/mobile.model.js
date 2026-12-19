@@ -193,11 +193,9 @@ export async function daftarLatihanUntukKelas(guruId, siswaId) {
        k.kelas_sasaran,
        (SELECT COUNT(*) FROM soal s WHERE s.kuis_id = k.id) AS jumlah_soal,
        (
-         SELECT l.skor
+         SELECT MAX(l.skor)
          FROM latihan l
-         WHERE l.kuis_id = k.id AND l.siswa_id = :siswaId
-         ORDER BY l.id DESC
-         LIMIT 1
+         WHERE l.kuis_id = k.id AND l.siswa_id = :siswaId AND l.selesai_at IS NOT NULL
        ) AS skor_terakhir,
        (
          SELECT l.selesai_at
@@ -231,7 +229,7 @@ export async function cariKuisLatihan(guruId, kuisId) {
 
 export async function daftarSoalTanpaKunci(kuisId) {
   const [soalRows] = await db.execute(
-    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik
+    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, petunjuk
      FROM soal
      WHERE kuis_id = :kuisId
      ORDER BY id ASC`,
@@ -262,10 +260,13 @@ export async function daftarSoalTanpaKunci(kuisId) {
 
   const acakOpsi = opsiRows.length === 0 || Boolean(opsiRows[0].acak_opsi_jawaban);
   return soalRows.map((s, idx) => {
-    const opsi = [...(opsiPerSoal.get(s.id) || [])];
+    const opsi = s.tipe === 'isian' ? [] : [...(opsiPerSoal.get(s.id) || [])];
     if (acakOpsi) {
+      // Acak tetap per soal: urutan sama di HP, smartboard, dan pratinjau.
+      let benih = Number(s.id) * 2654435761 % 4294967296;
+      const acakTetap = () => { benih = (benih * 1664525 + 1013904223) % 4294967296; return benih / 4294967296; };
       for (let i = opsi.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(acakTetap() * (i + 1));
         [opsi[i], opsi[j]] = [opsi[j], opsi[i]];
       }
       opsi.forEach((item, urutan) => { item.huruf = String.fromCharCode(65 + urutan); });
@@ -278,6 +279,7 @@ export async function daftarSoalTanpaKunci(kuisId) {
       bloom: s.bloom,
       kesulitan: s.kesulitan,
       durasiDetik: s.durasi_detik,
+      petunjuk: s.petunjuk || null,
       opsi,
     };
   });

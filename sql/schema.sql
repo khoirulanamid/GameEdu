@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS guru (
   status ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif',
   foto_profil MEDIUMTEXT NULL,
   acak_opsi_jawaban TINYINT(1) NOT NULL DEFAULT 1,
+  tampilkan_pembahasan TINYINT(1) NOT NULL DEFAULT 1,
+  efek_suara TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_guru_email UNIQUE (email)
 ) ENGINE=InnoDB;
@@ -75,6 +77,7 @@ CREATE TABLE IF NOT EXISTS soal (
   kesulitan ENUM('mudah', 'sedang', 'sulit') NOT NULL DEFAULT 'sedang',
   durasi_detik INT NOT NULL DEFAULT 30,
   pembahasan TEXT NULL,
+  petunjuk TEXT NULL,
   CONSTRAINT chk_soal_durasi CHECK (durasi_detik > 0),
   CONSTRAINT fk_soal_kuis
     FOREIGN KEY (kuis_id) REFERENCES kuis(id)

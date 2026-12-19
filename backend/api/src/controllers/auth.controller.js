@@ -17,6 +17,8 @@ function formatProfil(guru) {
     status: guru.status || 'aktif',
     fotoProfil: guru.foto_profil ?? '',
     acakOpsiJawaban: guru.acak_opsi_jawaban === undefined ? true : Boolean(guru.acak_opsi_jawaban),
+    tampilkanPembahasan: guru.tampilkan_pembahasan === undefined ? true : Boolean(guru.tampilkan_pembahasan),
+    efekSuara: guru.efek_suara === undefined ? true : Boolean(guru.efek_suara),
     created_at: guru.created_at,
   };
 }
@@ -271,6 +273,15 @@ export async function ubahAcakOpsi(req, res, next) {
   } catch (error) { return next(error); }
 }
 
+
+export async function ubahPreferensi(req, res, next) {
+  try {
+    if (typeof req.body?.aktif !== 'boolean') throw new HttpError(400, 'Pilihan harus true atau false');
+    const terbaru = await Guru.ubahPreferensiGuru(req.guru.id, req.body.kunci, req.body.aktif);
+    if (!terbaru) throw new HttpError(400, 'Pengaturan tidak dikenal');
+    return res.json({ data: formatProfil(terbaru), pesan: 'Pengaturan berhasil disimpan' });
+  } catch (error) { return next(error); }
+}
 
 export async function buatKodePairingSementara(req, res, next) {
   try {

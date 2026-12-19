@@ -48,8 +48,7 @@ async function ambilPeserta(sesiId) {
 }
 
 async function siapkanPetak(sesiId) {
-  const [ada] = await db.execute('SELECT COUNT(*) AS total FROM petak_sawah WHERE sesi_id = :sesiId', { sesiId });
-  if (Number(ada[0]?.total || 0) >= 25) return;
+  await db.execute('DELETE FROM petak_sawah WHERE sesi_id = :sesiId', { sesiId });
   const polaNilai = [
     [100, 100, 200, 100, 100],
     [100, 300, 300, 300, 100],
@@ -96,6 +95,7 @@ function kirimSoal(io, state) {
     template: state.sesi.template,
     timGiliran: state.timGiliran || null,
     petakDipilih: state.petakDipilih || null,
+    kaptenId: state.kapten?.[state.timGiliran] || null,
   });
   io.to(namaRoom(state.sesi.id)).emit('answer:count', { sudah: 0, total: state.totalPeserta });
 }
@@ -149,16 +149,24 @@ export function pasangRealtime(serverHttp) {
         socket.data.sesiId = sesi.id;
         await socket.join(namaRoom(sesi.id));
         const state = permainan.get(sesi.id);
+        if (state?.fase === 'sawah-pilih') {
+          socket.emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: state.timGiliran, fase: 'pilih', nomor: state.indeks + 1, totalSoal: state.soal.length, kaptenId: state.kapten?.[state.timGiliran] || null });
+        }
         if (state?.fase === 'soal') {
           const soal = state.soal[state.indeks];
           socket.emit('question:show', {
             soalId: soal.id,
             nomor: state.indeks + 1,
             totalSoal: state.soal.length,
+            kaptenId: state.kapten?.[state.timGiliran] || null,
             teks: soal.teks,
             tipe: soal.tipe,
             opsi: soal.opsi,
             durasiDetik: Number(soal.durasiDetik || 30),
+            template: state.sesi.template,
+            timGiliran: state.timGiliran || null,
+            petakDipilih: state.petakDipilih || null,
+            kaptenId: state.kapten?.[state.timGiliran] || null,
           });
         }
       } catch (error) {
@@ -186,6 +194,7 @@ export function pasangRealtime(serverHttp) {
           jawaban: new Map(),
           totalPeserta: peserta.length,
           timGiliran: 'A',
+          kapten: Object.fromEntries(['A','B','C','D'].map((tim) => [tim, peserta.filter((x) => x.tim === tim).sort((a,b) => a.siswaId - b.siswaId)[0]?.siswaId || null])),
         };
         permainan.set(sesi.id, state);
         await socket.join(namaRoom(sesi.id));
@@ -193,7 +202,7 @@ export function pasangRealtime(serverHttp) {
         io.to(namaRoom(sesi.id)).emit('leaderboard:update', peserta);
         if (sesi.template === 'rebut_sawah') {
           state.fase = 'sawah-pilih';
-          io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A', fase: 'pilih' });
+          io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A', fase: 'pilih', kaptenId: state.kapten.A });
         } else {
           kirimSoal(io, state);
         }
@@ -232,7 +241,8 @@ export function pasangRealtime(serverHttp) {
         if (!state || state.fase !== 'soal') return;
         state.fase = 'reveal';
         const soal = state.soal[state.indeks];
-        const [soalRows] = await db.execute('SELECT pembahasan FROM soal WHERE id = :id LIMIT 1', { id: soal.id });
+        const [soalRows] = await db.execute('SELECT s.pembahasan, g.tampilkan_pembahasan FROM soal s JOIN kuis k ON k.id = s.kuis_id JOIN guru g ON g.id = k.guru_id WHERE s.id = :id LIMIT 1', { id: soal.id });
+        const pembahasanTampil = soalRows[0]?.tampilkan_pembahasan === 0 ? '' : (soalRows[0]?.pembahasan || '');
         const [opsiRows] = await db.execute('SELECT id, huruf, teks, is_kunci FROM opsi WHERE soal_id = :id ORDER BY huruf, id', { id: soal.id });
         const kunciOpsi = opsiRows.find((item) => Boolean(item.is_kunci));
         const kunciTampil = soal.opsi.find((item) => Number(item.id) === Number(kunciOpsi?.id));
@@ -269,7 +279,7 @@ export function pasangRealtime(serverHttp) {
             poin,
             kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
             kunciTeks: kunciOpsi?.teks || null,
-            pembahasan: soalRows[0]?.pembahasan || '',
+            pembahasan: pembahasanTampil,
             waktuDetik: jawaban ? Math.max(1, Math.round(jawaban.waktuMs / 1000)) : null,
             terjawab: Boolean(jawaban),
           });
@@ -293,7 +303,7 @@ export function pasangRealtime(serverHttp) {
         io.to(namaRoom(state.sesi.id)).emit('answer:result', {
           kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
           kunciTeks: kunciOpsi?.teks || null,
-          pembahasan: soalRows[0]?.pembahasan || '',
+          pembahasan: pembahasanTampil,
         });
         io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
         if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
@@ -311,6 +321,7 @@ export function pasangRealtime(serverHttp) {
             petak: await ambilPetak(state.sesi.id),
             timGiliran: state.timGiliran,
             fase: 'reveal',
+            kaptenId: state.kapten?.[state.timGiliran] || null,
           });
         }
       } catch (error) {
@@ -341,6 +352,9 @@ export function pasangRealtime(serverHttp) {
             petak: await ambilPetak(state.sesi.id),
             timGiliran: state.timGiliran,
             fase: 'pilih',
+            nomor: state.indeks + 1,
+            totalSoal: state.soal.length,
+            kaptenId: state.kapten?.[state.timGiliran] || null,
           });
         } else {
           kirimSoal(io, state);
@@ -356,6 +370,7 @@ export function pasangRealtime(serverHttp) {
         const state = permainan.get(socket.data.sesiId);
         if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'soal') return;
         if ((socket.data.tim || 'A') !== state.timGiliran || state.jawabanTimAkhir) return;
+        if (state.kapten?.[state.timGiliran] && Number(pengguna.sub) !== Number(state.kapten[state.timGiliran])) return;
         const opsiId = Number(payload.opsiId);
         if (!opsiId) return;
         state.suaraTim.set(pengguna.sub, opsiId);
@@ -373,19 +388,21 @@ export function pasangRealtime(serverHttp) {
         const state = permainan.get(socket.data.sesiId);
         if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'soal') return;
         if ((socket.data.tim || 'A') !== state.timGiliran || state.jawabanTimAkhir) return;
-        const opsiId = Number(payload.opsiId);
-        if (!opsiId) return;
-        state.jawabanTimAkhir = opsiId;
+        if (state.kapten?.[state.timGiliran] && Number(pengguna.sub) !== Number(state.kapten[state.timGiliran])) return;
+        const opsiId = Number(payload.opsiId) || null;
+        const isian = payload.isian ? String(payload.isian).trim() : null;
+        if (!opsiId && !isian) return;
+        state.jawabanTimAkhir = opsiId || isian;
         const peserta = await ambilPeserta(state.sesi.id);
         for (const item of peserta.filter((x) => x.tim === state.timGiliran)) {
           state.jawaban.set(item.siswaId, {
             opsiId,
             opsi: null,
-            isian: null,
+            isian,
             waktuMs: Math.max(0, Math.min(Date.now() - state.mulaiSoalAt, Number(state.soal[state.indeks].durasiDetik || 30) * 1000)),
           });
         }
-        io.to(namaRoom(state.sesi.id)).emit('sawah:final', { opsiId });
+        io.to(namaRoom(state.sesi.id)).emit('sawah:final', { opsiId, isian });
         io.to(namaRoom(state.sesi.id)).emit('answer:count', { sudah: state.jawaban.size, total: state.totalPeserta });
       } catch (error) {
         console.error('sawah:final gagal', error.message);
@@ -398,6 +415,7 @@ export function pasangRealtime(serverHttp) {
         const state = permainan.get(socket.data.sesiId);
         if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'sawah-pilih') return;
         if ((socket.data.tim || 'A') !== state.timGiliran) return;
+        if (state.kapten?.[state.timGiliran] && Number(pengguna.sub) !== Number(state.kapten[state.timGiliran])) return;
         const baris = Number(payload.baris);
         const kolom = Number(payload.kolom);
         if (baris < 0 || baris > 4 || kolom < 0 || kolom > 4) return;

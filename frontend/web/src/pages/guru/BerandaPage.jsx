@@ -294,6 +294,9 @@ export default function BerandaPage() {
                   </div>
                 </div>
               ))}
+              {kuisTerbaruDetail?.soal?.length > soalTerbaru.length && (
+                <p className="dolan-muted-text">Menampilkan {soalTerbaru.length} dari {kuisTerbaruDetail.soal.length} soal. Sisanya ada di Bank Soal.</p>
+              )}
             </div>
           )}
         </article>

@@ -12,7 +12,7 @@ function formatRingkasanKuis(row) {
     mapel: row.mapel,
     bab: row.bab,
     kelas_sasaran: row.kelas_sasaran,
-    status: row.status,
+    status: Number(row.jumlah_soal ?? 0) === 0 ? 'draf' : row.status,
     jumlah_soal: Number(row.jumlah_soal ?? 0),
     sebaran_bloom: {
       c1_c2: Number(row.bloom_c1_c2 ?? 0),
@@ -48,7 +48,7 @@ export async function findAllByGuru(guruId, conn = getPool()) {
      LEFT JOIN soal s ON s.kuis_id = k.id
      WHERE k.guru_id = ?
      GROUP BY k.id, k.guru_id, k.judul, k.mapel, k.bab, k.kelas_sasaran, k.status
-     ORDER BY k.id DESC`,
+     ORDER BY k.bab ASC, k.id ASC`,
     [guruId],
   );
 

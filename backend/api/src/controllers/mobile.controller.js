@@ -98,7 +98,7 @@ export function susunPeringkatTim(peringkatSiswa) {
 
   return Array.from(petaTim.values())
     .sort((a, b) => b.totalPoin - a.totalPoin || a.tim.localeCompare(b.tim))
-    .map((item, idx) => ({ ...item, peringkat: idx + 1 }));
+    .map((item, idx, arr) => ({ ...item, peringkat: idx > 0 && item.totalPoin === arr[idx-1].totalPoin ? arr.slice(0, idx).filter((x,i,a) => i===0 || x.totalPoin !== a[i-1].totalPoin).length : idx + 1 }));
 }
 
 async function wajibSiswa(siswaId) {
@@ -459,8 +459,11 @@ export async function peringkat(req, res, next) {
     });
 
     const menangTim = await Mobile.menangSesiTim({ kelasId: siswa.kelas_id, periode });
-    const peringkatSiswa = barisSiswa.map((s, idx) => ({
-      peringkat: idx + 1,
+    let peringkatTerakhir = 0; let poinTerakhir = null;
+    const peringkatSiswa = barisSiswa.map((s, idx) => {
+      if (Number(s.total_poin || 0) !== poinTerakhir) { peringkatTerakhir = idx + 1; poinTerakhir = Number(s.total_poin || 0); }
+      return {
+      peringkat: peringkatTerakhir,
       id: s.id,
       nama: s.nama,
       nis: s.nis,
@@ -470,7 +473,8 @@ export async function peringkat(req, res, next) {
       poinLatihan: Number(s.poin_latihan || 0),
       totalPoin: Number(s.total_poin || 0),
       adalahSaya: s.id === siswa.id,
-    }));
+      };
+    });
 
     return res.json({
       data: {

@@ -373,13 +373,11 @@ export default function BankSoalPage() {
                 </div>
 
                 <div className="dolan-header-actions">
-                  <Link
-                    to={`/guru/sesi/baru?kuisId=${kuisTerpilih.id}`}
-                    state={{ kuisId: kuisTerpilih.id }}
-                    className="dolan-btn-mint"
-                  >
-                    Pakai di sesi
-                  </Link>
+                  {soalKuisTerpilih.length > 0 ? (
+                    <Link to={`/guru/sesi/baru?kuisId=${kuisTerpilih.id}`} state={{ kuisId: kuisTerpilih.id }} className="dolan-btn-mint">Pakai di sesi</Link>
+                  ) : (
+                    <span className="dolan-btn-mint" aria-disabled="true" style={{ opacity: 0.5, pointerEvents: 'none' }}>Belum ada soal</span>
+                  )}
                   <Link
                     to={`/guru/soal/baru?kuisId=${kuisTerpilih.id}`}
                     state={{ kuisId: kuisTerpilih.id }}

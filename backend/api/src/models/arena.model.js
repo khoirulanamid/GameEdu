@@ -54,10 +54,12 @@ export async function cariSesiArena(guruId, kodeRoom) {
        k.judul AS nama_kuis,
        k.mapel,
        k.bab,
-       kl.nama AS nama_kelas
+       kl.nama AS nama_kelas,
+       g.efek_suara
      FROM sesi s
      JOIN kuis k ON k.id = s.kuis_id
      JOIN kelas kl ON kl.id = s.kelas_id
+     JOIN guru g ON g.id = s.guru_id
      WHERE (s.kode_room = :kodeRoom OR s.id = :kodeRoom) AND s.guru_id = :guruId
      LIMIT 1`,
     { kodeRoom, guruId },

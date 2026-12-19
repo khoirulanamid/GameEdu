@@ -22,7 +22,7 @@ export async function withTransaction(callback) {
 
 export async function findByKuisId(kuisId, conn = getPool()) {
   const [rows] = await conn.query(
-    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan
+    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk
      FROM soal
      WHERE kuis_id = ?
      ORDER BY id ASC`,
@@ -33,7 +33,7 @@ export async function findByKuisId(kuisId, conn = getPool()) {
 
 export async function findById(id, conn = getPool()) {
   const [rows] = await conn.query(
-    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan
+    `SELECT id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk
      FROM soal
      WHERE id = ?
      LIMIT 1`,
@@ -53,6 +53,7 @@ export async function findWithGuruById(id, conn = getPool()) {
        s.kesulitan,
        s.durasi_detik,
        s.pembahasan,
+       s.petunjuk,
        k.guru_id
      FROM soal s
      INNER JOIN kuis k ON k.id = s.kuis_id
@@ -72,12 +73,13 @@ export async function create(data, conn = getPool()) {
     kesulitan,
     durasi_detik,
     pembahasan,
+    petunjuk,
   } = data;
 
   const [result] = await conn.query(
-    `INSERT INTO soal (kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan],
+    `INSERT INTO soal (kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk],
   );
 
   return findById(result.insertId, conn);
@@ -92,13 +94,14 @@ export async function updateById(id, data, conn = getPool()) {
     kesulitan,
     durasi_detik,
     pembahasan,
+    petunjuk,
   } = data;
 
   await conn.query(
     `UPDATE soal
-     SET kuis_id = ?, tipe = ?, teks = ?, bloom = ?, kesulitan = ?, durasi_detik = ?, pembahasan = ?
+     SET kuis_id = ?, tipe = ?, teks = ?, bloom = ?, kesulitan = ?, durasi_detik = ?, pembahasan = ?, petunjuk = ?
      WHERE id = ?`,
-    [kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, id],
+    [kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk, id],
   );
 
   return findById(id, conn);

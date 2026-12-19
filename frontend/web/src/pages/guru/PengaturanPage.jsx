@@ -11,6 +11,7 @@ import {
   putuskanSmartboard,
   tambahSmartboard,
   ubahAcakOpsiGuru,
+  ubahPreferensiGuru,
   ubahFotoProfilGuru,
   ubahProfilGuru,
 } from '../../services/api.js';
@@ -106,7 +107,7 @@ export default function PengaturanPage() {
       const data = await ambilProfilGuru();
       setProfil(data);
       setFotoProfil(data.fotoProfil || '');
-      setPreferensi((prev) => ({ ...prev, acakOpsiJawaban: data.acakOpsiJawaban ?? true }));
+      setPreferensi((prev) => ({ ...prev, acakOpsiJawaban: data.acakOpsiJawaban ?? true, tampilkanPembahasan: data.tampilkanPembahasan ?? true, efekSuara: data.efekSuara ?? true }));
       setNama(data.nama ?? '');
       setMapel(data.mapel ?? '');
       setSekolah(data.sekolah ?? '');
@@ -314,9 +315,9 @@ export default function PengaturanPage() {
       <button type="button" role="switch" aria-checked={Boolean(preferensi[kunci])} className={preferensi[kunci] ? 'pengaturan-saklar aktif' : 'pengaturan-saklar'} onClick={async () => {
         const berikutnya = { ...preferensi, [kunci]: !preferensi[kunci] };
         simpanPreferensiLokal(berikutnya);
-        if (kunci === 'acakOpsiJawaban') {
-          try { await ubahAcakOpsiGuru(berikutnya[kunci]); }
-          catch (err) { setErrorProfil(err.message || 'Gagal menyimpan pengaturan acak opsi.'); }
+        if (['acakOpsiJawaban', 'tampilkanPembahasan', 'efekSuara'].includes(kunci)) {
+          try { await ubahPreferensiGuru(kunci, berikutnya[kunci]); }
+          catch (err) { setErrorProfil(err.message || 'Gagal menyimpan pengaturan.'); }
         }
       }}>
         <span />
@@ -781,8 +782,8 @@ export default function PengaturanPage() {
             </div>
           </div>
           <div className="pengaturan-saklar-list">
-            {saklar('tampilkanPembahasan', 'Tampilkan pembahasan', 'Pembahasan muncul di HP siswa setelah jawaban dibuka', true)}
-            {saklar('efekSuara', 'Efek suara di smartboard', 'Bunyi saat timer habis dan saat petak direbut', true)}
+            {saklar('tampilkanPembahasan', 'Tampilkan pembahasan', 'Pembahasan muncul di HP siswa setelah jawaban dibuka')}
+            {saklar('efekSuara', 'Efek suara di smartboard', 'Bunyi saat jawaban dibuka di smartboard')}
             {saklar('acakOpsiJawaban', 'Acak urutan opsi jawaban', 'Mengurangi siswa saling menyontek pilihan huruf')}
           </div>
         </section>

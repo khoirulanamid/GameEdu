@@ -149,6 +149,7 @@ function validasiSoalBody(body, fallbackKuisId = null) {
   }
   const pembahasan =
     typeof payload.pembahasan === 'string' ? payload.pembahasan.trim() : '';
+  const petunjuk = typeof payload.petunjuk === 'string' ? payload.petunjuk.trim() : '';
 
   let hasilOpsi;
   if (tipe === 'pilihan_ganda') {
@@ -180,6 +181,7 @@ function validasiSoalBody(body, fallbackKuisId = null) {
       kesulitan,
       durasi_detik,
       pembahasan,
+      petunjuk,
     },
     opsiList: hasilOpsi.opsiList,
   };
@@ -213,6 +215,7 @@ export async function buatSoal(req, res, next) {
       return {
         ...soalBaru,
         pembahasan: soalBaru.pembahasan ?? '',
+        petunjuk: soalBaru.petunjuk ?? '',
         opsi: opsiTersimpan,
       };
     });
@@ -272,6 +275,7 @@ export async function ubahSoal(req, res, next) {
       return {
         ...soalUpdate,
         pembahasan: soalUpdate.pembahasan ?? '',
+        petunjuk: soalUpdate.petunjuk ?? '',
         opsi: opsiUpdate,
       };
     });

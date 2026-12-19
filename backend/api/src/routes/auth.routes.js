@@ -9,6 +9,7 @@ import {
   pairingSmartboard,
   statusKodePairingSementara,
   ubahAcakOpsi,
+  ubahPreferensi,
   ubahFotoProfil,
   ubahProfil,
 } from '../controllers/auth.controller.js';
@@ -25,6 +26,7 @@ router.get('/profil', authProfil, ambilProfil);
 router.put('/profil', authProfil, ubahProfil);
 router.put('/foto-profil', authProfil, ubahFotoProfil);
 router.put('/acak-opsi', authProfil, ubahAcakOpsi);
+router.put('/preferensi', authProfil, ubahPreferensi);
 router.put('/ganti-password', authProfil, gantiPassword);
 router.delete('/akun', authProfil, hapusAkun);
 

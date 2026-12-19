@@ -55,6 +55,7 @@ function buatFormSoalKosong() {
     opsiBs: buatOpsiBsDefault(),
     jawabanIsian: '',
     pembahasan: '',
+    petunjuk: '',
   };
 }
 
@@ -182,6 +183,7 @@ export default function FormSoalPage() {
           durasiDetik: String(soalKetemu.durasi_detik ?? 30),
           teks: soalKetemu.teks || '',
           pembahasan: soalKetemu.pembahasan || '',
+          petunjuk: soalKetemu.petunjuk || '',
           opsiPg: ekstrakOpsiPgDariSoal(soalKetemu.opsi),
           opsiBs: ekstrakOpsiBsDariSoal(soalKetemu.opsi),
           jawabanIsian: (soalKetemu.opsi || []).find((o) => o.is_kunci)?.teks ?? '',
@@ -311,6 +313,7 @@ export default function FormSoalPage() {
       kesulitan: form.kesulitan,
       durasi_detik: durasiAngka,
       pembahasan: form.pembahasan.trim(),
+      petunjuk: form.petunjuk.trim(),
       opsi: opsiPayload.map((o) => ({ huruf: o.huruf, teks: o.teks.trim(), is_kunci: Boolean(o.is_kunci) })),
     };
   };
@@ -492,6 +495,8 @@ export default function FormSoalPage() {
             <div className="dolan-form-field" style={{ marginBottom: 0 }}>
               <label className="dolan-form-label" htmlFor={`soal-pembahasan-${form.kunciForm}`}>Pembahasan (tampil setelah jawaban dibuka)</label>
               <textarea id={`soal-pembahasan-${form.kunciForm}`} className="dolan-form-input dolan-form-textarea" value={form.pembahasan} onChange={(e) => ubahFormSoal(form.kunciForm, { pembahasan: e.target.value })} placeholder="Penjelasan jawaban benar (opsional)" />
+              <label className="dolan-form-label" htmlFor={`soal-petunjuk-${form.kunciForm}`}>Petunjuk (tampil saat siswa minta petunjuk di Latihan)</label>
+              <textarea id={`soal-petunjuk-${form.kunciForm}`} className="dolan-form-input dolan-form-textarea" value={form.petunjuk} onChange={(e) => ubahFormSoal(form.kunciForm, { petunjuk: e.target.value })} placeholder="Petunjuk tanpa membocorkan jawaban (opsional)" />
             </div>
           </section>
         ))}

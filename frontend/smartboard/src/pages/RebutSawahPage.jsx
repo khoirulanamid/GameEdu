@@ -31,6 +31,7 @@ export default function RebutSawahPage() {
     soalAktif,
     petakSawah,
     timGiliran,
+    nomorSawah,
     sudahJawab,
     kunciTerbuka,
     sisaDetik,
@@ -65,8 +66,10 @@ export default function RebutSawahPage() {
   }
 
   const realtimeSiap = statusSocket === 'tersambung';
-  const soalTampil = soalAktif || daftarSoal[0] || null;
+  const soalTampil = soalAktif || daftarSoal[(nomorSawah || 1) - 1] || daftarSoal[0] || null;
   const papanTim = hitungSkorTim(petakSawah);
+  const selesai = fase === 'selesai';
+  const juaraTim = papanTim.filter((t) => t.poin === papanTim[0]?.poin && t.jumlahPetak === papanTim[0]?.jumlahPetak);
 
   return (
     <section className="arena-board">
@@ -77,7 +80,7 @@ export default function RebutSawahPage() {
           <span className="sawah-subjudul">{sesi.nama} · mode Arena</span>
         </div>
         <div className="sawah-top-kanan">
-          <span className="sawah-musim">Musim tanam {Math.min((soalTampil?.nomor || 1), daftarSoal.length || 12)} / {daftarSoal.length || 12}</span>
+          <span className="sawah-musim">Musim tanam {Math.min((nomorSawah || soalTampil?.nomor || 1), daftarSoal.length || 12)} / {daftarSoal.length || 12}</span>
           <RoomCode kode={sesi.kodeRoom} />
         </div>
       </header>
@@ -86,11 +89,21 @@ export default function RebutSawahPage() {
         <div className="arena-stage">
           <SawahBoard petak={petakSawah} timGiliran={timGiliran} />
 
-          {soalTampil && (
+          {selesai && (
+            <section className="arena-panel sawah-selesai">
+              <small>Permainan selesai</small>
+              <h2>{juaraTim.length > 1 ? 'Hasil seri' : `Juara Tim ${juaraTim[0]?.nama}`}</h2>
+              <p>{juaraTim.map((t) => `Tim ${t.nama}`).join(' dan ')} · {juaraTim[0]?.jumlahPetak} petak · {juaraTim[0]?.poin} poin panen</p>
+              <button type="button" className="button primary" disabled={!realtimeSiap} onClick={mulaiGame}>Main lagi</button>
+              <Link className="button ghost" to="/beranda">Kembali ke Beranda Arena</Link>
+            </section>
+          )}
+
+          {!selesai && soalTampil && (
             <section className="arena-panel">
               <div className="arena-question-head">
                 <span className="arena-pill">
-                  Soal #{soalTampil.nomor || 1} ({fase === 'lobi' ? 'Pratinjau tanpa kunci' : 'Aktif'})
+                  Soal #{nomorSawah || soalTampil.nomor || 1} ({fase === 'lobi' ? 'Pratinjau tanpa kunci' : 'Aktif'})
                 </span>
                 <span className="arena-answer-counter">
                   Terjawab: {sudahJawab.sudah} / {sudahJawab.total || peserta.length}
@@ -118,7 +131,7 @@ export default function RebutSawahPage() {
             </section>
           )}
 
-          <section className="arena-panel arena-controls">
+          {!selesai && (<section className="arena-panel arena-controls">
             <div>
               <strong>Kontrol Rebut Sawah</strong>
               <p className="arena-muted">
@@ -153,20 +166,20 @@ export default function RebutSawahPage() {
                 Soal Berikutnya
               </button>
             </div>
-          </section>
+          </section>)}
         </div>
 
         <div className="arena-side-stack">
           <section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
-            <small>Giliran menanam</small>
-            <h2>Tim {TIM[timGiliran || 'A'].nama}</h2>
-            <p>Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.</p>
+            <small>{selesai ? 'Permainan selesai' : 'Giliran menanam'}</small>
+            <h2>{selesai ? `Juara Tim ${juaraTim[0]?.nama}` : `Tim ${TIM[timGiliran || 'A'].nama}`}</h2>
+            <p>{selesai ? 'Panen akhir ada di bawah.' : 'Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.'}</p>
           </section>
           <section className="sawah-petunjuk">
             <p>Ketuk petak bertanda tunas untuk membuka soal. Petak tengah adalah <strong>lumbung padi (500)</strong>: soal tersulit, panen terbesar.</p>
           </section>
           <section className="sawah-panen">
-            <small>Hasil panen sementara</small>
+            <small>{selesai ? 'Hasil panen akhir' : 'Hasil panen sementara'}</small>
             {papanTim.map((item) => (
               <div key={item.tim} className="sawah-panen-baris">
                 <span className="sawah-lingkaran kecil" style={{ backgroundColor: TIM[item.tim].bg, color: TIM[item.tim].fg }}>{item.tim}</span>

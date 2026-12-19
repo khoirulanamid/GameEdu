@@ -10,7 +10,7 @@ const PILIH_SESI = `
     s.template,
     s.mode,
     s.kode_room,
-    s.status,
+    CASE WHEN s.status <> 'selesai' AND COALESCE(s.jadwal, s.mulai_at) < DATE_SUB(NOW(), INTERVAL 1 DAY) THEN 'selesai' ELSE s.status END AS status,
     s.jadwal,
     s.mulai_at,
     s.selesai_at,

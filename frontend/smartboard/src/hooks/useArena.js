@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ambilDetailSesiArena, ambilTokenSmartboard } from '../services/api.js';
 import {
   dengarkanEvent,
@@ -9,11 +9,13 @@ import {
 
 export function useArena(kodeRoom) {
   const [sesi, setSesi] = useState(null);
+  const sesiRef = useRef(null);
   const [peserta, setPeserta] = useState([]);
   const [daftarSoal, setDaftarSoal] = useState([]);
   const [soalAktif, setSoalAktif] = useState(null);
   const [petakSawah, setPetakSawah] = useState([]);
   const [timGiliran, setTimGiliran] = useState('A');
+  const [nomorSawah, setNomorSawah] = useState(1);
   const [sudahJawab, setSudahJawab] = useState({ sudah: 0, total: 0 });
   const [kunciTerbuka, setKunciTerbuka] = useState(null);
   const [pembahasanTerbuka, setPembahasanTerbuka] = useState('');
@@ -30,6 +32,7 @@ export function useArena(kodeRoom) {
     try {
       const detail = await ambilDetailSesiArena(kodeRoom);
       setSesi(detail.sesi);
+      sesiRef.current = detail.sesi;
       setPeserta(detail.peserta || []);
       setDaftarSoal(detail.soal || []);
       setPetakSawah(detail.petakSawah || []);
@@ -71,12 +74,13 @@ export function useArena(kodeRoom) {
       dengarkanEvent('room:player-joined', (data) => {
         if (!data?.nama) return;
         setPeserta((prev) => {
-          const sudahAda = prev.some((p) => p.nama === data.nama && p.tim === data.tim);
+          const sudahAda = prev.some((p) => (data.siswaId && Number(p.siswaId || p.siswa_id) === Number(data.siswaId)) || (p.nama === data.nama && p.tim === data.tim));
           if (sudahAda) return prev;
           const baru = [
             ...prev,
             {
-              id: `live-${data.nama}-${Date.now()}`,
+              id: `live-${data.siswaId || data.nama}`,
+              siswaId: data.siswaId || null,
               nama: data.nama,
               tim: data.tim || 'A',
               poin: 0,
@@ -112,6 +116,16 @@ export function useArena(kodeRoom) {
       dengarkanEvent('answer:result', (data) => {
         if (!data) return;
         setFase('reveal');
+        if (sesiRef.current?.efek_suara !== 0) {
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osilator = ctx.createOscillator();
+            osilator.frequency.value = 880;
+            osilator.connect(ctx.destination);
+            osilator.start();
+            osilator.stop(ctx.currentTime + 0.25);
+          } catch {}
+        }
         setKunciTerbuka(data.kunci || null);
         setPembahasanTerbuka(data.pembahasan || '');
       }),
@@ -134,6 +148,8 @@ export function useArena(kodeRoom) {
         if (!data) return;
         if (Array.isArray(data.petak)) setPetakSawah(data.petak);
         if (data.timGiliran) setTimGiliran(data.timGiliran);
+        if (data.nomor) setNomorSawah(data.nomor);
+        if (data.fase === 'pilih') { setSoalAktif(null); setKunciTerbuka(null); setFase('lobi'); setHasilAkhir(null); }
       }),
       dengarkanEvent('game:end', (data) => {
         setFase('selesai');
@@ -180,6 +196,7 @@ export function useArena(kodeRoom) {
     soalAktif,
     petakSawah,
     timGiliran,
+    nomorSawah,
     sudahJawab,
     kunciTerbuka,
     pembahasanTerbuka,

@@ -44,15 +44,15 @@ INSERT INTO kuis (id, guru_id, judul, mapel, bab, kelas_sasaran, status) VALUES
   (3, 1, 'Bab 2 · Sistem Persamaan',    'Matematika', 'Bab 2', 'X IPA 1',  'draf');
 
 -- 5. Soal pendukung untuk laporan Bloom (C1-C5)
-INSERT INTO soal (id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan) VALUES
-  (1, 1, 'pilihan_ganda', 'Suku pertama pada barisan aritmetika 3, 7, 11, 15, ... adalah?', 'C1', 'mudah', 20, 'Suku pertama (U1) adalah bilangan paling awal yaitu 3.'),
-  (2, 1, 'benar_salah', 'Pada barisan 2, 6, 18, 54, ..., rasio antar suku berturut-turut adalah 3.', 'C2', 'mudah', 25, 'Benar, karena 6/2 = 18/6 = 54/18 = 3.'),
-  (3, 1, 'pilihan_ganda', 'Jumlah 10 suku pertama deret 2 + 4 + 6 + ... adalah?', 'C3', 'sedang', 30, 'S10 = 10/2 * (2*2 + 9*2) = 5 * 22 = 110.'),
-  (4, 1, 'pilihan_ganda', 'Tabungan naik Rp5.000 per minggu dari saldo awal Rp20.000. Pada minggu keberapa tabungan mencapai Rp100.000?', 'C4', 'sulit', 45, 'Un = 20.000 + (n - 1)*5.000 = 100.000 -> n - 1 = 16 -> n = 17.'),
-  (5, 1, 'pilihan_ganda', 'Model mana yang paling tepat untuk pertumbuhan bakteri yang membelah diri dua kali lipat setiap jam?', 'C5', 'sulit', 45, 'Pertumbuhan dengan faktor pengali tetap mengikuti barisan/deret geometri.'),
-  (6, 1, 'isian', 'Tentukan beda (b) dari barisan aritmetika 5, 9, 13, 17, ...', 'C3', 'sedang', 30, 'Beda = 9 - 5 = 4.');
+INSERT INTO soal (id, kuis_id, tipe, teks, bloom, kesulitan, durasi_detik, pembahasan, petunjuk) VALUES
+  (1, 1, 'pilihan_ganda', 'Suku pertama pada barisan aritmetika 3, 7, 11, 15, ... adalah?', 'C1', 'mudah', 20, 'Suku pertama (U1) adalah bilangan paling awal yaitu 3.', 'Lihat bilangan paling awal pada barisan.'),
+  (2, 1, 'benar_salah', 'Pada barisan 2, 6, 18, 54, ..., rasio antar suku berturut-turut adalah 3.', 'C2', 'mudah', 25, 'Benar, karena 6/2 = 18/6 = 54/18 = 3.', 'Bagi suku sesudahnya dengan suku sebelumnya.'),
+  (3, 1, 'pilihan_ganda', 'Jumlah 10 suku pertama deret 2 + 4 + 6 + ... adalah?', 'C3', 'sedang', 30, 'S10 = 10/2 * (2*2 + 9*2) = 5 * 22 = 110.', 'Pakai rumus jumlah n suku pertama, S10.'),
+  (4, 1, 'pilihan_ganda', 'Tabungan naik Rp5.000 per minggu dari saldo awal Rp20.000. Pada minggu keberapa tabungan mencapai Rp100.000?', 'C4', 'sulit', 45, 'Un = 20.000 + (n - 1)*5.000 = 100.000 -> n - 1 = 16 -> n = 17.', 'Pakai Un = a + (n-1)b, lalu cari n.'),
+  (5, 1, 'pilihan_ganda', 'Model mana yang paling tepat untuk pertumbuhan bakteri yang membelah diri dua kali lipat setiap jam?', 'C5', 'sulit', 45, 'Pertumbuhan dengan faktor pengali tetap mengikuti barisan/deret geometri.', 'Pertumbuhan berlipat dengan faktor tetap, bukan bertambah tetap.'),
+  (6, 1, 'isian', 'Tentukan beda (b) dari barisan aritmetika 5, 9, 13, 17, ...', 'C3', 'sedang', 30, 'Beda = 9 - 5 = 4.', 'Kurangkan suku kedua dengan suku pertama.');
 
--- 6. Opsi jawaban untuk soal pg & bs (soal 6 isian tidak memiliki baris opsi)
+-- 6. Opsi jawaban. Soal 6 isian: satu baris kunci, tidak ditampilkan ke siswa
 INSERT INTO opsi (id, soal_id, huruf, teks, is_kunci) VALUES
   (1,  1, 'A', '3',  TRUE),
   (2,  1, 'B', '4',  FALSE),
@@ -75,7 +75,9 @@ INSERT INTO opsi (id, soal_id, huruf, teks, is_kunci) VALUES
   (15, 5, 'A', 'Aritmetika', FALSE),
   (16, 5, 'B', 'Geometri',   TRUE),
   (17, 5, 'C', 'Konstan',    FALSE),
-  (18, 5, 'D', 'Linier',     FALSE);
+  (18, 5, 'D', 'Linier',     FALSE),
+
+  (19, 6, 'A', '4',          TRUE);
 
 -- 7. Sesi permainan (1 selesai di XI IPA 2, 1 terjadwal di X IPA 1)
 INSERT INTO sesi (id, guru_id, kuis_id, kelas_id, nama, template, mode, kode_room, status, jadwal, mulai_at, selesai_at) VALUES
