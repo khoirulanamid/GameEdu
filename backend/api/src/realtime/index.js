@@ -187,9 +187,11 @@ export function pasangRealtime(serverHttp) {
         socket.data.sesiId = sesi.id;
         io.to(namaRoom(sesi.id)).emit('leaderboard:update', peserta);
         if (sesi.template === 'rebut_sawah') {
+          state.fase = 'sawah-pilih';
           io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A' });
+        } else {
+          kirimSoal(io, state);
         }
-        kirimSoal(io, state);
       } catch (error) {
         console.error('game:start gagal', error.message);
       }
@@ -289,6 +291,22 @@ export function pasangRealtime(serverHttp) {
           pembahasan: soalRows[0]?.pembahasan || '',
         });
         io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
+        if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
+          const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
+          if (adaBenar) {
+            await db.execute(
+              'UPDATE petak_sawah SET tim_pemilik = :tim WHERE sesi_id = :sesiId AND baris = :baris AND kolom = :kolom AND tim_pemilik IS NULL',
+              { tim: state.timGiliran, sesiId: state.sesi.id, baris: state.petakDipilih.baris, kolom: state.petakDipilih.kolom },
+            );
+          }
+          const urutan = ['A', 'B', 'C', 'D'];
+          state.timGiliran = urutan[(urutan.indexOf(state.timGiliran) + 1) % urutan.length];
+          state.petakDipilih = null;
+          io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
+            petak: await ambilPetak(state.sesi.id),
+            timGiliran: state.timGiliran,
+          });
+        }
       } catch (error) {
         console.error('answer:reveal gagal', error.message);
       }
@@ -311,7 +329,15 @@ export function pasangRealtime(serverHttp) {
           permainan.delete(state.sesi.id);
           return;
         }
-        kirimSoal(io, state);
+        if (state.sesi.template === 'rebut_sawah') {
+          state.fase = 'sawah-pilih';
+          io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
+            petak: await ambilPetak(state.sesi.id),
+            timGiliran: state.timGiliran,
+          });
+        } else {
+          kirimSoal(io, state);
+        }
       } catch (error) {
         console.error('question:next gagal', error.message);
       }
@@ -321,20 +347,19 @@ export function pasangRealtime(serverHttp) {
       try {
         if (pengguna.peran !== 'siswa') return;
         const state = permainan.get(socket.data.sesiId);
-        if (!state || state.sesi.template !== 'rebut_sawah') return;
+        if (!state || state.sesi.template !== 'rebut_sawah' || state.fase !== 'sawah-pilih') return;
+        if ((socket.data.tim || 'A') !== state.timGiliran) return;
         const baris = Number(payload.baris);
         const kolom = Number(payload.kolom);
         if (baris < 0 || baris > 4 || kolom < 0 || kolom > 4) return;
-        await db.execute(
-          'UPDATE petak_sawah SET tim_pemilik = :tim WHERE sesi_id = :sesiId AND baris = :baris AND kolom = :kolom AND tim_pemilik IS NULL',
-          { tim: socket.data.tim || 'A', sesiId: state.sesi.id, baris, kolom },
-        );
-        const urutan = ['A', 'B', 'C', 'D'];
-        state.timGiliran = urutan[(urutan.indexOf(state.timGiliran) + 1) % urutan.length];
-        io.to(namaRoom(state.sesi.id)).emit('sawah:update', {
-          petak: await ambilPetak(state.sesi.id),
-          timGiliran: state.timGiliran,
-        });
+        const petak = await ambilPetak(state.sesi.id);
+        const target = petak.find((item) => item.baris === baris && item.kolom === kolom);
+        if (!target || target.timPemilik) return;
+        const bersebelahan = petak.some((item) => item.timPemilik === state.timGiliran
+          && Math.abs(item.baris - baris) + Math.abs(item.kolom - kolom) === 1);
+        if (!bersebelahan) return;
+        state.petakDipilih = { baris, kolom };
+        kirimSoal(io, state);
       } catch (error) {
         console.error('sawah:pick gagal', error.message);
       }

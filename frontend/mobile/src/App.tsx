@@ -14,6 +14,12 @@ type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalS
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean; tim?: string; namaTim?: string };
 type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number; menangSesi?: number; adalahTimSaya?: boolean };
 type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
+type PetakSawah = { id: number; baris: number; kolom: number; nilai: number; timPemilik: string | null };
+const NAMA_TIM: Record<string, string> = { A: 'Komering', B: 'Ogan', C: 'Lematang', D: 'Musi' };
+const WARNA_TIM: Record<string, { bg: string; fg: string }> = {
+  A: { bg: '#A5B4FC', fg: '#1E1B4B' }, B: { bg: '#FDBA74', fg: '#431407' },
+  C: { bg: '#5EEAD4', fg: '#042F2E' }, D: { bg: '#F9A8D4', fg: '#500724' },
+};
 type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null };
 type Beranda = {
   siswa: Siswa;
@@ -79,6 +85,9 @@ export default function App() {
   const [hasilArena, setHasilArena] = useState<HasilArena | null>(null);
   const [sisaDetikArena, setSisaDetikArena] = useState(0);
   const [poinArena, setPoinArena] = useState(0);
+  const [petakSawah, setPetakSawah] = useState<PetakSawah[]>([]);
+  const [timGiliran, setTimGiliran] = useState('A');
+  const [petakPilihan, setPetakPilihan] = useState<PetakSawah | null>(null);
   const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
@@ -149,6 +158,13 @@ export default function App() {
       if (hasil && typeof hasil.totalPoin === 'number') setPoinArena(hasil.totalPoin);
       if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
+    });
+    socket.on('sawah:update', (data: { petak: PetakSawah[]; timGiliran: string }) => {
+      setPetakSawah(data.petak || []);
+      setTimGiliran(data.timGiliran || 'A');
+      setPetakPilihan(null);
+      setSoalArena(null);
+      setHasilArena(null);
     });
     socket.on('game:end', (hasil: { juara?: string }) => setPermainanSelesai(hasil || {}));
     return () => { socket.disconnect(); socketRef.current = null; };
@@ -548,6 +564,54 @@ export default function App() {
         <h1>Permainan selesai</h1>
         <p>{permainanSelesai.juara ? `Juara: ${permainanSelesai.juara}` : 'Terima kasih sudah bermain.'}</p>
         <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); setSoalArena(null); setPermainanSelesai(null); }}>Kembali ke dashboard</button>
+      </main>
+    );
+  }
+
+  if (sesiMasuk && sesiMasuk.template === 'rebut_sawah' && petakSawah.length > 0 && !soalArena) {
+    const timSaya = beranda.siswa.tim || 'A';
+    const giliranSaya = timGiliran === timSaya;
+    const milik = new Set(petakSawah.filter((item) => item.timPemilik === timGiliran).map((item) => `${item.baris},${item.kolom}`));
+    const adalahTunas = (item: PetakSawah) => !item.timPemilik && [[item.baris - 1, item.kolom], [item.baris + 1, item.kolom], [item.baris, item.kolom - 1], [item.baris, item.kolom + 1]].some(([b, k]) => milik.has(`${b},${k}`));
+    const warna = WARNA_TIM[timGiliran] || WARNA_TIM.A;
+    return (
+      <main className="room sawah-mobile">
+        <section className="sawah-mobile-giliran" style={{ backgroundColor: warna.bg, color: warna.fg }}>
+          <div><small>Giliran menanam</small><h1>Tim {NAMA_TIM[timGiliran]}</h1></div>
+          {giliranSaya && <span className="sawah-mobile-kapten">Kapten</span>}
+        </section>
+        <p className="sawah-mobile-petunjuk">{giliranSaya ? 'Pilih satu petak bertanda tunas yang bersebelahan dengan sawah timmu.' : `Tunggu kapten Tim ${NAMA_TIM[timGiliran]} memilih petak.`}</p>
+        <section className="sawah-mobile-papan">
+          <div className="sawah-mobile-grid">
+            {[...petakSawah].sort((a, b) => a.baris - b.baris || a.kolom - b.kolom).map((item) => {
+              const tunas = adalahTunas(item);
+              const lumbung = item.baris === 2 && item.kolom === 2;
+              const pemilik = item.timPemilik ? WARNA_TIM[item.timPemilik] : null;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={!giliranSaya || !tunas}
+                  onClick={() => setPetakPilihan(item)}
+                  className={`sawah-mobile-petak ${item.timPemilik ? 'dimiliki' : ''} ${tunas ? 'tunas' : ''} ${lumbung && !item.timPemilik ? 'lumbung' : ''} ${petakPilihan?.id === item.id ? 'dipilih' : ''}`}
+                  style={pemilik ? { borderColor: pemilik.bg } : undefined}
+                >
+                  {lumbung && !item.timPemilik ? <><span className="sawah-mobile-lumbung">⌂</span><small>{item.nilai}</small></>
+                    : item.timPemilik ? <><span className="sawah-mobile-lingkaran" style={{ backgroundColor: pemilik!.bg, color: pemilik!.fg }}>{item.timPemilik}</span><small>{item.nilai}</small></>
+                    : <>{tunas && <span>🌱</span>}<small>{item.nilai}</small></>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        <button
+          type="button"
+          className="sawah-mobile-tombol"
+          disabled={!giliranSaya || !petakPilihan}
+          onClick={() => petakPilihan && socketRef.current?.emit('sawah:pick', { baris: petakPilihan.baris, kolom: petakPilihan.kolom })}
+        >
+          {giliranSaya ? (petakPilihan ? `Tanam di petak ${petakPilihan.nilai} poin` : 'Pilih petak dulu') : `Giliran Tim ${NAMA_TIM[timGiliran]}`}
+        </button>
       </main>
     );
   }

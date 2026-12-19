@@ -176,3 +176,23 @@
 .peringkat-tim>small{color:#64748b}
 .peringkat-layar{padding-bottom:84px}
 .peringkat-saya strong{flex:0 0 auto}
+
+.sawah-mobile{justify-content:flex-start;text-align:left;align-items:stretch;background:#052e22}
+.sawah-mobile-giliran{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:20px;padding:20px}
+.sawah-mobile-giliran small{font-weight:700;opacity:.75}
+.sawah-mobile-giliran h1{margin:4px 0 0;font-size:1.7rem}
+.sawah-mobile-kapten{background:#172554;color:white;border-radius:999px;padding:7px 14px;font-weight:800;font-size:.85rem}
+.sawah-mobile-petunjuk{margin:20px 0!important;color:#dcfce7!important}
+.sawah-mobile-papan{background:#7c5a36;border-radius:22px;padding:14px}
+.sawah-mobile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.sawah-mobile-petak{aspect-ratio:1;border:3px solid transparent;border-radius:13px;background:repeating-linear-gradient(0deg,#4d9b8f 0 8px,#57a89c 8px 16px);color:#ecfdf5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px}
+.sawah-mobile-petak.dimiliki{background:repeating-linear-gradient(90deg,#65a30d 0 8px,#74b816 8px 16px)}
+.sawah-mobile-petak.tunas{border:2px dashed #ecfdf5}
+.sawah-mobile-petak.lumbung{background:#f59e0b;color:#451a03}
+.sawah-mobile-petak.dipilih{outline:3px solid white;box-shadow:0 0 0 3px #f97316}
+.sawah-mobile-petak:disabled{opacity:1}
+.sawah-mobile-lingkaran{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.sawah-mobile-petak small{background:rgba(6,40,32,.55);color:#ecfdf5;border-radius:999px;padding:2px 9px;font-weight:800}
+.sawah-mobile-lumbung{font-size:1.5rem;line-height:1}
+.sawah-mobile-tombol{margin-top:auto;border:0;border-radius:16px;background:#14532d;color:white;padding:18px;font-size:1.05rem;font-weight:900}
+.sawah-mobile-tombol:disabled{opacity:.65}
