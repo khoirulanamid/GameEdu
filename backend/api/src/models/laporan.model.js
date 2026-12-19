@@ -114,7 +114,7 @@ export async function ambilRekapKelas(kelasId, kuisId = null, rentang = null) {
      JOIN siswa sw ON sw.id = j.siswa_id
      WHERE sw.kelas_id = ?${filterKuisSql}${filterPeriodeSql}
      GROUP BY s.id, s.teks, s.bloom
-     HAVING jumlah_miskonsepsi > 0
+     HAVING SUM(CASE WHEN j.yakin = 'yakin' AND j.benar = 0 THEN 1 ELSE 0 END) > 0
      ORDER BY jumlah_miskonsepsi DESC, jumlah_jawaban DESC
      LIMIT 5`,
     paramsJawaban,
@@ -148,8 +148,8 @@ export async function ambilRekapKelas(kelasId, kuisId = null, rentang = null) {
      ) jf ON jf.siswa_id = sw.id
      WHERE sw.kelas_id = ?
      GROUP BY sw.id, sw.nama, sw.nis, sw.tim_default
-     HAVING jumlah_jawaban = 0 OR akurasi_persen < 60
-     ORDER BY (jumlah_jawaban = 0) DESC, akurasi_persen ASC, sw.nama ASC
+     HAVING COUNT(jf.id) = 0 OR ROUND(AVG(jf.benar) * 100) < 60
+     ORDER BY (COUNT(jf.id) = 0) DESC, akurasi_persen ASC, sw.nama ASC
      LIMIT 6`,
     siswaParams,
   );
