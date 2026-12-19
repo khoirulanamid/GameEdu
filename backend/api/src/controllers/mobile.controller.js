@@ -458,6 +458,7 @@ export async function peringkat(req, res, next) {
       periode,
     });
 
+    const menangTim = await Mobile.menangSesiTim({ kelasId: siswa.kelas_id, periode });
     const peringkatSiswa = barisSiswa.map((s, idx) => ({
       peringkat: idx + 1,
       id: s.id,
@@ -479,7 +480,11 @@ export async function peringkat(req, res, next) {
           nama: siswa.nama_kelas,
         },
         peringkatSiswa,
-        peringkatTim: susunPeringkatTim(peringkatSiswa),
+        peringkatTim: susunPeringkatTim(peringkatSiswa).map((item) => ({
+          ...item,
+          menangSesi: menangTim[item.tim] || 0,
+          adalahTimSaya: item.tim === (siswa.tim_default || 'A'),
+        })),
       },
       pesan: 'Peringkat berhasil diambil',
     });

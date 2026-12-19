@@ -12,7 +12,7 @@ type SoalLatihan = { id: number; nomor: number; tipe: string; teks: string; bloo
 type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: string; teks: string } | null; pembahasan?: string };
 type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean; tim?: string; namaTim?: string };
-type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number };
+type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number; menangSesi?: number; adalahTimSaya?: boolean };
 type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number };
 type HasilArena = { benar?: boolean; poin?: number; kunci?: string; kunciTeks?: string; pembahasan?: string; waktuDetik?: number | null; terjawab?: boolean; peringkat?: number | null; totalPoin?: number | null };
 type Beranda = {
@@ -798,13 +798,24 @@ export default function App() {
             ) : (
               <div className="peringkat-daftar">
                 {peringkatTim.map((item) => (
-                  <article key={item.tim}>
-                    <span className="peringkat-nomor">{item.peringkat}</span>
-                    <span className={`peringkat-inisial tim-${item.tim.toLowerCase()}`}>{item.tim}</span>
-                    <strong>Tim {item.namaTim}<small>{item.jumlahSiswa} siswa</small></strong>
-                    <b>{item.totalPoin}</b>
+                  <article key={item.tim} className={`peringkat-tim ${item.adalahTimSaya ? 'saya' : ''}`}>
+                    <div className="peringkat-tim-atas">
+                      <span className="peringkat-nomor">{item.peringkat}</span>
+                      <span className={`peringkat-inisial tim-${item.tim.toLowerCase()}`}>{item.tim}</span>
+                      <strong>Tim {item.namaTim}{item.adalahTimSaya ? ' (tim kamu)' : ''}</strong>
+                      <b>{item.totalPoin}</b>
+                    </div>
+                    <div className="peringkat-tim-garis"><i className={`tim-${item.tim.toLowerCase()}`} style={{ width: `${peringkatTim[0]?.totalPoin > 0 ? Math.round((item.totalPoin / peringkatTim[0].totalPoin) * 100) : 0}%` }} /></div>
+                    <small>{item.jumlahSiswa} anggota{item.menangSesi ? ` · menang ${item.menangSesi} sesi` : ''}</small>
                   </article>
                 ))}
+                {saya && (
+                  <div className="peringkat-saya">
+                    <strong>#{saya.peringkat}</strong>
+                    <span>{saya.peringkat === 1 ? 'Kamu peringkat 1. Pertahankan!' : `Kamu · ${poinNaik} poin lagi untuk naik ke #${saya.peringkat - 1}`}</span>
+                    <b>{saya.totalPoin}</b>
+                  </div>
+                )}
               </div>
             )}
           </section>

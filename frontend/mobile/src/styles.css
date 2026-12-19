@@ -165,3 +165,12 @@
 .peringkat-daftar strong small{display:block;color:#64748b;font-weight:500;margin-top:2px}
 .peringkat-saya{position:sticky;bottom:92px;display:flex;align-items:center;gap:12px;background:#172554;color:white;border-radius:16px;padding:16px}
 .peringkat-saya span{flex:1;font-size:.92rem}
+
+.peringkat-tim{display:grid!important;gap:10px}
+.peringkat-tim.saya{outline:2px solid #2f63ed}
+.peringkat-tim-atas{display:flex;align-items:center;gap:12px}
+.peringkat-tim-atas strong{flex:1;min-width:0}
+.peringkat-tim-garis{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.peringkat-tim-garis i{display:block;height:100%;border-radius:inherit}
+.peringkat-tim-garis i.tim-a{background:#a5b4fc}.peringkat-tim-garis i.tim-b{background:#fdba74}.peringkat-tim-garis i.tim-c{background:#5eead4}.peringkat-tim-garis i.tim-d{background:#f9a8d4}
+.peringkat-tim>small{color:#64748b}

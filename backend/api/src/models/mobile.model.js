@@ -517,3 +517,31 @@ export async function cariPercobaanBelumSelesai(siswaId, kuisId) {
   );
   return { ...baris[0], terjawabSoalIds: jawaban.map((item) => item.soal_id), hasilTerjawab: jawaban.map((item) => ({ soalId: item.soal_id, benar: Boolean(item.benar) })) };
 }
+
+export async function menangSesiTim({ kelasId, periode }) {
+  let kondisi = '';
+  if (periode === 'minggu') kondisi = 'AND COALESCE(s.mulai_at, s.jadwal, NOW()) >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
+  else if (periode === 'bulan') kondisi = 'AND COALESCE(s.mulai_at, s.jadwal, NOW()) >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+  const [baris] = await db.execute(
+    `SELECT ps.sesi_id, ps.tim, SUM(ps.poin) AS total
+     FROM peserta_sesi ps
+     JOIN sesi s ON s.id = ps.sesi_id
+     JOIN siswa sw ON sw.id = ps.siswa_id
+     WHERE sw.kelas_id = :kelasId ${kondisi}
+     GROUP BY ps.sesi_id, ps.tim`,
+    { kelasId },
+  );
+  const perSesi = new Map();
+  for (const row of baris) {
+    const daftar = perSesi.get(row.sesi_id) || [];
+    daftar.push({ tim: row.tim, total: Number(row.total || 0) });
+    perSesi.set(row.sesi_id, daftar);
+  }
+  const menang = { A: 0, B: 0, C: 0, D: 0 };
+  for (const daftar of perSesi.values()) {
+    const terbaik = Math.max(...daftar.map((item) => item.total));
+    if (terbaik <= 0) continue;
+    for (const item of daftar) if (item.total === terbaik && menang[item.tim] !== undefined) menang[item.tim] += 1;
+  }
+  return menang;
+}
