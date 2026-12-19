@@ -30,7 +30,7 @@
 .status-selesai{background:#e2e8f0;color:#475569}
 .status-draf{background:#ffedd5;color:#c2410c}
 .sesi-aksi{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.sesi-aksi-utama{border:0;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.sesi-aksi-utama{display:inline-flex;align-items:center;justify-content:center;width:150px;box-sizing:border-box;text-align:center;border:0;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
 .sesi-aksi-utama.hijau{background:#0d9488;color:#fff}
 .sesi-aksi-utama.biru-muda{background:#dbeafe;color:#1d4ed8}
 .sesi-aksi-utama.krem{background:#ffedd5;color:#c2410c}
