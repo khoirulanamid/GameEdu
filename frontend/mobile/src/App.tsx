@@ -705,16 +705,40 @@ export default function App() {
         <div className="tunggu-centang">★</div>
         <h1>Permainan selesai</h1>
         <p>{permainanSelesai.juara ? `Juara: ${permainanSelesai.juara}` : 'Terima kasih sudah bermain.'}</p>
-        {(permainanSelesai.skorAkhir || []).length > 0 && (
-          <section className="arena-papan">
-            <h2>Peringkat akhir kuis ini</h2>
-            {(permainanSelesai.skorAkhir || []).map((item, index) => (
-              <div key={item.siswaId} className={Number(item.siswaId) === Number(beranda.siswa.id) ? 'saya' : ''}>
-                <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0} poin</b>
+        {(permainanSelesai.skorAkhir || []).length > 0 && (() => {
+          const skor = permainanSelesai.skorAkhir || [];
+          const inisial = (nama: string) => nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase();
+          const warna = ['tosca', 'oranye', 'ungu', 'pink'];
+          return (
+            <section className="arena-akhir">
+              <h2>Peringkat akhir kuis ini</h2>
+              <div className="podium">
+                {[skor[1], skor[0], skor[2]].filter(Boolean).map((item) => {
+                  const peringkatItem = skor.indexOf(item) + 1;
+                  const adalahSaya = Number(item.siswaId) === Number(beranda.siswa.id);
+                  return (
+                    <div key={item.siswaId} className={`podium-item juara-${peringkatItem}`}>
+                      <div className={`podium-avatar ${warna[(peringkatItem - 1) % 4]} ${adalahSaya ? 'saya' : ''}`}>{inisial(item.nama)}</div>
+                      <strong>{item.nama.split(' ')[0]}{adalahSaya ? ' (kamu)' : ''}</strong>
+                      <small>{item.poin || 0} poin</small>
+                      <div className="podium-blok">{peringkatItem}</div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </section>
-        )}
+              <div className="peringkat-daftar arena-akhir-daftar">
+                {skor.slice(3).map((item, index) => (
+                  <article key={item.siswaId} className={Number(item.siswaId) === Number(beranda.siswa.id) ? 'saya' : ''}>
+                    <span className="peringkat-nomor">{index + 4}</span>
+                    <span className="peringkat-inisial">{inisial(item.nama)}</span>
+                    <strong>{item.nama}{Number(item.siswaId) === Number(beranda.siswa.id) ? ' (kamu)' : ''}</strong>
+                    <b>{item.poin || 0}</b>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
         <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); localStorage.removeItem('gameedu-sesi-masuk'); setSoalArena(null); setPermainanSelesai(null); }}>Kembali ke dashboard</button>
       </main>
     );

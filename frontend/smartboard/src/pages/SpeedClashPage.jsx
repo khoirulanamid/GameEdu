@@ -52,11 +52,30 @@ export default function SpeedClashPage() {
                 <h1>{(hasilAkhir?.juara || peringkatSemua[0]?.nama) ? `Juara: ${hasilAkhir?.juara || peringkatSemua[0].nama}` : 'Rekap akhir sesi'}</h1>
                 <div className="arena-speed-akhir">
                   <h2>Peringkat akhir kuis ini</h2>
-                  {peringkatSemua.map((item, index) => (
-                    <div key={item.id || item.siswaId || index}>
-                      <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0} poin</b>
-                    </div>
-                  ))}
+                  <div className="akhir-podium">
+                    {[peringkatSemua[1], peringkatSemua[0], peringkatSemua[2]].filter(Boolean).map((item) => {
+                      const peringkatItem = peringkatSemua.indexOf(item) + 1;
+                      const inisial = item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase();
+                      return (
+                        <div key={item.id || item.siswaId} className={`akhir-podium-item juara-${peringkatItem}`}>
+                          <div className={`akhir-avatar warna-${peringkatItem}`}>{inisial}</div>
+                          <strong>{item.nama.split(' ')[0]}</strong>
+                          <small>{item.poin || 0} poin</small>
+                          <div className="akhir-blok">{peringkatItem}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="akhir-daftar">
+                    {peringkatSemua.slice(3).map((item, index) => (
+                      <article key={item.id || item.siswaId}>
+                        <span className="akhir-nomor">{index + 4}</span>
+                        <span className="akhir-inisial">{item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase()}</span>
+                        <strong>{item.nama}</strong>
+                        <b>{item.poin || 0}</b>
+                      </article>
+                    ))}
+                  </div>
                 </div>
               </>
             ) : fase === 'lobi' ? (
