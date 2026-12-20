@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ambilDaftarKelas } from '../../services/api';
 
 export default function KuisFormModal({
   kuisAwal = null,
@@ -11,10 +12,21 @@ export default function KuisFormModal({
   const [mapel, setMapel] = useState(kuisAwal?.mapel ?? '');
   const [bab, setBab] = useState(kuisAwal?.bab ?? '');
   const [kelasSasaran, setKelasSasaran] = useState(
-    kuisAwal?.kelas_sasaran ?? 'VII',
+    kuisAwal?.kelas_sasaran ?? '',
   );
+  const [daftarKelas, setDaftarKelas] = useState([]);
   const [status, setStatus] = useState(kuisAwal?.status ?? 'draf');
   const [errorLokal, setErrorLokal] = useState('');
+
+  useEffect(() => {
+    ambilDaftarKelas()
+      .then((hasil) => {
+        const daftar = Array.isArray(hasil) ? hasil : [];
+        setDaftarKelas(daftar);
+        setKelasSasaran((sekarang) => sekarang || daftar[0]?.nama || '');
+      })
+      .catch(() => setDaftarKelas([]));
+  }, []);
 
   useEffect(() => {
     const tutupDenganEscape = (e) => {
@@ -35,7 +47,7 @@ export default function KuisFormModal({
 
     if (!judulTrim || !mapelTrim || !babTrim || !kelasTrim) {
       setErrorLokal(
-        'Judul, mata pelajaran, bab, dan kelas sasaran wajib diisi.',
+        'Judul, mata pelajaran, bab, dan kelas sasaran wajib diisi. Kalau belum ada kelas, buat kelas dulu di Kelas & Siswa.',
       );
       return;
     }
@@ -139,18 +151,27 @@ export default function KuisFormModal({
               <label className="dolan-form-label" htmlFor="kuis-kelas">
                 Kelas sasaran
               </label>
-              <input
+              <select
                 id="kuis-kelas"
-                type="text"
                 className="dolan-form-input"
-                maxLength={10}
                 value={kelasSasaran}
                 onChange={(e) => {
                   setKelasSasaran(e.target.value);
                   setErrorLokal('');
                 }}
-                placeholder="Contoh: VII"
-              />
+              >
+                {daftarKelas.length === 0 && (
+                  <option value="">Belum ada kelas</option>
+                )}
+                {kelasSasaran && !daftarKelas.some((k) => k.nama === kelasSasaran) && (
+                  <option value={kelasSasaran}>{kelasSasaran}</option>
+                )}
+                {daftarKelas.map((kelas) => (
+                  <option key={kelas.id} value={kelas.nama}>
+                    {kelas.nama}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="dolan-form-field">
