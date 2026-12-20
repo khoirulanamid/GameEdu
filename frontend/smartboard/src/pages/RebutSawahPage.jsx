@@ -40,7 +40,7 @@ export default function RebutSawahPage() {
     statusSocket,
     memuat,
     error,
-    mulaiGame, ulangGame,
+    mulaiGame, ulangGame, pelanggaran,
     bukaJawaban,
     soalBerikutnya,
   } = useArena(kodeRoom);
@@ -155,6 +155,12 @@ export default function RebutSawahPage() {
             ))}
           </section>
           <Leaderboard daftar={peserta} judul="Peserta Room" />
+          {pelanggaran.length > 0 && (
+            <article className="arena-pelanggaran">
+              <p>Meninggalkan layar</p>
+              {pelanggaran.map((item) => <div key={item.siswaId}><strong>{item.nama}</strong><b>{item.jumlah} kali</b></div>)}
+            </article>
+          )}
           {!selesai && (<section className="arena-panel arena-controls">
             <div>
               <strong>Kontrol Rebut Sawah</strong>

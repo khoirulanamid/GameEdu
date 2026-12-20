@@ -166,3 +166,8 @@ button, input { font: inherit; }
 .arena-controls .actions .button:disabled{opacity:.45;cursor:not-allowed}
 
 .arena-controls .actions .button.mulai{flex-basis:100%}
+.lobi-sepi{padding:18px 22px;border:1.5px dashed rgba(165,180,252,.4);border-radius:16px}
+.arena-pelanggaran{padding:16px;border-radius:18px;background:rgba(127,29,29,.45);border:1.5px solid rgba(252,165,165,.6)}
+.arena-pelanggaran p{margin:0 0 10px;color:#fecaca;font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+.arena-pelanggaran div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#fff}
+.arena-pelanggaran b{color:#fca5a5;white-space:nowrap}

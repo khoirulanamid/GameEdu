@@ -449,6 +449,25 @@ export function pasangRealtime(serverHttp) {
           socket.emit('room:presence', daftarHadir(sesi.id));
         }
         const state = permainan.get(sesi.id) || await pulihkanState(sesi);
+        if (state && pengguna.peran === 'siswa' && Number(payload.pelanggaran || 0) > 0) {
+          if (!state.pelanggaran) state.pelanggaran = {};
+          const siswaId = Number(pengguna.sub);
+          const jumlahBaru = Math.max(state.pelanggaran[siswaId] || 0, Number(payload.pelanggaran));
+          if (jumlahBaru !== state.pelanggaran[siswaId]) {
+            state.pelanggaran[siswaId] = jumlahBaru;
+            io.to(namaRoom(sesi.id)).emit('room:pelanggaran', { nama: socket.data.nama || 'Siswa', siswaId, jumlah: jumlahBaru });
+            simpanState(state);
+          }
+        }
+        if (state?.pelanggaran && pengguna.peran === 'smartboard') {
+          const peserta = await ambilPeserta(sesi.id);
+          const daftar = Object.entries(state.pelanggaran).map(([siswaId, jumlah]) => ({
+            siswaId: Number(siswaId),
+            nama: peserta.find((item) => Number(item.siswaId) === Number(siswaId))?.nama || 'Siswa',
+            jumlah,
+          }));
+          if (daftar.length) socket.emit('room:daftar-pelanggaran', daftar);
+        }
         if (state?.fase === 'soal' && !state.timerBuka) {
           const indeksSoalIni = state.indeks;
           state.timerBuka = setTimeout(() => {

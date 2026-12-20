@@ -27,6 +27,7 @@ export function useArena(kodeRoom) {
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
   const [hadir, setHadir] = useState([]);
+  const [pelanggaran, setPelanggaran] = useState([]);
   const [kabarRoom, setKabarRoom] = useState([]);
   const [emotTerbang, setEmotTerbang] = useState([]);
 
@@ -88,8 +89,10 @@ export function useArena(kodeRoom) {
         if (!data?.nama) return;
         const id = Date.now() + Math.random();
         setKabarRoom((prev) => [...prev.slice(-2), { id, teks: `${data.nama} meninggalkan layar (${data.jumlah} kali)` }]);
+        setPelanggaran((prev) => { const lain = prev.filter((item) => Number(item.siswaId) !== Number(data.siswaId)); return [...lain, data].sort((a, b) => b.jumlah - a.jumlah); });
         setTimeout(() => setKabarRoom((prev) => prev.filter((item) => item.id !== id)), 6000);
       }),
+      dengarkanEvent('room:daftar-pelanggaran', (daftar) => { if (Array.isArray(daftar)) setPelanggaran(daftar); }),
       dengarkanEvent('room:emot', (data) => {
         if (!data?.emot) return;
         const item = { ...data, kiri: 10 + Math.random() * 76 };
@@ -126,6 +129,7 @@ export function useArena(kodeRoom) {
         setPembahasanTerbuka('');
         setHasilAkhir(null);
         setPilihanHidupkan(null);
+        setPelanggaran([]);
         setSisaDetik(0);
         setSudahJawab((prev) => ({ sudah: 0, total: prev.total }));
       }),
@@ -252,6 +256,7 @@ export function useArena(kodeRoom) {
     memuat,
     error,
     hadir,
+    pelanggaran,
     kabarRoom,
     emotTerbang,
     muatDetail,

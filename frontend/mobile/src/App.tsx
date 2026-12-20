@@ -196,7 +196,7 @@ export default function App() {
     if (!sesiMasuk || !token) return undefined;
     const socket = io(API.replace(/\/api$/, ''), { auth: { token } });
     socketRef.current = socket;
-    socket.on('connect', () => socket.emit('room:join', { kodeRoom: sesiMasuk.kodeRoom, namaPanggilan }));
+    socket.on('connect', () => socket.emit('room:join', { kodeRoom: sesiMasuk.kodeRoom, namaPanggilan, pelanggaran: Number(localStorage.getItem(`gameedu-pelanggaran-${sesiMasuk.kodeRoom}`) || 0) }));
     socket.on('room:presence', (daftar: { nama: string; tim?: string; siswaId: number }[]) => setPesertaTunggu(Array.isArray(daftar) ? daftar : []));
     const tambahKabar = (teks: string) => {
       const id = Date.now() + Math.random();
@@ -262,6 +262,8 @@ export default function App() {
       setPilihanHidupkan(null);
       setPoinArena(0);
       setSisaDetikArena(0);
+      setPeringatanLayar(0);
+      localStorage.removeItem(`gameedu-pelanggaran-${sesiMasuk.kodeRoom}`);
     });
     return () => { socket.disconnect(); socketRef.current = null; };
   }, [sesiMasuk, token, namaPanggilan]);
@@ -280,7 +282,7 @@ export default function App() {
       const sekarang = Date.now();
       if (sekarang - terakhir < 3000) return;
       terakhir = sekarang;
-      setPeringatanLayar((jumlah) => jumlah + 1);
+      setPeringatanLayar((jumlah) => { const baru = jumlah + 1; if (sesiMasuk) localStorage.setItem(`gameedu-pelanggaran-${sesiMasuk.kodeRoom}`, String(baru)); return baru; });
       socketRef.current?.emit('room:keluar-layar');
     };
     const saatSembunyi = () => { if (document.visibilityState === 'hidden') catat(); };
@@ -865,7 +867,6 @@ export default function App() {
           <span>Tim {NAMA_TIM[timSoal]}{soalArena.petakDipilih ? ` · petak ${soalArena.petakDipilih.baris + 1}·${soalArena.petakDipilih.kolom + 1}` : ''}{petak ? ` · ${petak.nilai} poin` : ''}</span>
           <strong>{sisaDetikArena} dtk</strong>
         </div>
-        {peringatanLayar > 0 && <p className="peringatan-layar">Kamu meninggalkan layar {peringatanLayar} kali. Guru sudah diberi tahu. Tetap di halaman ini sampai soal selesai.</p>}
         {peringatanLayar > 0 && <p className="peringatan-layar">Kamu meninggalkan layar {peringatanLayar} kali. Guru sudah diberi tahu. Tetap di halaman ini sampai soal selesai.</p>}
         <section className="arena-soal-kartu"><h1>{soalArena.teks}</h1></section>
         {statusArena.tereliminasi && anggotaTim && <p className="sawah-diskusi-petunjuk"><strong>Kamu tereliminasi:</strong> tidak bisa vote, tapi tetap bisa diskusi. Timmu bisa menghidupkanmu saat jawaban tim benar.</p>}

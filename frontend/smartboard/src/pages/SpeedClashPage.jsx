@@ -10,7 +10,7 @@ export default function SpeedClashPage() {
   const {
     sesi, peserta, daftarSoal, soalAktif, sudahJawab, kunciTerbuka,
     pembahasanTerbuka, sisaDetik, fase, hasilAkhir, statusSocket,
-    memuat, error, hadir, kabarRoom, emotTerbang, mulaiGame, ulangGame, bukaJawaban, soalBerikutnya,
+    memuat, error, hadir, pelanggaran, kabarRoom, emotTerbang, mulaiGame, ulangGame, bukaJawaban, soalBerikutnya,
   } = useArena(kodeRoom);
 
   if (memuat) return <section className="arena-speed"><div className="arena-speed-empty">Memuat arena Speed Clash…</div></section>;
@@ -130,6 +130,12 @@ export default function SpeedClashPage() {
 
         {fase !== 'selesai' && (
         <aside className="arena-speed-side">
+          {pelanggaran.length > 0 && (
+          <article className="arena-pelanggaran">
+            <p>Meninggalkan layar</p>
+            {pelanggaran.map((item) => <div key={item.siswaId}><strong>{item.nama}</strong><b>{item.jumlah} kali</b></div>)}
+          </article>
+          )}
           {fase !== 'selesai' && fase !== 'lobi' && (
           <article className="arena-speed-timer">
             <p>Sisa waktu</p>
