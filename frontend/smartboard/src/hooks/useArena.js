@@ -113,6 +113,16 @@ export function useArena(kodeRoom) {
           return baru;
         });
       }),
+      dengarkanEvent('game:lobi', () => {
+        setFase('lobi');
+        setSoalAktif(null);
+        setKunciTerbuka(null);
+        setPembahasanTerbuka('');
+        setHasilAkhir(null);
+        setPilihanHidupkan(null);
+        setSisaDetik(0);
+        setSudahJawab((prev) => ({ sudah: 0, total: prev.total }));
+      }),
       dengarkanEvent('question:show', (data) => {
         if (!data) return;
         setFase('soal');
@@ -202,6 +212,10 @@ export function useArena(kodeRoom) {
     return kirimEvent('game:start', { sesiId: sesi?.id });
   }, [sesi?.id]);
 
+  const ulangGame = useCallback(() => {
+    return kirimEvent('game:ulang', { sesiId: sesi?.id });
+  }, [sesi?.id]);
+
   const bukaJawaban = useCallback(
     (soalId) => {
       return kirimEvent('answer:reveal', { soalId: soalId ?? soalAktif?.id });
@@ -236,6 +250,7 @@ export function useArena(kodeRoom) {
     emotTerbang,
     muatDetail,
     mulaiGame,
+    ulangGame,
     bukaJawaban,
     soalBerikutnya,
   };

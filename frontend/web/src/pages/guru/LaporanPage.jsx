@@ -4,6 +4,7 @@ import {
   ambilDaftarKelas,
   ambilDaftarKuis,
   ambilLaporanKelas,
+  ambilRiwayatPermainan,
 } from '../../services/api.js';
 import { pilihanPeriodeLaporan } from '../../utils/periodeSemester.js';
 import { eksporExcelLaporan, eksporPdfLaporan } from '../../utils/eksporLaporan.js';
@@ -24,6 +25,62 @@ export default function LaporanPage() {
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
   const [pesanStatus, setPesanStatus] = useState('');
+  const [templateGame, setTemplateGame] = useState('');
+  const [riwayat, setRiwayat] = useState([]);
+
+  useEffect(() => {
+    let aktif = true;
+    ambilRiwayatPermainan({ kelasId, kuisId, template: templateGame })
+      .then((hasil) => { if (aktif) setRiwayat(Array.isArray(hasil) ? hasil : []); })
+      .catch(() => { if (aktif) setRiwayat([]); });
+    return () => { aktif = false; };
+  }, [kelasId, kuisId, templateGame]);
+
+  const rekapNilai = useMemo(() => {
+    const peta = new Map();
+    for (const permainan of riwayat) {
+      for (const peserta of permainan.peserta || []) {
+        const kunci = peserta.siswaId || peserta.nama;
+        if (!peta.has(kunci)) peta.set(kunci, { nama: peserta.nama, ikut: 0, totalPoin: 0, peringkatTerbaik: peserta.peringkat, juara: 0 });
+        const item = peta.get(kunci);
+        item.ikut += 1;
+        item.totalPoin += Number(peserta.poin || 0);
+        item.peringkatTerbaik = Math.min(item.peringkatTerbaik, peserta.peringkat);
+        if (peserta.peringkat === 1) item.juara += 1;
+      }
+    }
+    return [...peta.values()]
+      .map((item) => ({ ...item, rataRata: item.ikut ? Math.round(item.totalPoin / item.ikut) : 0 }))
+      .sort((a, b) => b.totalPoin - a.totalPoin);
+  }, [riwayat]);
+
+  const unduhRekapNilai = async () => {
+    const XLSX = await import('xlsx');
+    const baris = rekapNilai.map((item, index) => ({
+      Peringkat: index + 1,
+      Nama: item.nama,
+      'Permainan diikuti': item.ikut,
+      'Total poin': item.totalPoin,
+      'Rata-rata poin': item.rataRata,
+      'Peringkat terbaik': item.peringkatTerbaik,
+      'Juara berapa kali': item.juara,
+    }));
+    const buku = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(buku, XLSX.utils.json_to_sheet(baris), 'Rekap nilai');
+    const rincian = riwayat.flatMap((permainan) => (permainan.peserta || []).map((peserta) => ({
+      Kelas: permainan.namaKelas || '',
+      Kuis: permainan.judulKuis || '',
+      Game: permainan.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash',
+      'Permainan ke': permainan.permainanKe,
+      Selesai: permainan.selesaiAt ? new Date(permainan.selesaiAt).toLocaleString('id-ID') : '',
+      Peringkat: peserta.peringkat,
+      Nama: peserta.nama,
+      Poin: peserta.poin,
+    })));
+    XLSX.utils.book_append_sheet(buku, XLSX.utils.json_to_sheet(rincian), 'Rincian permainan');
+    XLSX.writeFile(buku, 'rekap-nilai-gameedu.xlsx');
+    setPesanStatus('Rekap nilai berhasil diunduh.');
+  };
 
   useEffect(() => {
     let aktif = true;
@@ -259,6 +316,55 @@ export default function LaporanPage() {
             {pilihanPeriodeLaporan().map((item) => <option key={item.nilai || 'semua'} value={item.nilai}>{item.label}</option>)}
           </select>
         </div>
+      </section>
+
+      <section className="card laporan-panel" aria-label="Riwayat permainan dan rekap nilai">
+        <div className="riwayat-kepala">
+          <div>
+            <h2>Riwayat permainan dan rekap nilai</h2>
+            <p>Setiap permainan yang selesai tercatat. Main lagi berarti permainan berikutnya, poinnya tidak menimpa permainan sebelumnya.</p>
+          </div>
+          <div className="riwayat-aksi">
+            <label className="form-label" htmlFor="laporan-game">Game</label>
+            <select id="laporan-game" className="filter-select" value={templateGame} onChange={(e) => setTemplateGame(e.target.value)}>
+              <option value="">Semua game</option>
+              <option value="speed_clash">Speed Clash</option>
+              <option value="rebut_sawah">Rebut Sawah</option>
+            </select>
+            <button type="button" className="btn-primary" onClick={unduhRekapNilai} disabled={rekapNilai.length === 0}>Unduh rekap nilai Excel</button>
+          </div>
+        </div>
+        {riwayat.length === 0 ? (
+          <p>Belum ada permainan selesai untuk saringan ini. Selesaikan satu permainan di smartboard, catatannya muncul di sini.</p>
+        ) : (
+          <>
+            <h3>Rekap nilai siswa</h3>
+            <div className="riwayat-tabel-bungkus">
+              <table className="riwayat-tabel">
+                <thead><tr><th>Peringkat</th><th>Nama</th><th>Ikut</th><th>Total poin</th><th>Rata-rata</th><th>Terbaik</th><th>Juara</th></tr></thead>
+                <tbody>
+                  {rekapNilai.map((item, index) => (
+                    <tr key={item.nama}><td>{index + 1}</td><td>{item.nama}</td><td>{item.ikut} kali</td><td>{item.totalPoin}</td><td>{item.rataRata}</td><td>#{item.peringkatTerbaik}</td><td>{item.juara} kali</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <h3>Rincian tiap permainan</h3>
+            <div className="riwayat-daftar">
+              {riwayat.map((permainan) => (
+                <article key={permainan.id} className="riwayat-kartu">
+                  <strong>{permainan.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'} · Permainan ke-{permainan.permainanKe}</strong>
+                  <span>{permainan.namaKelas || '-'} · {permainan.judulKuis || permainan.namaSesi || '-'} · {permainan.selesaiAt ? new Date(permainan.selesaiAt).toLocaleString('id-ID') : ''}</span>
+                  <ol>
+                    {(permainan.peserta || []).map((peserta) => (
+                      <li key={`${permainan.id}-${peserta.siswaId || peserta.nama}`}>{peserta.peringkat}. {peserta.nama} · {peserta.poin} poin</li>
+                    ))}
+                  </ol>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {error && (

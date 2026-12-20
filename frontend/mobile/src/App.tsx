@@ -251,6 +251,17 @@ export default function App() {
     socket.on('sawah:hadiah-dipilih', () => setPilihanHidupkan(null));
     socket.on('leaderboard:update', (papan: { siswaId: number; nama: string; poin: number }[]) => setPapanSementara(Array.isArray(papan) ? papan : []));
     socket.on('game:end', (hasil: { juara?: string; skorAkhir?: { siswaId: number; nama: string; poin: number }[] }) => setPermainanSelesai(hasil || {}));
+    socket.on('game:lobi', () => {
+      setSoalArena(null);
+      setHasilArena(null);
+      setPermainanSelesai(null);
+      setPilihanArena(null);
+      setIsianArena('');
+      setJawabanTerkirim(false);
+      setPilihanHidupkan(null);
+      setPoinArena(0);
+      setSisaDetikArena(0);
+    });
     return () => { socket.disconnect(); socketRef.current = null; };
   }, [sesiMasuk, token, namaPanggilan]);
 

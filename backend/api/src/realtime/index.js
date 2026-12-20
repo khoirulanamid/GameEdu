@@ -97,6 +97,7 @@ async function simpanState(state) {
       hasilTerakhir: state.hasilTerakhir ? [...state.hasilTerakhir.entries()] : null,
       kunciTerakhir: state.kunciTerakhir || null,
       hasilAkhir: state.hasilAkhir || null,
+      riwayatTersimpan: Boolean(state.riwayatTersimpan),
     };
     await db.execute(
       'INSERT INTO permainan_state (sesi_id, data) VALUES (:sesiId, :data) ON DUPLICATE KEY UPDATE data = VALUES(data)',
@@ -132,6 +133,7 @@ async function pulihkanState(sesi) {
       hasilTerakhir: data.hasilTerakhir ? new Map(data.hasilTerakhir) : null,
       kunciTerakhir: data.kunciTerakhir || null,
       hasilAkhir: data.hasilAkhir || null,
+      riwayatTersimpan: Boolean(data.riwayatTersimpan),
     };
     permainan.set(sesi.id, state);
     return state;
@@ -195,6 +197,29 @@ async function selesaiGiliranSawah(io, state) {
     biayaTebus: BIAYA_TEBUS,
   });
   await simpanState(state);
+}
+async function simpanRiwayatPermainan(state, skorAkhir) {
+  if (state.riwayatTersimpan) return;
+  try {
+    const [[hitung]] = await db.execute('SELECT COALESCE(MAX(permainan_ke), 0) AS terakhir FROM riwayat_permainan WHERE sesi_id = :sesiId', { sesiId: state.sesi.id });
+    const permainanKe = Number(hitung?.terakhir || 0) + 1;
+    const [hasil] = await db.execute('INSERT INTO riwayat_permainan (sesi_id, permainan_ke) VALUES (:sesiId, :ke)', { sesiId: state.sesi.id, ke: permainanKe });
+    let peringkat = 0;
+    let poinSebelumnya = null;
+    for (let i = 0; i < skorAkhir.length; i += 1) {
+      const item = skorAkhir[i];
+      if (poinSebelumnya === null || Number(item.poin || 0) !== poinSebelumnya) peringkat = i + 1;
+      poinSebelumnya = Number(item.poin || 0);
+      await db.execute(
+        'INSERT INTO riwayat_peserta (riwayat_id, siswa_id, nama, tim, poin, peringkat) VALUES (:riwayatId, :siswaId, :nama, :tim, :poin, :peringkat)',
+        { riwayatId: hasil.insertId, siswaId: item.siswaId || null, nama: item.nama, tim: item.tim || null, poin: Number(item.poin || 0), peringkat },
+      );
+    }
+    state.riwayatTersimpan = true;
+    state.permainanKe = permainanKe;
+  } catch (error) {
+    console.error('simpanRiwayatPermainan gagal', error.message);
+  }
 }
 function sisaDetikSoal(state) {
   const soal = state.soal[state.indeks];
@@ -557,6 +582,59 @@ export function pasangRealtime(serverHttp) {
       }
     });
 
+    socket.on('game:ulang', async (payload = {}) => {
+      try {
+        if (pengguna.peran !== 'smartboard') return;
+        const sesi = await ambilSesiDariId(payload.sesiId || socket.data.sesiId);
+        if (!sesi || Number(pengguna.guruId) !== Number(sesi.guru_id)) return;
+        const soal = await daftarSoalTanpaKunci(sesi.kuis_id);
+        if (soal.length === 0) return;
+        await db.execute("UPDATE sesi SET status = 'berlangsung', mulai_at = NULL, selesai_at = NULL WHERE id = :id", { id: sesi.id });
+        await db.execute('DELETE FROM jawaban WHERE sesi_id = :id', { id: sesi.id });
+        await db.execute('UPDATE peserta_sesi SET poin = 0, tereliminasi = 0, jumlah_salah = 0, sudah_tebus = 0 WHERE sesi_id = :id', { id: sesi.id });
+        if (sesi.template === 'rebut_sawah') await siapkanPetak(sesi.id);
+        const peserta = await ambilPeserta(sesi.id);
+        const lama = permainan.get(sesi.id);
+        if (lama?.timerBuka) clearTimeout(lama.timerBuka);
+        const state = {
+          sesi,
+          soal,
+          indeks: 0,
+          fase: 'lobi',
+          jawaban: new Map(),
+          suaraTim: new Map(),
+          jawabanTimAkhir: null,
+          totalPeserta: peserta.length,
+          timGiliran: 'A',
+          urutanKapten: acakUrutanKapten(peserta),
+          kapten: {},
+          petakDipilih: null,
+          pilihanHidupkan: null,
+          hasilTerakhir: null,
+          kunciTerakhir: null,
+          hasilAkhir: null,
+        };
+        state.kapten = hitungKapten(peserta, state.urutanKapten, {});
+        permainan.set(sesi.id, state);
+        await socket.join(namaRoom(sesi.id));
+        socket.data.sesiId = sesi.id;
+        io.to(namaRoom(sesi.id)).emit('game:lobi', { template: sesi.template });
+        io.to(namaRoom(sesi.id)).emit('leaderboard:update', peserta);
+        io.to(namaRoom(sesi.id)).emit('room:presence', daftarHadir(sesi.id));
+        for (const [, sock] of io.sockets.sockets) {
+          if (sock.data.pengguna?.peran === 'siswa' && sock.data.sesiId === sesi.id) {
+            sock.emit('arena:status', { tereliminasi: false, jumlahSalah: 0, sudahTebus: false, totalPoin: 0, batasSalah: batasSalahState(state), biayaTebus: BIAYA_TEBUS });
+          }
+        }
+        if (sesi.template === 'rebut_sawah') {
+          io.to(namaRoom(sesi.id)).emit('sawah:update', { petak: await ambilPetak(sesi.id), timGiliran: 'A', fase: 'lobi', kaptenId: state.kapten.A });
+        }
+        await simpanState(state);
+      } catch (error) {
+        console.error('game:ulang gagal', error.message);
+      }
+    });
+
     socket.on('answer:submit', async (payload = {}) => {
       try {
         if (pengguna.peran !== 'siswa') return;
@@ -612,7 +690,8 @@ export function pasangRealtime(serverHttp) {
           state.fase = 'selesai';
           await db.execute("UPDATE sesi SET status = 'selesai', selesai_at = NOW() WHERE id = :id", { id: state.sesi.id });
           const skorAkhir = await ambilPeserta(state.sesi.id);
-          state.hasilAkhir = { juara: skorAkhir[0]?.nama || null, skorAkhir };
+          await simpanRiwayatPermainan(state, skorAkhir);
+          state.hasilAkhir = { juara: skorAkhir[0]?.nama || null, skorAkhir, permainanKe: state.permainanKe || null };
           io.to(namaRoom(state.sesi.id)).emit('game:end', state.hasilAkhir);
           await simpanState(state);
           return;

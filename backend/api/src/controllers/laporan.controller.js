@@ -79,3 +79,51 @@ export async function rekapKelas(req, res, next) {
     return next(err);
   }
 }
+
+export async function riwayatPermainan(req, res, next) {
+  try {
+    const { db } = await import('../config/db.js');
+    const syarat = ['s.guru_id = :guruId'];
+    const params = { guruId: req.guru.id };
+    if (req.query.kelasId) { syarat.push('s.kelas_id = :kelasId'); params.kelasId = Number(req.query.kelasId); }
+    if (req.query.kuisId) { syarat.push('s.kuis_id = :kuisId'); params.kuisId = Number(req.query.kuisId); }
+    if (req.query.template) { syarat.push('s.template = :template'); params.template = String(req.query.template); }
+    const [baris] = await db.execute(
+      `SELECT r.id, r.permainan_ke, r.selesai_at, s.id AS sesi_id, s.nama AS nama_sesi, s.template, s.mode,
+              k.nama AS nama_kelas, q.judul AS judul_kuis, q.bab, q.mapel,
+              rp.siswa_id, rp.nama, rp.tim, rp.poin, rp.peringkat
+       FROM riwayat_permainan r
+       JOIN sesi s ON s.id = r.sesi_id
+       LEFT JOIN kelas k ON k.id = s.kelas_id
+       LEFT JOIN kuis q ON q.id = s.kuis_id
+       LEFT JOIN riwayat_peserta rp ON rp.riwayat_id = r.id
+       WHERE ${syarat.join(' AND ')}
+       ORDER BY r.selesai_at DESC, r.id DESC, rp.peringkat ASC, rp.poin DESC
+       LIMIT 500`,
+      params,
+    );
+    const peta = new Map();
+    for (const item of baris) {
+      if (!peta.has(item.id)) {
+        peta.set(item.id, {
+          id: item.id,
+          permainanKe: item.permainan_ke,
+          selesaiAt: item.selesai_at,
+          sesiId: item.sesi_id,
+          namaSesi: item.nama_sesi,
+          template: item.template,
+          mode: item.mode,
+          namaKelas: item.nama_kelas,
+          judulKuis: item.judul_kuis,
+          bab: item.bab,
+          mapel: item.mapel,
+          peserta: [],
+        });
+      }
+      if (item.nama) peta.get(item.id).peserta.push({ siswaId: item.siswa_id, nama: item.nama, tim: item.tim, poin: item.poin, peringkat: item.peringkat });
+    }
+    return res.json({ data: [...peta.values()].slice(0, 50), pesan: 'Riwayat permainan berhasil dimuat' });
+  } catch (err) {
+    return next(err);
+  }
+}

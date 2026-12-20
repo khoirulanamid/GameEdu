@@ -135,6 +135,30 @@ CREATE TABLE IF NOT EXISTS permainan_state (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS riwayat_permainan (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  sesi_id INT NOT NULL,
+  permainan_ke INT NOT NULL,
+  selesai_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_riwayat_sesi
+    FOREIGN KEY (sesi_id) REFERENCES sesi(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY uq_riwayat_sesi_ke (sesi_id, permainan_ke)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS riwayat_peserta (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  riwayat_id INT NOT NULL,
+  siswa_id INT NULL,
+  nama VARCHAR(120) NOT NULL,
+  tim VARCHAR(1) NULL,
+  poin INT NOT NULL DEFAULT 0,
+  peringkat INT NOT NULL,
+  CONSTRAINT fk_riwayat_peserta
+    FOREIGN KEY (riwayat_id) REFERENCES riwayat_permainan(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- 8. Peserta yang mengikuti sesi
 CREATE TABLE IF NOT EXISTS peserta_sesi (
   id INT AUTO_INCREMENT PRIMARY KEY,

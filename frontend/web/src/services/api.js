@@ -330,3 +330,12 @@ export function ubahAcakOpsiGuru(aktif) {
 export function ambilQrGabung(kelasId) {
   return panggil(`/kelas/${kelasId}/qr-gabung`);
 }
+
+export function ambilRiwayatPermainan(pilihan = {}) {
+  const params = new URLSearchParams();
+  if (pilihan.kelasId) params.set('kelasId', pilihan.kelasId);
+  if (pilihan.kuisId) params.set('kuisId', pilihan.kuisId);
+  if (pilihan.template) params.set('template', pilihan.template);
+  const query = params.toString() ? '?' + params.toString() : '';
+  return panggil('/laporan/riwayat' + query);
+}

@@ -10,7 +10,7 @@ export default function SpeedClashPage() {
   const {
     sesi, peserta, daftarSoal, soalAktif, sudahJawab, kunciTerbuka,
     pembahasanTerbuka, sisaDetik, fase, hasilAkhir, statusSocket,
-    memuat, error, hadir, kabarRoom, emotTerbang, mulaiGame, bukaJawaban, soalBerikutnya,
+    memuat, error, hadir, kabarRoom, emotTerbang, mulaiGame, ulangGame, bukaJawaban, soalBerikutnya,
   } = useArena(kodeRoom);
 
   if (memuat) return <section className="arena-speed"><div className="arena-speed-empty">Memuat arena Speed Clash…</div></section>;
@@ -78,7 +78,7 @@ export default function SpeedClashPage() {
                   </div>
                 </div>
                 <div className="akhir-aksi">
-                  <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Main lagi</button>
+                  <button type="button" className="utama" disabled={!realtimeSiap} onClick={ulangGame}>Main lagi</button>
                   <Link to="/beranda">Kembali ke beranda</Link>
                 </div>
               </>
@@ -100,7 +100,7 @@ export default function SpeedClashPage() {
             )}
           </article>
 
-          {fase !== 'selesai' && (
+          {fase !== 'selesai' && fase !== 'lobi' && (
           <div className="arena-speed-options">
             {(soalTampil?.opsi || []).map((opsi, index) => {
               const adalahKunci = fase === 'reveal' && kunciTerbuka && (kunciTerbuka === opsi.huruf || kunciTerbuka?.huruf === opsi.huruf);
@@ -121,7 +121,7 @@ export default function SpeedClashPage() {
 
         {fase !== 'selesai' && (
         <aside className="arena-speed-side">
-          {fase !== 'selesai' && (
+          {fase !== 'selesai' && fase !== 'lobi' && (
           <article className="arena-speed-timer">
             <p>Sisa waktu</p>
             <strong>{fase === 'lobi' ? totalDetik : sisaDetik}</strong>

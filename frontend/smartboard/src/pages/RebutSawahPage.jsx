@@ -40,7 +40,7 @@ export default function RebutSawahPage() {
     statusSocket,
     memuat,
     error,
-    mulaiGame,
+    mulaiGame, ulangGame,
     bukaJawaban,
     soalBerikutnya,
   } = useArena(kodeRoom);
@@ -95,7 +95,7 @@ export default function RebutSawahPage() {
               <small>Permainan selesai</small>
               <h2>{juaraTim.length > 1 ? 'Hasil seri' : `Juara Tim ${juaraTim[0]?.nama}`}</h2>
               <p>{juaraTim.map((t) => `Tim ${t.nama}`).join(' dan ')} · {juaraTim[0]?.jumlahPetak} petak · {juaraTim[0]?.poin} poin panen</p>
-              <button type="button" className="button primary" disabled={!realtimeSiap} onClick={mulaiGame}>Main lagi</button>
+              <button type="button" className="button primary" disabled={!realtimeSiap} onClick={ulangGame}>Main lagi</button>
               <Link className="button ghost" to="/beranda">Kembali ke Beranda Arena</Link>
             </section>
           )}

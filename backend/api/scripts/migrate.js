@@ -104,6 +104,23 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
     data JSON NOT NULL,
     diperbarui_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB`);
+  await connection.query(`CREATE TABLE IF NOT EXISTS riwayat_permainan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sesi_id INT NOT NULL,
+    permainan_ke INT NOT NULL,
+    selesai_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_riwayat_sesi_ke (sesi_id, permainan_ke)
+  ) ENGINE=InnoDB`);
+  await connection.query(`CREATE TABLE IF NOT EXISTS riwayat_peserta (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    riwayat_id INT NOT NULL,
+    siswa_id INT NULL,
+    nama VARCHAR(120) NOT NULL,
+    tim VARCHAR(1) NULL,
+    poin INT NOT NULL DEFAULT 0,
+    peringkat INT NOT NULL,
+    INDEX idx_riwayat_peserta (riwayat_id)
+  ) ENGINE=InnoDB`);
   await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
   await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");
   await connection.query(
