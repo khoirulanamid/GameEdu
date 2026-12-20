@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as authGuruModule from '../middleware/authGuru.js';
 import {
   buatSoal,
+  imporSoal,
   ubahSoal,
   hapusSoal,
 } from '../controllers/soal.controller.js';
@@ -11,6 +12,7 @@ const router = Router();
 
 router.use(authGuru);
 
+router.post('/impor', imporSoal);
 router.post('/', buatSoal);
 router.put('/:id', ubahSoal);
 router.delete('/:id', hapusSoal);

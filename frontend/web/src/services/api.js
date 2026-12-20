@@ -151,6 +151,10 @@ export function buatSoal(payload) {
 
 export const simpanSoal = buatSoal;
 
+export function imporSoal(payload) {
+  return panggil('/soal/impor', { method: 'POST', body: JSON.stringify(payload) });
+}
+
 export function ubahSoal(id, payload) {
   return panggil('/soal/' + id, { method: 'PUT', body: JSON.stringify(payload) });
 }

@@ -840,3 +840,10 @@
 .dolan-kelas-tab.active{background:#2b45d8;border-color:#2b45d8;color:#fff}
 .dolan-kelas-tab-jumlah{min-width:22px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#2b45d8;font-size:12px;font-weight:800;text-align:center}
 .dolan-kelas-tab.active .dolan-kelas-tab-jumlah{background:rgba(255,255,255,.22);color:#fff}
+
+.dolan-impor-aksi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.dolan-impor-file{cursor:pointer}
+.dolan-impor-tabel-wrap{max-height:320px;overflow:auto;border:1px solid #e4e7ec;border-radius:12px;margin:10px 0}
+.dolan-impor-tabel{width:100%;border-collapse:collapse;font-size:14px}
+.dolan-impor-tabel th,.dolan-impor-tabel td{padding:9px 11px;border-bottom:1px solid #eaecf0;text-align:left;vertical-align:top}
+.dolan-impor-tabel tr.salah td{background:#fef3f2;color:#b42318}

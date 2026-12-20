@@ -187,6 +187,37 @@ function validasiSoalBody(body, fallbackKuisId = null) {
   };
 }
 
+export async function imporSoal(req, res, next) {
+  try {
+    const kuis_id = parsePositiveInt(req.body?.kuis_id ?? req.body?.kuisId);
+    const daftar = Array.isArray(req.body?.daftar) ? req.body.daftar : [];
+    if (!kuis_id) return res.status(400).json({ data: null, pesan: 'Kuis wajib dipilih' });
+    if (daftar.length === 0) return res.status(400).json({ data: null, pesan: 'Tidak ada soal untuk diimpor' });
+    if (daftar.length > 200) return res.status(400).json({ data: null, pesan: 'Sekali impor maksimal 200 soal' });
+    const kuis = await Kuis.findById(kuis_id);
+    if (!kuis) return res.status(404).json({ data: null, pesan: 'Kuis tidak ditemukan' });
+    if (kuis.guru_id !== req.guru.id) return res.status(403).json({ data: null, pesan: 'Anda tidak memiliki akses ke kuis ini' });
+    const tervalidasi = [];
+    for (let i = 0; i < daftar.length; i += 1) {
+      const valid = validasiSoalBody({ ...daftar[i], kuis_id });
+      if (valid.error) return res.status(400).json({ data: null, pesan: `Baris ${i + 2}: ${valid.error}` });
+      tervalidasi.push(valid);
+    }
+    const hasil = await Soal.withTransaction(async (conn) => {
+      const tersimpan = [];
+      for (const valid of tervalidasi) {
+        const soalBaru = await Soal.create(valid.soalData, conn);
+        await Opsi.createMany(soalBaru.id, valid.opsiList, conn);
+        tersimpan.push(soalBaru.id);
+      }
+      return tersimpan;
+    });
+    return res.status(201).json({ data: { jumlah: hasil.length, ids: hasil }, pesan: `${hasil.length} soal berhasil diimpor` });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function buatSoal(req, res, next) {
   try {
     const valid = validasiSoalBody(req.body);

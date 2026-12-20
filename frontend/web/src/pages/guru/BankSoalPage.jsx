@@ -13,6 +13,7 @@ import KuisCard from '../../components/guru/KuisCard';
 import SoalTable from '../../components/guru/SoalTable';
 import ConfirmModal from '../../components/guru/ConfirmModal';
 import KuisFormModal from '../../components/guru/KuisFormModal';
+import ImporSoalModal from '../../components/guru/ImporSoalModal';
 import ToastBanner from '../../components/guru/ToastBanner';
 import '../../styles/kuis-soal.css';
 
@@ -42,6 +43,7 @@ export default function BankSoalPage() {
   const [filterKelas, setFilterKelas] = useState('Semua');
 
   const [modalKuisTerbuka, setModalKuisTerbuka] = useState(false);
+  const [modalImporTerbuka, setModalImporTerbuka] = useState(false);
   const [kuisDiedit, setKuisDiedit] = useState(null);
   const [errorModalKuis, setErrorModalKuis] = useState('');
   const [submittingKuis, setSubmittingKuis] = useState(false);
@@ -253,6 +255,9 @@ export default function BankSoalPage() {
           <Link to="/guru/soal/baru" className="dolan-btn-secondary">
             + Tambah soal
           </Link>
+          <button type="button" className="dolan-btn-secondary" onClick={() => setModalImporTerbuka(true)}>
+            Impor Excel
+          </button>
           <button
             type="button"
             className="dolan-btn-primary"
@@ -468,6 +473,20 @@ export default function BankSoalPage() {
           apiError={errorModalKuis}
           onBatal={() => setModalKuisTerbuka(false)}
           onSimpan={handleSimpanKuis}
+        />
+      )}
+
+      {modalImporTerbuka && (
+        <ImporSoalModal
+          daftarKuis={daftarKuis}
+          kuisTerpilihId={kuisTerpilih?.id || selectedKuisId}
+          onBatal={() => setModalImporTerbuka(false)}
+          onSelesai={async (jumlah, kuisId) => {
+            setModalImporTerbuka(false);
+            setPesanToast(`${jumlah} soal berhasil diimpor.`);
+            await muatDaftarKuis(kuisId);
+            await muatDetailKuis(kuisId);
+          }}
         />
       )}
 
