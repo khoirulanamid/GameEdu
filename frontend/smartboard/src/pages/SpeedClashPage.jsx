@@ -77,6 +77,10 @@ export default function SpeedClashPage() {
                     ))}
                   </div>
                 </div>
+                <div className="akhir-aksi">
+                  <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Main lagi</button>
+                  <Link to="/beranda">Kembali ke beranda</Link>
+                </div>
               </>
             ) : fase === 'lobi' ? (
               <>
