@@ -37,6 +37,7 @@ export default function BankSoalPage() {
 
   const [kataKunci, setKataKunci] = useState('');
   const [filterMapel, setFilterMapel] = useState('Semua');
+  const [filterKelas, setFilterKelas] = useState('Semua');
 
   const [modalKuisTerbuka, setModalKuisTerbuka] = useState(false);
   const [kuisDiedit, setKuisDiedit] = useState(null);
@@ -112,12 +113,24 @@ export default function BankSoalPage() {
 
   const mapelAktif = daftarMapel.includes(filterMapel) ? filterMapel : 'Semua';
 
+  const daftarKelasTab = useMemo(() => {
+    const unik = Array.from(
+      new Set(daftarKuis.map((k) => String(k.kelas_sasaran || '').trim()).filter(Boolean)),
+    );
+    return ['Semua', ...unik];
+  }, [daftarKuis]);
+
+  const kelasAktif = daftarKelasTab.includes(filterKelas) ? filterKelas : 'Semua';
+
   const kuisTersaring = useMemo(() => {
     const query = kataKunci.trim().toLowerCase();
     return daftarKuis.filter((kuis) => {
       const cocokMapel =
         mapelAktif === 'Semua' || String(kuis.mapel || '').trim() === mapelAktif;
       if (!cocokMapel) return false;
+      const cocokKelas =
+        kelasAktif === 'Semua' || String(kuis.kelas_sasaran || '').trim() === kelasAktif;
+      if (!cocokKelas) return false;
       if (!query) return true;
 
       return (
@@ -127,7 +140,7 @@ export default function BankSoalPage() {
         String(kuis.kelas_sasaran || '').toLowerCase().includes(query)
       );
     });
-  }, [daftarKuis, mapelAktif, kataKunci]);
+  }, [daftarKuis, mapelAktif, kelasAktif, kataKunci]);
 
   const kuisTerpilih = useMemo(() => {
     if (kuisTersaring.length === 0) return null;
@@ -243,6 +256,27 @@ export default function BankSoalPage() {
         </div>
       </section>
 
+      <div className="dolan-kelas-tabs" role="tablist" aria-label="Pilih kelas">
+        {daftarKelasTab.map((kelas) => {
+          const jumlah = kelas === 'Semua'
+            ? daftarKuis.length
+            : daftarKuis.filter((k) => String(k.kelas_sasaran || '').trim() === kelas).length;
+          return (
+            <button
+              key={kelas}
+              type="button"
+              role="tab"
+              aria-selected={kelasAktif === kelas}
+              className={`dolan-kelas-tab ${kelasAktif === kelas ? 'active' : ''}`}
+              onClick={() => setFilterKelas(kelas)}
+            >
+              {kelas === 'Semua' ? 'Semua kelas' : kelas}
+              <span className="dolan-kelas-tab-jumlah">{jumlah}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {pesanError && (
         <div className="dolan-alert-error" role="alert">
           <span>{pesanError}</span>
@@ -318,6 +352,7 @@ export default function BankSoalPage() {
                 onClick={() => {
                   setKataKunci('');
                   setFilterMapel('Semua');
+                  setFilterKelas('Semua');
                 }}
               >
                 Reset Filter
