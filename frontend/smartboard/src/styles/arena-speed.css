@@ -63,3 +63,12 @@
 
 .arena-speed-akhir>.akhir-podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:16px}
 .arena-speed-akhir>.akhir-daftar{display:grid;gap:10px}
+
+.arena-speed-akhir>.akhir-podium{margin-left:auto;margin-right:auto}
+.arena-speed-akhir>.akhir-daftar{margin-left:auto;margin-right:auto}
+.arena-speed-akhir h2{text-align:center}
+
+.arena-speed-akhir>.akhir-podium{max-width:560px}
+.arena-speed-akhir>.akhir-daftar{max-width:560px}
+
+.arena-speed-akhir{width:100%}
