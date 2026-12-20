@@ -158,7 +158,10 @@ export default function SpeedClashPage() {
           {fase !== 'selesai' && (
           <div className="arena-speed-controls">
             {fase === 'lobi' ? (
-              <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Mulai game</button>
+              <>
+                <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Mulai game</button>
+                <Link className="arena-kembali-beranda" to="/beranda">Kembali ke beranda</Link>
+              </>
             ) : (
               <>
                 <button type="button" disabled={!realtimeSiap || !soalTampil} onClick={() => bukaJawaban(soalTampil?.id)}>Buka jawaban</button>

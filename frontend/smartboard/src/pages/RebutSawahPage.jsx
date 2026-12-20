@@ -183,6 +183,7 @@ export default function RebutSawahPage() {
                   Mulai Game
                 </button>
               )}
+              {fase === 'lobi' && <Link className="arena-kembali-beranda" to="/beranda">Kembali ke beranda</Link>}
               <button
                 type="button"
                 className="button ghost"
