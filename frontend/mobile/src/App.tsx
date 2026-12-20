@@ -13,7 +13,7 @@ type HasilJawabanLatihan = { benar: boolean; kunci?: { opsiId: number; huruf: st
 type HasilLatihan = { nilai: number; poin?: number; durasiDetik?: number; totalSoal: number; jumlahBenar: number; jumlahSalah: number; akurasiBloom?: { bloom: string; total: number; benar: number; persenBenar: number }[]; semuaJawaban?: { nomor: number; soalId: number; benar: boolean }[]; miskonsepsi?: { nomor: number }[]; nomorSalah: { nomor: number; soalId: number; teks: string; jawabanSiswa?: string; kunci?: string; kunciOpsiId?: number; kunciTeks?: string; pembahasan?: string }[] };
 type Peringkat = { peringkat: number; id: number; nama: string; totalPoin: number; adalahSaya: boolean; tim?: string; namaTim?: string };
 type PeringkatTim = { peringkat: number; tim: string; namaTim: string; jumlahSiswa: number; totalPoin: number; menangSesi?: number; adalahTimSaya?: boolean };
-type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number; template?: string; timGiliran?: string | null; petakDipilih?: { baris: number; kolom: number } | null; kaptenId?: number | null };
+type SoalArena = { soalId: number; nomor: number; totalSoal: number; teks: string; tipe: string; opsi: { id: number; huruf: string; teks: string }[]; durasiDetik: number; sisaDetik?: number; template?: string; timGiliran?: string | null; petakDipilih?: { baris: number; kolom: number } | null; kaptenId?: number | null };
 type PetakSawah = { id: number; baris: number; kolom: number; nilai: number; timPemilik: string | null };
 const NAMA_TIM: Record<string, string> = { A: 'Komering', B: 'Ogan', C: 'Lematang', D: 'Musi' };
 const WARNA_TIM: Record<string, { bg: string; fg: string }> = {
@@ -216,7 +216,7 @@ export default function App() {
       setJawabanTerkirim(false);
       setHasilArena(null);
       setPermainanSelesai(null);
-      setSisaDetikArena(Number(soal.durasiDetik || 30));
+      setSisaDetikArena(Number(soal.sisaDetik ?? soal.durasiDetik ?? 30));
       setSuaraTim({});
       setPilihanSuara(null);
       setJawabanTimAkhir(null);

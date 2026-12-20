@@ -196,6 +196,12 @@ async function selesaiGiliranSawah(io, state) {
   });
   await simpanState(state);
 }
+function sisaDetikSoal(state) {
+  const soal = state.soal[state.indeks];
+  const durasi = Number(soal?.durasiDetik || 30);
+  if (!state.mulaiSoalAt) return durasi;
+  return Math.max(0, Math.ceil(durasi - (Date.now() - state.mulaiSoalAt) / 1000));
+}
 function kirimSoal(io, state) {
   const soal = state.soal[state.indeks];
   state.fase = 'soal';
@@ -211,6 +217,7 @@ function kirimSoal(io, state) {
     tipe: soal.tipe,
     opsi: soal.opsi,
     durasiDetik: Number(soal.durasiDetik || 30),
+    sisaDetik: sisaDetikSoal(state),
     template: state.sesi.template,
     timGiliran: state.timGiliran || null,
     petakDipilih: state.petakDipilih || null,
@@ -415,6 +422,15 @@ export function pasangRealtime(serverHttp) {
           socket.emit('room:presence', daftarHadir(sesi.id));
         }
         const state = permainan.get(sesi.id) || await pulihkanState(sesi);
+        if (state?.fase === 'soal' && !state.timerBuka) {
+          const indeksSoalIni = state.indeks;
+          state.timerBuka = setTimeout(() => {
+            if (state.fase === 'soal' && state.indeks === indeksSoalIni) {
+              bukaJawaban(io, state).catch((error) => console.error('buka otomatis gagal', error.message));
+            }
+          }, sisaDetikSoal(state) * 1000 + 1000);
+          if (state.timerBuka.unref) state.timerBuka.unref();
+        }
         if (state && pengguna.peran === 'siswa') {
           const [cekStatus] = await db.execute('SELECT poin, jumlah_salah, tereliminasi, sudah_tebus FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: sesi.id, siswaId: pengguna.sub });
           if (cekStatus[0]) {
@@ -437,6 +453,7 @@ export function pasangRealtime(serverHttp) {
             tipe: soal.tipe,
             opsi: soal.opsi,
             durasiDetik: Number(soal.durasiDetik || 30),
+            sisaDetik: state.fase === 'soal' ? sisaDetikSoal(state) : 0,
             template: state.sesi.template,
             timGiliran: state.timGiliran || null,
             petakDipilih: state.petakDipilih || null,

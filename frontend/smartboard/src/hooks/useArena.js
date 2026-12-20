@@ -125,7 +125,7 @@ export function useArena(kodeRoom) {
           opsi: data.opsi || [],
           durasiDetik: Number(data.durasiDetik || 30),
         });
-        setSisaDetik(Number(data.durasiDetik || 30));
+        setSisaDetik(Number(data.sisaDetik ?? data.durasiDetik ?? 30));
         setSudahJawab((prev) => ({ sudah: Number(data.terjawab || 0), total: Number(data.totalPeserta || prev.total) }));
       }),
       dengarkanEvent('answer:count', (data) => {
