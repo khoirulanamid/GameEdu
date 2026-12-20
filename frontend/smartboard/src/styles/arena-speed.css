@@ -80,3 +80,5 @@
 .arena-speed-akhir{font-variant-numeric:tabular-nums}
 .akhir-podium-item strong{letter-spacing:-.01em}
 .akhir-daftar article{font-variant-numeric:tabular-nums}
+
+.arena-speed-grid.selesai{justify-content:start}
