@@ -154,6 +154,8 @@ export default function App() {
   const [kunciUlang, setKunciUlang] = useState<Record<number, { opsiId?: number; teks?: string; huruf?: string }>>({});
   const socketRef = useRef<Socket | null>(null);
   const mulaiSoalRef = useRef(0);
+  const videoPindaiRef = useRef<HTMLVideoElement | null>(null);
+  const batalPindaiRef = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 1800);
@@ -485,17 +487,20 @@ export default function App() {
       setPesanRoom('Pindai QR belum didukung browser ini. Ketik kode roomnya saja.');
       return;
     }
+    batalPindaiRef.current = false;
     setPindaiQr(true);
     setPesanRoom('Arahkan kamera ke QR di smartboard.');
     let stream: MediaStream | null = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      const video = document.createElement('video');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const video = videoPindaiRef.current;
+      if (!video) throw new Error('pratinjau kamera tidak ada');
       video.srcObject = stream;
       await video.play();
       const detektor = new Detektor({ formats: ['qr_code'] });
       const batas = Date.now() + 30000;
-      while (Date.now() < batas) {
+      while (Date.now() < batas && !batalPindaiRef.current) {
         const hasil = await detektor.detect(video);
         const teks = hasil?.[0]?.rawValue || '';
         const kode = teks.replace(/\D/g, '').slice(-6);
@@ -506,7 +511,8 @@ export default function App() {
         }
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
-      if (Date.now() >= batas) setPesanRoom('QR belum terbaca. Coba lagi atau ketik kode roomnya.');
+      if (batalPindaiRef.current) setPesanRoom('Pindai QR dihentikan. Ketik kode roomnya saja.');
+      else if (Date.now() >= batas) setPesanRoom('QR belum terbaca. Coba lagi atau ketik kode roomnya.');
     } catch {
       setPesanRoom('Kamera tidak bisa dibuka. Izinkan kamera atau ketik kode roomnya.');
     } finally {
@@ -980,6 +986,12 @@ export default function App() {
             <input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder="Contoh: Rara" maxLength={30} required />
           </label>
           <button className="room-qr" type="button" onClick={mulaiPindaiQr} disabled={pindaiQr}><span>▦</span>{pindaiQr ? 'Memindai QR...' : 'Pindai QR di smartboard'}</button>
+          {pindaiQr && (
+            <div className="room-kamera">
+              <video ref={videoPindaiRef} playsInline muted />
+              <button type="button" onClick={() => { batalPindaiRef.current = true; }}>Berhenti memindai</button>
+            </div>
+          )}
           {pesanRoom && <div className="room-pesan">{pesanRoom}</div>}
           <button className="room-masuk" type="submit" disabled={prosesRoom}>{prosesRoom ? 'Masuk...' : 'Masuk arena'}</button>
         </form>
