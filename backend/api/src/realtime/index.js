@@ -374,6 +374,12 @@ export function pasangRealtime(serverHttp) {
     }
   });
 
+  const kehadiran = new Map();
+  const EMOT_DIIZINKAN = ['👋', '🔥', '😂', '👍', '🎉', '😱', '💪', '❤️'];
+  function daftarHadir(sesiId) {
+    return [...(kehadiran.get(sesiId)?.values() || [])].map(({ nama, tim, siswaId }) => ({ nama, tim, siswaId }));
+  }
+
   io.on('connection', (socket) => {
     const pengguna = socket.data.pengguna;
 
@@ -390,14 +396,24 @@ export function pasangRealtime(serverHttp) {
           if (!peserta[0]) return;
           socket.data.nama = payload.namaPanggilan || peserta[0].nama;
           socket.data.tim = peserta[0].tim;
-          io.to(namaRoom(sesi.id)).emit('room:player-joined', {
-            nama: socket.data.nama,
-            tim: socket.data.tim,
-            siswaId: pengguna.sub,
-          });
         }
         socket.data.sesiId = sesi.id;
         await socket.join(namaRoom(sesi.id));
+        if (pengguna.peran === 'siswa') {
+          if (!kehadiran.has(sesi.id)) kehadiran.set(sesi.id, new Map());
+          const roomHadir = kehadiran.get(sesi.id);
+          const sudahHadir = roomHadir.has(Number(pengguna.sub));
+          const entri = roomHadir.get(Number(pengguna.sub)) || { nama: socket.data.nama, tim: socket.data.tim, siswaId: Number(pengguna.sub), sambungan: 0 };
+          entri.nama = socket.data.nama;
+          entri.sambungan += 1;
+          roomHadir.set(Number(pengguna.sub), entri);
+          io.to(namaRoom(sesi.id)).emit('room:presence', daftarHadir(sesi.id));
+          if (!sudahHadir) {
+            socket.to(namaRoom(sesi.id)).emit('room:player-joined', { nama: socket.data.nama, tim: socket.data.tim, siswaId: Number(pengguna.sub) });
+          }
+        } else {
+          socket.emit('room:presence', daftarHadir(sesi.id));
+        }
         const state = permainan.get(sesi.id) || await pulihkanState(sesi);
         if (state && pengguna.peran === 'siswa') {
           const [cekStatus] = await db.execute('SELECT poin, jumlah_salah, tereliminasi, sudah_tebus FROM peserta_sesi WHERE sesi_id = :sesiId AND siswa_id = :siswaId LIMIT 1', { sesiId: sesi.id, siswaId: pengguna.sub });
@@ -448,6 +464,34 @@ export function pasangRealtime(serverHttp) {
       } catch (error) {
         console.error('room:join gagal', error.message);
       }
+    });
+
+    socket.on('room:emot', (payload = {}) => {
+      const sesiId = socket.data.sesiId;
+      if (!sesiId || pengguna.peran !== 'siswa') return;
+      if (!EMOT_DIIZINKAN.includes(payload.emot)) return;
+      const sekarang = Date.now();
+      if (sekarang - (socket.data.emotTerakhir || 0) < 700) return;
+      socket.data.emotTerakhir = sekarang;
+      io.to(namaRoom(sesiId)).emit('room:emot', {
+        id: `${socket.id}-${sekarang}`,
+        emot: payload.emot,
+        nama: socket.data.nama || 'Siswa',
+        siswaId: Number(pengguna.sub),
+      });
+    });
+
+    socket.on('disconnect', () => {
+      const sesiId = socket.data.sesiId;
+      if (!sesiId || pengguna.peran !== 'siswa') return;
+      const roomHadir = kehadiran.get(sesiId);
+      const entri = roomHadir?.get(Number(pengguna.sub));
+      if (!entri) return;
+      entri.sambungan -= 1;
+      if (entri.sambungan > 0) return;
+      roomHadir.delete(Number(pengguna.sub));
+      io.to(namaRoom(sesiId)).emit('room:presence', daftarHadir(sesiId));
+      io.to(namaRoom(sesiId)).emit('room:player-left', { nama: entri.nama, tim: entri.tim, siswaId: Number(pengguna.sub) });
     });
 
     socket.on('game:start', async (payload = {}) => {

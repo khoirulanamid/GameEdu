@@ -272,3 +272,26 @@
 .room-kamera{display:grid;gap:10px}
 .room-kamera video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#0f172a;border:1px solid #4338ca}
 .room-kamera button{border:1px solid #4338ca;border-radius:14px;background:transparent;color:#e0e7ff;padding:13px;font-weight:700;cursor:pointer}
+
+.tunggu-room{width:100%;max-width:430px;margin:16px auto 0;text-align:left;background:rgba(30,27,75,.72);border:1px solid #312e81;border-radius:20px;padding:18px}
+.tunggu-room-kepala{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.tunggu-room-kepala strong{font-size:16px}
+.tunggu-room-kepala span{color:#a5b4fc;font-size:13px;font-weight:700}
+.tunggu-peserta{display:flex;flex-wrap:wrap;gap:14px 10px;min-height:74px}
+.tunggu-sepi{color:#a5b4fc;margin:0;line-height:1.5}
+.tunggu-orang{display:grid;justify-items:center;gap:5px;width:62px;animation:tunggu-naik-turun 2.6s ease-in-out infinite}
+.tunggu-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#172554;font-size:15px}
+.tunggu-avatar.warna-0{background:#5eead4}.tunggu-avatar.warna-1{background:#fdba74}.tunggu-avatar.warna-2{background:#a5b4fc}.tunggu-avatar.warna-3{background:#f9a8d4}
+.tunggu-orang small{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e0e7ff;font-weight:600}
+@keyframes tunggu-naik-turun{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.tunggu-emot{display:flex;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(165,180,252,.22)}
+.tunggu-emot button{flex:1;border:0;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 0;font-size:21px;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.tunggu-emot button:active{transform:scale(1.25);background:rgba(255,255,255,.16)}
+.tunggu-kabar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.tunggu-kabar div{background:#111827;color:#fff;border:1px solid #4338ca;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.35);animation:tunggu-kabar-masuk .3s ease}
+@keyframes tunggu-kabar-masuk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tunggu-terbang{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+.tunggu-terbang span{position:absolute;bottom:110px;display:grid;justify-items:center;font-size:40px;animation:tunggu-emot-naik 2.6s ease-out forwards}
+.tunggu-terbang small{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@keyframes tunggu-emot-naik{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-46vh) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tunggu-orang,.tunggu-terbang span,.tunggu-kabar div{animation:none}}

@@ -10,7 +10,7 @@ export default function SpeedClashPage() {
   const {
     sesi, peserta, daftarSoal, soalAktif, sudahJawab, kunciTerbuka,
     pembahasanTerbuka, sisaDetik, fase, hasilAkhir, statusSocket,
-    memuat, error, mulaiGame, bukaJawaban, soalBerikutnya,
+    memuat, error, hadir, kabarRoom, emotTerbang, mulaiGame, bukaJawaban, soalBerikutnya,
   } = useArena(kodeRoom);
 
   if (memuat) return <section className="arena-speed"><div className="arena-speed-empty">Memuat arena Speed Clash…</div></section>;
@@ -84,8 +84,16 @@ export default function SpeedClashPage() {
               </>
             ) : fase === 'lobi' ? (
               <>
-                <p>Lobi pemain · {peserta.length} siswa siap</p>
-                <h1>{soalTampil?.teks || 'Menunggu soal pertama…'}</h1>
+                <p>Lobi pemain · {hadir.length} siswa sudah masuk</p>
+                <h1>Siapa cepat, dia dapat poin</h1>
+                <div className="lobi-peserta">
+                  {hadir.length === 0 ? <span className="lobi-sepi">Belum ada siswa masuk. Pindai QR atau ketik kode room di HP.</span> : hadir.map((item, index) => (
+                    <div key={item.siswaId} className="lobi-orang" style={{ animationDelay: `${(index % 6) * 0.35}s` }}>
+                      <span className={`lobi-avatar warna-${index % 4}`}>{item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase()}</span>
+                      <small>{item.nama.split(' ')[0]}</small>
+                    </div>
+                  ))}
+                </div>
               </>
             ) : (
               <h1>{soalTampil?.teks || 'Menunggu soal…'}</h1>
@@ -146,6 +154,14 @@ export default function SpeedClashPage() {
           )}
         </aside>
         )}
+      </div>
+      <div className="room-kabar" aria-live="polite">
+        {kabarRoom.map((item) => <div key={item.id}>{item.teks}</div>)}
+      </div>
+      <div className="room-terbang" aria-hidden="true">
+        {emotTerbang.map((item) => (
+          <span key={item.id} style={{ left: `${item.kiri}%` }}>{item.emot}<small>{item.nama.split(' ')[0]}</small></span>
+        ))}
       </div>
     </section>
   );

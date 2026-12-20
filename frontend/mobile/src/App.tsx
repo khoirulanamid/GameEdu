@@ -114,6 +114,9 @@ export default function App() {
   const [pesanRoom, setPesanRoom] = useState('');
   const [prosesRoom, setProsesRoom] = useState(false);
   const [pindaiQr, setPindaiQr] = useState(false);
+  const [pesertaTunggu, setPesertaTunggu] = useState<{ nama: string; tim?: string; siswaId: number }[]>([]);
+  const [kabarTunggu, setKabarTunggu] = useState<{ id: number; teks: string }[]>([]);
+  const [emotTerbang, setEmotTerbang] = useState<{ id: string; emot: string; nama: string; kiri: number }[]>([]);
   const [sesiMasuk, setSesiMasuk] = useState<Sesi | null>(() => {
     try { return JSON.parse(localStorage.getItem('gameedu-sesi-masuk') || 'null'); } catch { return null; }
   });
@@ -193,6 +196,19 @@ export default function App() {
     const socket = io(API.replace(/\/api$/, ''), { auth: { token } });
     socketRef.current = socket;
     socket.on('connect', () => socket.emit('room:join', { kodeRoom: sesiMasuk.kodeRoom, namaPanggilan }));
+    socket.on('room:presence', (daftar: { nama: string; tim?: string; siswaId: number }[]) => setPesertaTunggu(Array.isArray(daftar) ? daftar : []));
+    const tambahKabar = (teks: string) => {
+      const id = Date.now() + Math.random();
+      setKabarTunggu((prev) => [...prev.slice(-2), { id, teks }]);
+      window.setTimeout(() => setKabarTunggu((prev) => prev.filter((item) => item.id !== id)), 4200);
+    };
+    socket.on('room:player-joined', (data: { nama: string }) => tambahKabar(`${data.nama} masuk room`));
+    socket.on('room:player-left', (data: { nama: string }) => tambahKabar(`${data.nama} keluar room`));
+    socket.on('room:emot', (data: { id: string; emot: string; nama: string }) => {
+      const item = { ...data, kiri: 12 + Math.random() * 68 };
+      setEmotTerbang((prev) => [...prev.slice(-11), item]);
+      window.setTimeout(() => setEmotTerbang((prev) => prev.filter((x) => x.id !== data.id)), 2600);
+    });
     socket.on('question:show', (soal: SoalArena) => {
       setSoalArena(soal);
       setPilihanArena(null);
@@ -964,6 +980,33 @@ export default function App() {
           <b>Kode room {kodeTampil}</b>
         </section>
         <div className="tunggu-status"><i /> Menunggu guru memulai</div>
+        <section className="tunggu-room">
+          <div className="tunggu-room-kepala">
+            <strong>Sudah di room</strong>
+            <span>{pesertaTunggu.length} siswa</span>
+          </div>
+          <div className="tunggu-peserta">
+            {pesertaTunggu.length === 0 ? <p className="tunggu-sepi">Baru kamu di sini. Ajak temanmu masuk pakai kode room di atas.</p> : pesertaTunggu.map((item, index) => (
+              <div key={item.siswaId} className="tunggu-orang" style={{ animationDelay: `${(index % 6) * 0.35}s` }}>
+                <span className={`tunggu-avatar warna-${index % 4}`}>{item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase()}</span>
+                <small>{item.nama.split(' ')[0]}{Number(item.siswaId) === Number(beranda.siswa.id) ? ' (kamu)' : ''}</small>
+              </div>
+            ))}
+          </div>
+          <div className="tunggu-emot">
+            {['👋', '🔥', '😂', '👍', '🎉', '😱', '💪', '❤️'].map((emot) => (
+              <button key={emot} type="button" aria-label={`Kirim emot ${emot}`} onClick={() => socketRef.current?.emit('room:emot', { emot })}>{emot}</button>
+            ))}
+          </div>
+        </section>
+        <div className="tunggu-kabar" aria-live="polite">
+          {kabarTunggu.map((item) => <div key={item.id}>{item.teks}</div>)}
+        </div>
+        <div className="tunggu-terbang" aria-hidden="true">
+          {emotTerbang.map((item) => (
+            <span key={item.id} style={{ left: `${item.kiri}%` }}>{item.emot}<small>{item.nama.split(' ')[0]}</small></span>
+          ))}
+        </div>
         <p className="tunggu-catatan">Soal akan tampil di HP ini setelah permainan dimulai. Tetap buka halaman ini sampai guru memulai.</p>
         <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); localStorage.removeItem('gameedu-sesi-masuk'); }}>Kembali ke dashboard</button>
       </main>

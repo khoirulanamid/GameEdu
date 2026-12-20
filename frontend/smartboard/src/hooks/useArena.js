@@ -26,6 +26,9 @@ export function useArena(kodeRoom) {
   const [statusSocket, setStatusSocket] = useState('menghubungkan');
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState('');
+  const [hadir, setHadir] = useState([]);
+  const [kabarRoom, setKabarRoom] = useState([]);
+  const [emotTerbang, setEmotTerbang] = useState([]);
 
   const muatDetail = useCallback(async () => {
     setMemuat(true);
@@ -72,8 +75,26 @@ export function useArena(kodeRoom) {
       dengarkanEvent('disconnect', () => {
         setStatusSocket((prev) => (prev === 'menunggu_starter_kit' ? prev : 'terputus'));
       }),
+      dengarkanEvent('room:presence', (daftar) => {
+        setHadir(Array.isArray(daftar) ? daftar : []);
+      }),
+      dengarkanEvent('room:player-left', (data) => {
+        if (!data?.nama) return;
+        const id = Date.now() + Math.random();
+        setKabarRoom((prev) => [...prev.slice(-2), { id, teks: `${data.nama} keluar room` }]);
+        setTimeout(() => setKabarRoom((prev) => prev.filter((item) => item.id !== id)), 4200);
+      }),
+      dengarkanEvent('room:emot', (data) => {
+        if (!data?.emot) return;
+        const item = { ...data, kiri: 10 + Math.random() * 76 };
+        setEmotTerbang((prev) => [...prev.slice(-14), item]);
+        setTimeout(() => setEmotTerbang((prev) => prev.filter((x) => x.id !== data.id)), 2800);
+      }),
       dengarkanEvent('room:player-joined', (data) => {
         if (!data?.nama) return;
+        const idKabar = Date.now() + Math.random();
+        setKabarRoom((prev) => [...prev.slice(-2), { id: idKabar, teks: `${data.nama} masuk room` }]);
+        setTimeout(() => setKabarRoom((prev) => prev.filter((item) => item.id !== idKabar)), 4200);
         setPeserta((prev) => {
           const sudahAda = prev.some((p) => (data.siswaId && Number(p.siswaId || p.siswa_id) === Number(data.siswaId)) || (p.nama === data.nama && p.tim === data.tim));
           if (sudahAda) return prev;
@@ -210,6 +231,9 @@ export function useArena(kodeRoom) {
     statusSocket,
     memuat,
     error,
+    hadir,
+    kabarRoom,
+    emotTerbang,
     muatDetail,
     mulaiGame,
     bukaJawaban,
