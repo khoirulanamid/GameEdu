@@ -32,6 +32,9 @@ function simpanGuruLokal(guru) {
 export function keluarGuru() {
   localStorage.removeItem('dolan-token-guru');
   localStorage.removeItem('dolan-guru');
+  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
 }
 
 async function panggil(url, opsi = {}, token = ambilTokenGuru(), onUnauthorized = keluarGuru) {
@@ -54,8 +57,11 @@ async function panggil(url, opsi = {}, token = ambilTokenGuru(), onUnauthorized 
     if (response.status === 401 && typeof onUnauthorized === 'function') {
       onUnauthorized();
     }
+    if (response.status === 401 && token) {
+      throw new Error('Sesi masuk sudah habis, silakan masuk lagi');
+    }
     throw new Error(
-      json?.pesan || json?.message || json?.error || 'Permintaan ke API gagal',
+      json?.pesan || json?.message || json?.error || 'Permintaan gagal, coba lagi',
     );
   }
   return json?.data !== undefined ? json.data : json;
