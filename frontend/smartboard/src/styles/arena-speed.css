@@ -87,3 +87,6 @@
 .akhir-aksi button,.akhir-aksi a{border:1px solid #4338ca;border-radius:12px;background:transparent;color:#fff;padding:14px 26px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
 .akhir-aksi button.utama{border-color:#f97316;background:#f97316;color:#111827}
 .akhir-aksi button:disabled{opacity:.55;cursor:not-allowed}
+
+.arena-speed-akhir>.akhir-podium{display:flex;justify-content:center;align-items:flex-end;gap:16px}
+.akhir-podium-item{flex:0 1 176px;min-width:0}
