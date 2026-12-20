@@ -459,6 +459,23 @@ export function pasangRealtime(serverHttp) {
             simpanState(state);
           }
         }
+        if (state && pengguna.peran === 'smartboard') {
+          const soalIni = state.soal?.[state.indeks];
+          const lewatLama = state.mulaiSoalAt && Date.now() - state.mulaiSoalAt > (Number(soalIni?.durasiDetik || 30) + 120) * 1000;
+          if (state.fase === 'selesai' || ((state.fase === 'soal' || state.fase === 'reveal') && lewatLama)) {
+            if (state.timerBuka) clearTimeout(state.timerBuka);
+            state.fase = 'lobi';
+            state.indeks = 0;
+            state.jawaban = new Map();
+            state.hasilTerakhir = null;
+            state.kunciTerakhir = null;
+            state.hasilAkhir = null;
+            state.pelanggaran = {};
+            state.riwayatTersimpan = false;
+            io.to(namaRoom(sesi.id)).emit('game:lobi', { template: sesi.template });
+            await simpanState(state);
+          }
+        }
         if (state?.pelanggaran && pengguna.peran === 'smartboard') {
           const peserta = await ambilPeserta(sesi.id);
           const daftar = Object.entries(state.pelanggaran).map(([siswaId, jumlah]) => ({
