@@ -43,7 +43,7 @@ export default function SpeedClashPage() {
         </div>
       </header>
 
-      <div className="arena-speed-grid">
+      <div className={`arena-speed-grid${fase === 'selesai' ? ' selesai' : ''}`}>
         <main>
           <article className="arena-speed-question">
             {fase === 'selesai' ? (
@@ -107,6 +107,7 @@ export default function SpeedClashPage() {
           {!realtimeSiap && <p className="arena-speed-note">Siswa menjawab dari HP masing-masing.</p>}
         </main>
 
+        {fase !== 'selesai' && (
         <aside className="arena-speed-side">
           {fase !== 'selesai' && (
           <article className="arena-speed-timer">
@@ -140,6 +141,7 @@ export default function SpeedClashPage() {
           </div>
           )}
         </aside>
+        )}
       </div>
     </section>
   );
