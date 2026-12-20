@@ -418,12 +418,6 @@ export function pasangRealtime(serverHttp) {
           }
         }
 
-        io.to(namaRoom(state.sesi.id)).emit('answer:result', {
-          kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
-          kunciTeks: kunciOpsi?.teks || null,
-          pembahasan: pembahasanTampil,
-        });
-        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
         if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
           const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
           state.kapten = hitungKapten(await ambilPeserta(state.sesi.id), state.urutanKapten, state.kapten);
@@ -440,6 +434,12 @@ export function pasangRealtime(serverHttp) {
             await selesaiGiliranSawah(io, state);
           }
         }
+        io.to(namaRoom(state.sesi.id)).emit('answer:result', {
+          kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
+          kunciTeks: kunciOpsi?.teks || null,
+          pembahasan: pembahasanTampil,
+        });
+        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
       } catch (error) {
         console.error('answer:reveal gagal', error.message);
       }
