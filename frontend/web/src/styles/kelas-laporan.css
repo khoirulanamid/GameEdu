@@ -1023,3 +1023,8 @@
 .qr-gabung-kartu small{color:#64748b}
 .qr-gabung-sisa{font-weight:800;color:#0d9488}
 .qr-gabung-error{font-weight:800;color:#dc2626}
+
+@media (max-width: 640px) {
+  .main-content .stats-grid { grid-template-columns: 1fr; }
+  .laporan-stat-card { min-width: 0; }
+}
