@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ambilDaftarKelas,
   ambilDaftarKuis,
   ambilDetailKuis,
   buatKuis,
@@ -29,6 +30,7 @@ export default function BankSoalPage() {
   const stateNav = location.state;
 
   const [daftarKuis, setDaftarKuis] = useState([]);
+  const [daftarKelasGuru, setDaftarKelasGuru] = useState([]);
   const [selectedKuisId, setSelectedKuisId] = useState(null);
   const [detailKuis, setDetailKuis] = useState(null);
   const [memuatDaftar, setMemuatDaftar] = useState(true);
@@ -104,6 +106,12 @@ export default function BankSoalPage() {
     muatDetailKuis(selectedKuisId);
   }, [selectedKuisId, muatDetailKuis]);
 
+  useEffect(() => {
+    ambilDaftarKelas()
+      .then((hasil) => setDaftarKelasGuru(Array.isArray(hasil) ? hasil : []))
+      .catch(() => setDaftarKelasGuru([]));
+  }, []);
+
   const daftarMapel = useMemo(() => {
     const unik = Array.from(
       new Set(daftarKuis.map((k) => String(k.mapel || '').trim()).filter(Boolean)),
@@ -114,11 +122,10 @@ export default function BankSoalPage() {
   const mapelAktif = daftarMapel.includes(filterMapel) ? filterMapel : 'Semua';
 
   const daftarKelasTab = useMemo(() => {
-    const unik = Array.from(
-      new Set(daftarKuis.map((k) => String(k.kelas_sasaran || '').trim()).filter(Boolean)),
-    );
-    return ['Semua', ...unik];
-  }, [daftarKuis]);
+    const dariKelas = daftarKelasGuru.map((k) => String(k.nama || '').trim()).filter(Boolean);
+    const dariKuis = daftarKuis.map((k) => String(k.kelas_sasaran || '').trim()).filter(Boolean);
+    return ['Semua', ...Array.from(new Set([...dariKelas, ...dariKuis]))];
+  }, [daftarKelasGuru, daftarKuis]);
 
   const kelasAktif = daftarKelasTab.includes(filterKelas) ? filterKelas : 'Semua';
 
