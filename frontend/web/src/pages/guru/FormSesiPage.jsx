@@ -76,11 +76,31 @@ export default function FormSesiPage() {
     () => daftarKuis.find((kuis) => String(kuis.id) === String(form.kuisId)),
     [daftarKuis, form.kuisId],
   );
+  const kelasTerpilih = useMemo(
+    () => daftarKelas.find((kelas) => String(kelas.id) === String(form.kelasId)),
+    [daftarKelas, form.kelasId],
+  );
+  const kuisKelasTerpilih = useMemo(() => {
+    if (!kelasTerpilih) return [];
+    return daftarKuis.filter(
+      (kuis) => String(kuis.kelas_sasaran || '').trim() === String(kelasTerpilih.nama || '').trim()
+        || String(kuis.id) === String(form.kuisId),
+    );
+  }, [daftarKuis, kelasTerpilih, form.kuisId]);
   const templateTerpilih = TEMPLATE.find((item) => item.nilai === form.template);
   const jumlahSoal = Number(kuisTerpilih?.jumlah_soal ?? 0);
 
   function ubahField(event) {
-    setForm((sebelumnya) => ({ ...sebelumnya, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    setForm((sebelumnya) => {
+      if (name !== 'kelasId') return { ...sebelumnya, [name]: value };
+      const kelas = daftarKelas.find((item) => String(item.id) === String(value));
+      const kuisMasihCocok = daftarKuis.some(
+        (kuis) => String(kuis.id) === String(sebelumnya.kuisId)
+          && String(kuis.kelas_sasaran || '').trim() === String(kelas?.nama || '').trim(),
+      );
+      return { ...sebelumnya, kelasId: value, kuisId: kuisMasihCocok ? sebelumnya.kuisId : '' };
+    });
   }
 
   function pilih(nama, nilai) {
@@ -141,9 +161,9 @@ export default function FormSesiPage() {
             </label>
             <label>
               Bab
-              <select name="kuisId" value={form.kuisId} onChange={ubahField} required>
-                <option value="">Pilih bab / kuis</option>
-                {daftarKuis.map((kuis) => (
+              <select name="kuisId" value={form.kuisId} onChange={ubahField} required disabled={!form.kelasId}>
+                <option value="">{!form.kelasId ? 'Pilih kelas dulu' : kuisKelasTerpilih.length === 0 ? 'Belum ada bab untuk kelas ini' : 'Pilih bab / kuis'}</option>
+                {kuisKelasTerpilih.map((kuis) => (
                   <option key={kuis.id} value={kuis.id}>
                     {kuis.bab ? `${kuis.bab} · ${kuis.judul}` : kuis.judul}
                   </option>
