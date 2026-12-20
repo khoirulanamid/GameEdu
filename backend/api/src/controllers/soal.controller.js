@@ -320,6 +320,28 @@ export async function ubahSoal(req, res, next) {
   }
 }
 
+export async function hapusSoalMassal(req, res, next) {
+  try {
+    const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids.map(parsePositiveInt).filter(Boolean))] : [];
+    if (ids.length === 0) return res.status(400).json({ data: null, pesan: 'Tidak ada soal dipilih' });
+    if (ids.length > 500) return res.status(400).json({ data: null, pesan: 'Sekali hapus maksimal 500 soal' });
+    for (const id of ids) {
+      const soal = await Soal.findWithGuruById(id);
+      if (!soal) return res.status(404).json({ data: null, pesan: 'Ada soal yang tidak ditemukan' });
+      if (soal.guru_id !== req.guru.id) return res.status(403).json({ data: null, pesan: 'Anda tidak memiliki akses ke soal ini' });
+    }
+    await Soal.withTransaction(async (conn) => {
+      for (const id of ids) {
+        await Opsi.deleteBySoalId(id, conn);
+        await Soal.deleteById(id, conn);
+      }
+    });
+    return res.status(200).json({ data: { jumlah: ids.length }, pesan: `${ids.length} soal dihapus` });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function hapusSoal(req, res, next) {
   try {
     const soalId = parsePositiveInt(req.params.id);

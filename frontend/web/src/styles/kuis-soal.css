@@ -847,3 +847,9 @@
 .dolan-impor-tabel{width:100%;border-collapse:collapse;font-size:14px}
 .dolan-impor-tabel th,.dolan-impor-tabel td{padding:9px 11px;border-bottom:1px solid #eaecf0;text-align:left;vertical-align:top}
 .dolan-impor-tabel tr.salah td{background:#fef3f2;color:#b42318}
+
+.dolan-soal-massal{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0}
+.dolan-soal-massal-aksi{display:flex;gap:10px;flex-wrap:wrap}
+.dolan-btn-danger{border:1px solid #fda29b;background:#fff;color:#b42318;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+.dolan-btn-danger:hover:not(:disabled){background:#fef3f2}
+.dolan-btn-danger:disabled{opacity:.45;cursor:not-allowed}

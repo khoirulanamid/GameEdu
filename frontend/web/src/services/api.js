@@ -159,6 +159,10 @@ export function ubahSoal(id, payload) {
   return panggil('/soal/' + id, { method: 'PUT', body: JSON.stringify(payload) });
 }
 
+export function hapusSoalMassal(ids) {
+  return panggil('/soal/hapus-massal', { method: 'POST', body: JSON.stringify({ ids }) });
+}
+
 export function hapusSoal(id) {
   return panggil('/soal/' + id, { method: 'DELETE' });
 }

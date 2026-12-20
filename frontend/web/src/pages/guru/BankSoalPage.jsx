@@ -7,6 +7,7 @@ import {
   buatKuis,
   hapusKuis,
   hapusSoal,
+  hapusSoalMassal,
   ubahKuis,
 } from '../../services/api';
 import KuisCard from '../../components/guru/KuisCard';
@@ -50,6 +51,7 @@ export default function BankSoalPage() {
 
   const [kuisAkanDihapus, setKuisAkanDihapus] = useState(null);
   const [soalAkanDihapus, setSoalAkanDihapus] = useState(null);
+  const [idsAkanDihapus, setIdsAkanDihapus] = useState(null);
   const [submittingHapus, setSubmittingHapus] = useState(false);
 
   const [pesanToast, setPesanToast] = useState('');
@@ -235,6 +237,24 @@ export default function BankSoalPage() {
     } catch (err) {
       setPesanError(err.message || 'Gagal menghapus soal.');
       setSoalAkanDihapus(null);
+    } finally {
+      setSubmittingHapus(false);
+    }
+  };
+
+  const handleKonfirmasiHapusMassal = async () => {
+    if (!idsAkanDihapus?.length) return;
+    setSubmittingHapus(true);
+    setPesanError('');
+    try {
+      const hasil = await hapusSoalMassal(idsAkanDihapus);
+      setPesanToast(`${hasil.jumlah} soal berhasil dihapus.`);
+      setIdsAkanDihapus(null);
+      await muatDaftarKuis(selectedKuisId);
+      await muatDetailKuis(selectedKuisId);
+    } catch (err) {
+      setPesanError(err.message || 'Gagal menghapus soal.');
+      setIdsAkanDihapus(null);
     } finally {
       setSubmittingHapus(false);
     }
@@ -459,6 +479,7 @@ export default function BankSoalPage() {
                   soalList={soalKuisTerpilih}
                   kuisId={kuisTerpilih.id}
                   onHapus={setSoalAkanDihapus}
+                  onHapusMassal={setIdsAkanDihapus}
                 />
               )}
             </section>
@@ -517,6 +538,18 @@ export default function BankSoalPage() {
           submitting={submittingHapus}
           onBatal={() => setSoalAkanDihapus(null)}
           onKonfirmasi={handleKonfirmasiHapusSoal}
+        />
+      )}
+
+      {idsAkanDihapus && (
+        <ConfirmModal
+          title={`Hapus ${idsAkanDihapus.length} soal?`}
+          description="Soal yang dipilih beserta opsi jawabannya akan dihapus permanen dan tidak bisa dikembalikan."
+          itemTitle={kuisTerpilih ? `Kuis ${kuisTerpilih.judul}` : ''}
+          confirmLabel={`Hapus ${idsAkanDihapus.length} Soal`}
+          submitting={submittingHapus}
+          onBatal={() => setIdsAkanDihapus(null)}
+          onKonfirmasi={handleKonfirmasiHapusMassal}
         />
       )}
 

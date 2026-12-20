@@ -24,12 +24,13 @@ function ringkasanKunci(soal) {
 
 const SOAL_PER_HALAMAN = 10;
 
-export default function SoalTable({ soalList, kuisId, onHapus }) {
+export default function SoalTable({ soalList, kuisId, onHapus, onHapusMassal }) {
   const [halaman, setHalaman] = useState(1);
   const [kataKunci, setKataKunci] = useState('');
   const [filterBloom, setFilterBloom] = useState('semua');
   const [filterTipe, setFilterTipe] = useState('semua');
   const [filterKesulitan, setFilterKesulitan] = useState('semua');
+  const [terpilih, setTerpilih] = useState(() => new Set());
 
   const soalTersaring = useMemo(() => {
     const cari = kataKunci.trim().toLowerCase();
@@ -50,6 +51,17 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
   useEffect(() => {
     setHalaman(1);
   }, [kuisId, kataKunci, filterBloom, filterTipe, filterKesulitan]);
+
+  useEffect(() => {
+    setTerpilih(new Set());
+  }, [kuisId, soalList]);
+
+  const semuaTersaringTerpilih = soalTersaring.length > 0 && soalTersaring.every((s) => terpilih.has(s.id));
+  const gantiPilih = (id) => setTerpilih((prev) => {
+    const berikut = new Set(prev);
+    if (berikut.has(id)) berikut.delete(id); else berikut.add(id);
+    return berikut;
+  });
 
   useEffect(() => {
     if (halaman > totalHalaman) setHalaman(totalHalaman);
@@ -79,7 +91,17 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
         <button type="button" className="dolan-btn-secondary" onClick={() => { setKataKunci(''); setFilterBloom('semua'); setFilterTipe('semua'); setFilterKesulitan('semua'); }}>Reset filter</button>
       )}
     </div>
-    <p className="dolan-soal-filter-count">{soalTersaring.length} dari {soalList.length} soal ditampilkan</p>
+    <div className="dolan-soal-massal">
+      <p className="dolan-soal-filter-count">{soalTersaring.length} dari {soalList.length} soal ditampilkan</p>
+      <div className="dolan-soal-massal-aksi">
+        <button type="button" className="dolan-btn-danger" disabled={terpilih.size === 0} onClick={() => onHapusMassal([...terpilih])}>
+          Hapus terpilih{terpilih.size > 0 ? ` (${terpilih.size})` : ''}
+        </button>
+        <button type="button" className="dolan-btn-danger" disabled={soalList.length === 0} onClick={() => onHapusMassal(soalList.map((s) => s.id))}>
+          Hapus semua soal ({soalList.length})
+        </button>
+      </div>
+    </div>
     {soalTersaring.length === 0 ? (
       <div className="dolan-empty-state">
         <div className="dolan-empty-title">Soal tidak ditemukan</div>
@@ -90,6 +112,9 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
       <table className="dolan-soal-table">
         <thead>
           <tr>
+            <th style={{ width: '42px' }}>
+              <input type="checkbox" aria-label="Pilih semua soal yang ditampilkan" checked={semuaTersaringTerpilih} onChange={(e) => setTerpilih(e.target.checked ? new Set(soalTersaring.map((s) => s.id)) : new Set())} />
+            </th>
             <th style={{ width: '56px' }}>No</th>
             <th>Soal</th>
             <th style={{ width: '92px' }}>Bloom</th>
@@ -104,6 +129,7 @@ export default function SoalTable({ soalList, kuisId, onHapus }) {
             const index = awal + indexHalaman;
             return (
             <tr key={soal.id}>
+              <td><input type="checkbox" aria-label={`Pilih soal nomor ${index + 1}`} checked={terpilih.has(soal.id)} onChange={() => gantiPilih(soal.id)} /></td>
               <td className="dolan-soal-no">{index + 1}</td>
               <td>
                 <div className="dolan-soal-text">{soal.teks}</div>
