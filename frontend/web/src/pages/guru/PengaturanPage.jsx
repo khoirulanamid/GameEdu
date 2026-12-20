@@ -97,6 +97,7 @@ export default function PengaturanPage() {
   const kodeSmartboardRef = useRef(null);
   const [memuatSmartboard, setMemuatSmartboard] = useState(true);
   const [errorSmartboard, setErrorSmartboard] = useState('');
+  const [konfirmasiPutus, setKonfirmasiPutus] = useState(null);
   const [passwordHapusAkun, setPasswordHapusAkun] = useState('');
   const [tampilHapusAkun, setTampilHapusAkun] = useState(false);
   const [errorPrivasi, setErrorPrivasi] = useState('');
@@ -271,8 +272,12 @@ export default function PengaturanPage() {
     } catch (err) { setErrorSmartboard(err.message || 'Gagal menambah smartboard.'); }
   };
 
-  const handlePutuskanSmartboard = async (item) => {
-    if (!window.confirm(`Putuskan smartboard ${item.nama}? Kode pairingnya tidak bisa dipakai lagi.`)) return;
+  const handlePutuskanSmartboard = (item) => setKonfirmasiPutus(item);
+
+  const putuskanTerkonfirmasi = async () => {
+    const item = konfirmasiPutus;
+    if (!item) return;
+    setKonfirmasiPutus(null);
     try {
       await putuskanSmartboard(item.id);
       setDaftarSmartboard((prev) => prev.filter((sb) => sb.id !== item.id));
@@ -832,6 +837,18 @@ export default function PengaturanPage() {
           )}
         </section>
       </div>
+      {konfirmasiPutus && (
+        <div className="konfirmasi-latar" role="dialog" aria-modal="true" aria-labelledby="konfirmasi-putus-judul" onClick={() => setKonfirmasiPutus(null)}>
+          <div className="konfirmasi-kartu" onClick={(event) => event.stopPropagation()}>
+            <h2 id="konfirmasi-putus-judul">Putuskan smartboard?</h2>
+            <p>{konfirmasiPutus.nama} akan terputus dari akun ini. Kode pairingnya tidak bisa dipakai lagi, layar itu harus dihubungkan ulang kalau mau dipakai lagi.</p>
+            <div className="konfirmasi-aksi">
+              <button type="button" className="btn-secondary" onClick={() => setKonfirmasiPutus(null)}>Batal</button>
+              <button type="button" className="btn-danger" onClick={putuskanTerkonfirmasi}>Ya, putuskan</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
