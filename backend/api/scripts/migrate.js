@@ -98,6 +98,11 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   if (!adaGame.has('soal.petunjuk')) await connection.query('ALTER TABLE soal ADD COLUMN petunjuk TEXT NULL');
   if (!adaGame.has('siswa.foto_profil')) await connection.query('ALTER TABLE siswa ADD COLUMN foto_profil MEDIUMTEXT NULL AFTER tim_default');
   if (!adaGame.has('guru.keluar_otomatis_menit')) await connection.query('ALTER TABLE guru ADD COLUMN keluar_otomatis_menit INT NOT NULL DEFAULT 30 AFTER efek_suara');
+  await connection.query(`CREATE TABLE IF NOT EXISTS permainan_state (
+    sesi_id INT PRIMARY KEY,
+    data JSON NOT NULL,
+    diperbarui_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB`);
   await connection.query("UPDATE guru SET peran = 'guru' WHERE peran IS NULL OR peran = ''");
   await connection.query("UPDATE guru SET status = 'aktif' WHERE status IS NULL OR status = ''");
   await connection.query(

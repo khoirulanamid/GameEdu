@@ -105,7 +105,7 @@ export function useArena(kodeRoom) {
           durasiDetik: Number(data.durasiDetik || 30),
         });
         setSisaDetik(Number(data.durasiDetik || 30));
-        setSudahJawab((prev) => ({ sudah: 0, total: prev.total }));
+        setSudahJawab((prev) => ({ sudah: Number(data.terjawab || 0), total: Number(data.totalPeserta || prev.total) }));
       }),
       dengarkanEvent('answer:count', (data) => {
         if (!data) return;
