@@ -1045,3 +1045,12 @@
 .riwayat-kartu span{color:#64748b}
 .riwayat-kartu ol{margin:6px 0 0;padding-left:20px}
 .riwayat-kartu ol{list-style:none;padding-left:0}
+.riwayat-kepala{align-items:center;padding-bottom:16px;border-bottom:1px solid #e2e8f0;margin-bottom:16px}
+.riwayat-kepala h2{font-size:1.25rem;letter-spacing:-.01em}
+.riwayat-aksi{align-items:center}
+.riwayat-aksi .form-label{margin:0}
+.riwayat-aksi .filter-select{min-width:150px}
+.riwayat-kosong{display:grid;justify-items:center;gap:4px;padding:28px 20px;border:1.5px dashed #cbd5e1;border-radius:16px;background:#f8fafc;text-align:center}
+.riwayat-kosong strong{color:#1e293b}
+.riwayat-kosong span{color:#64748b}
+@media (max-width:640px){.riwayat-aksi{width:100%}.riwayat-aksi .filter-select{flex:1}.riwayat-aksi button{width:100%}}

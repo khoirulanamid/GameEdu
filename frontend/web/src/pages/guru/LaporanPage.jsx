@@ -335,7 +335,10 @@ export default function LaporanPage() {
           </div>
         </div>
         {riwayat.length === 0 ? (
-          <p>Belum ada permainan selesai untuk saringan ini. Selesaikan satu permainan di smartboard, catatannya muncul di sini.</p>
+          <div className="riwayat-kosong">
+            <strong>Belum ada permainan selesai</strong>
+            <span>Selesaikan satu permainan di smartboard, catatannya muncul di sini.</span>
+          </div>
         ) : (
           <>
             <h3>Rekap nilai siswa</h3>
