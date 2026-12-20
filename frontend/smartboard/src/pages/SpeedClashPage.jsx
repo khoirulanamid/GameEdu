@@ -26,7 +26,8 @@ export default function SpeedClashPage() {
   const totalDetik = soalTampil?.durasiDetik || 30;
   const persenWaktu = fase === 'lobi' ? 100 : Math.max(0, Math.min(100, (sisaDetik / totalDetik) * 100));
   const totalSiswa = sudahJawab.total || peserta.length;
-  const peringkat = [...peserta].sort((a, b) => (b.poin || 0) - (a.poin || 0)).slice(0, 5);
+  const peringkatSemua = [...(hasilAkhir?.skorAkhir?.length ? hasilAkhir.skorAkhir : peserta)].sort((a, b) => (b.poin || 0) - (a.poin || 0));
+  const peringkat = fase === 'selesai' ? peringkatSemua : peringkatSemua.slice(0, 5);
 
   return (
     <section className="arena-speed">
@@ -49,6 +50,14 @@ export default function SpeedClashPage() {
               <>
                 <p>Permainan selesai</p>
                 <h1>{hasilAkhir?.juara ? `Juara: ${hasilAkhir.juara}` : 'Rekap akhir sesi'}</h1>
+                <div className="arena-speed-akhir">
+                  <h2>Peringkat akhir kuis ini</h2>
+                  {peringkatSemua.map((item, index) => (
+                    <div key={item.id || item.siswaId || index}>
+                      <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0} poin</b>
+                    </div>
+                  ))}
+                </div>
               </>
             ) : fase === 'lobi' ? (
               <>
@@ -60,6 +69,7 @@ export default function SpeedClashPage() {
             )}
           </article>
 
+          {fase !== 'selesai' && (
           <div className="arena-speed-options">
             {(soalTampil?.opsi || []).map((opsi, index) => {
               const adalahKunci = fase === 'reveal' && kunciTerbuka && (kunciTerbuka === opsi.huruf || kunciTerbuka?.huruf === opsi.huruf);
@@ -71,6 +81,7 @@ export default function SpeedClashPage() {
             })}
           </div>
 
+          )}
           {fase === 'reveal' && pembahasanTerbuka && (
             <div className="arena-speed-pembahasan"><strong>Pembahasan:</strong> {pembahasanTerbuka}</div>
           )}

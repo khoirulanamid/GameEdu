@@ -256,3 +256,11 @@
 .popup-pasang small{color:#64748b}
 .popup-pasang-utama{border:0;background:#2f63ed;color:#fff;border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 .popup-pasang-tutup{border:0;background:transparent;color:#64748b;font-size:1.3rem;cursor:pointer;padding:4px}
+
+.arena-papan{width:100%;max-width:430px;background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:16px;margin:14px auto;text-align:left}
+.arena-papan h2{font-size:17px;margin:0 0 10px}
+.arena-papan>div{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px}
+.arena-papan>div.saya{background:#eef4ff}
+.arena-papan span{width:24px;text-align:center;color:#667085;font-weight:700}
+.arena-papan strong{flex:1}
+.arena-papan b{color:#b54708}

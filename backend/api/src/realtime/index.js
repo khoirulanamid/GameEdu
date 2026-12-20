@@ -217,7 +217,137 @@ function kirimSoal(io, state) {
     kaptenId: state.kapten?.[state.timGiliran] || null,
   });
   io.to(namaRoom(state.sesi.id)).emit('answer:count', { sudah: 0, total: state.totalPeserta });
+  if (state.timerBuka) clearTimeout(state.timerBuka);
+  const indeksSoalIni = state.indeks;
+  state.timerBuka = setTimeout(() => {
+    if (state.fase === 'soal' && state.indeks === indeksSoalIni) {
+      bukaJawaban(io, state).catch((error) => console.error('buka otomatis gagal', error.message));
+    }
+  }, Number(soal.durasiDetik || 30) * 1000 + 1000);
+  if (state.timerBuka.unref) state.timerBuka.unref();
   simpanState(state);
+}
+
+async function bukaJawaban(io, state) {
+      try {
+        if (!state || state.fase !== 'soal') return;
+        if (state.timerBuka) { clearTimeout(state.timerBuka); state.timerBuka = null; }
+        state.fase = 'reveal';
+        const soal = state.soal[state.indeks];
+        const [soalRows] = await db.execute('SELECT s.pembahasan, g.tampilkan_pembahasan FROM soal s JOIN kuis k ON k.id = s.kuis_id JOIN guru g ON g.id = k.guru_id WHERE s.id = :id LIMIT 1', { id: soal.id });
+        const pembahasanTampil = soalRows[0]?.tampilkan_pembahasan === 0 ? '' : (soalRows[0]?.pembahasan || '');
+        const [opsiRows] = await db.execute('SELECT id, huruf, teks, is_kunci FROM opsi WHERE soal_id = :id ORDER BY huruf, id', { id: soal.id });
+        const kunciOpsi = opsiRows.find((item) => Boolean(item.is_kunci));
+        const kunciTampil = soal.opsi.find((item) => Number(item.id) === Number(kunciOpsi?.id));
+        const peserta = await ambilPeserta(state.sesi.id);
+        const durasiMs = Number(soal.durasiDetik || 30) * 1000;
+        const hasilPerSiswa = new Map();
+
+        for (const item of peserta) {
+          const jawaban = state.jawaban.get(item.siswaId);
+          let benar = false;
+          if (jawaban?.opsiId && kunciOpsi) benar = Number(jawaban.opsiId) === Number(kunciOpsi.id);
+          if (jawaban?.isian && kunciOpsi) benar = jawaban.isian.toLowerCase() === String(kunciOpsi.teks).trim().toLowerCase();
+          const poin = benar ? 500 + Math.round(500 * Math.max(0, 1 - jawaban.waktuMs / durasiMs)) : 0;
+          if (jawaban) {
+            await db.execute(
+              `INSERT INTO jawaban (siswa_id, soal_id, opsi_id, sesi_id, latihan_id, isian, benar, waktu_ms, yakin, created_at)
+               VALUES (:siswaId, :soalId, :opsiId, :sesiId, NULL, :isian, :benar, :waktuMs, 'cukup', NOW())`,
+              {
+                siswaId: item.siswaId,
+                soalId: soal.id,
+                opsiId: jawaban.opsiId,
+                sesiId: state.sesi.id,
+                isian: jawaban.isian,
+                benar: benar ? 1 : 0,
+                waktuMs: jawaban.waktuMs,
+              },
+            );
+          }
+          if (poin > 0) {
+            await db.execute('UPDATE peserta_sesi SET poin = poin + :poin WHERE id = :id', { poin, id: item.id });
+          }
+          const batas = batasSalahState(state);
+          let jumlahSalah = Number(item.jumlahSalah || 0);
+          let tereliminasi = Boolean(item.tereliminasi);
+          if (batas > 0 && !tereliminasi) {
+            let salahHitung = false;
+            if (state.sesi.template === 'rebut_sawah') {
+              if (item.tim === state.timGiliran) {
+                const suara = state.suaraTim.get(item.siswaId);
+                if (suara) salahHitung = Number(suara) !== Number(kunciOpsi?.id);
+                else if (soal.tipe === 'isian' && Number(item.siswaId) === Number(state.kapten?.[state.timGiliran])) salahHitung = !benar;
+              }
+            } else {
+              salahHitung = !benar;
+            }
+            if (salahHitung) {
+              jumlahSalah += 1;
+              tereliminasi = jumlahSalah >= batas;
+              await db.execute('UPDATE peserta_sesi SET jumlah_salah = :jumlahSalah, tereliminasi = :tereliminasi WHERE id = :id',
+                { jumlahSalah, tereliminasi: tereliminasi ? 1 : 0, id: item.id });
+            }
+          }
+          hasilPerSiswa.set(item.siswaId, {
+            benar,
+            poin,
+            kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
+            kunciTeks: kunciOpsi?.teks || null,
+            pembahasan: pembahasanTampil,
+            waktuDetik: jawaban ? Math.max(1, Math.round(jawaban.waktuMs / 1000)) : null,
+            terjawab: Boolean(jawaban),
+            jumlahSalah,
+            batasSalah: batasSalahState(state),
+            tereliminasi,
+            sudahTebus: Boolean(item.sudahTebus),
+            biayaTebus: BIAYA_TEBUS,
+          });
+        }
+
+        state.hasilTerakhir = hasilPerSiswa;
+        state.kunciTerakhir = { kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null, kunciTeks: kunciOpsi?.teks || null, pembahasan: pembahasanTampil };
+        const papan = await ambilPeserta(state.sesi.id);
+        for (const [siswaId, hasil] of hasilPerSiswa) {
+          const urutan = papan.findIndex((item) => Number(item.siswaId) === Number(siswaId));
+          const lengkap = {
+            ...hasil,
+            peringkat: urutan >= 0 ? urutan + 1 : null,
+            totalPoin: urutan >= 0 ? Number(papan[urutan].poin || 0) : null,
+          };
+          hasilPerSiswa.set(siswaId, lengkap);
+          for (const [, sock] of io.sockets.sockets) {
+            if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === Number(siswaId) && sock.data.sesiId === state.sesi.id) {
+              sock.emit('answer:result', lengkap);
+            }
+          }
+        }
+
+        if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
+          const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
+          state.kapten = hitungKapten(await ambilPeserta(state.sesi.id), state.urutanKapten, state.kapten);
+          const papanBaru = await ambilPeserta(state.sesi.id);
+          const temanMati = papanBaru.filter((item) => item.tim === state.timGiliran && item.tereliminasi);
+          const kaptenHidup = papanBaru.find((item) => Number(item.siswaId) === Number(state.kapten[state.timGiliran]) && !item.tereliminasi);
+          if (adaBenar && temanMati.length > 0 && kaptenHidup && batasSalahState(state) > 0) {
+            state.pilihanHidupkan = { tim: state.timGiliran, kaptenId: kaptenHidup.siswaId,
+              teman: temanMati.map((item) => ({ siswaId: item.siswaId, nama: item.nama })),
+              nilaiPetak: state.petakDipilih.nilai };
+            io.to(namaRoom(state.sesi.id)).emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
+          } else {
+            if (adaBenar) await klaimPetak(state, false);
+            await selesaiGiliranSawah(io, state);
+          }
+        }
+        io.to(namaRoom(state.sesi.id)).emit('answer:result', {
+          kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
+          kunciTeks: kunciOpsi?.teks || null,
+          pembahasan: pembahasanTampil,
+        });
+        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', await ambilPeserta(state.sesi.id));
+        await simpanState(state);
+      } catch (error) {
+        console.error('answer:reveal gagal', error.message);
+      }
 }
 
 export function pasangRealtime(serverHttp) {
@@ -387,132 +517,20 @@ export function pasangRealtime(serverHttp) {
           total: state.totalPeserta,
         });
         await simpanState(state);
+        if (state.sesi.template !== 'rebut_sawah') {
+          const peserta = await ambilPeserta(state.sesi.id);
+          if (peserta.length > 0 && state.jawaban.size >= peserta.length) {
+            await bukaJawaban(io, state);
+          }
+        }
       } catch (error) {
         console.error('answer:submit gagal', error.message);
       }
     });
 
     socket.on('answer:reveal', async () => {
-      try {
-        if (pengguna.peran !== 'smartboard') return;
-        const state = permainan.get(socket.data.sesiId);
-        if (!state || state.fase !== 'soal') return;
-        state.fase = 'reveal';
-        const soal = state.soal[state.indeks];
-        const [soalRows] = await db.execute('SELECT s.pembahasan, g.tampilkan_pembahasan FROM soal s JOIN kuis k ON k.id = s.kuis_id JOIN guru g ON g.id = k.guru_id WHERE s.id = :id LIMIT 1', { id: soal.id });
-        const pembahasanTampil = soalRows[0]?.tampilkan_pembahasan === 0 ? '' : (soalRows[0]?.pembahasan || '');
-        const [opsiRows] = await db.execute('SELECT id, huruf, teks, is_kunci FROM opsi WHERE soal_id = :id ORDER BY huruf, id', { id: soal.id });
-        const kunciOpsi = opsiRows.find((item) => Boolean(item.is_kunci));
-        const kunciTampil = soal.opsi.find((item) => Number(item.id) === Number(kunciOpsi?.id));
-        const peserta = await ambilPeserta(state.sesi.id);
-        const durasiMs = Number(soal.durasiDetik || 30) * 1000;
-        const hasilPerSiswa = new Map();
-
-        for (const item of peserta) {
-          const jawaban = state.jawaban.get(item.siswaId);
-          let benar = false;
-          if (jawaban?.opsiId && kunciOpsi) benar = Number(jawaban.opsiId) === Number(kunciOpsi.id);
-          if (jawaban?.isian && kunciOpsi) benar = jawaban.isian.toLowerCase() === String(kunciOpsi.teks).trim().toLowerCase();
-          const poin = benar ? 500 + Math.round(500 * Math.max(0, 1 - jawaban.waktuMs / durasiMs)) : 0;
-          if (jawaban) {
-            await db.execute(
-              `INSERT INTO jawaban (siswa_id, soal_id, opsi_id, sesi_id, latihan_id, isian, benar, waktu_ms, yakin, created_at)
-               VALUES (:siswaId, :soalId, :opsiId, :sesiId, NULL, :isian, :benar, :waktuMs, 'cukup', NOW())`,
-              {
-                siswaId: item.siswaId,
-                soalId: soal.id,
-                opsiId: jawaban.opsiId,
-                sesiId: state.sesi.id,
-                isian: jawaban.isian,
-                benar: benar ? 1 : 0,
-                waktuMs: jawaban.waktuMs,
-              },
-            );
-          }
-          if (poin > 0) {
-            await db.execute('UPDATE peserta_sesi SET poin = poin + :poin WHERE id = :id', { poin, id: item.id });
-          }
-          const batas = batasSalahState(state);
-          let jumlahSalah = Number(item.jumlahSalah || 0);
-          let tereliminasi = Boolean(item.tereliminasi);
-          if (batas > 0 && !tereliminasi) {
-            let salahHitung = false;
-            if (state.sesi.template === 'rebut_sawah') {
-              if (item.tim === state.timGiliran) {
-                const suara = state.suaraTim.get(item.siswaId);
-                if (suara) salahHitung = Number(suara) !== Number(kunciOpsi?.id);
-                else if (soal.tipe === 'isian' && Number(item.siswaId) === Number(state.kapten?.[state.timGiliran])) salahHitung = !benar;
-              }
-            } else {
-              salahHitung = !benar;
-            }
-            if (salahHitung) {
-              jumlahSalah += 1;
-              tereliminasi = jumlahSalah >= batas;
-              await db.execute('UPDATE peserta_sesi SET jumlah_salah = :jumlahSalah, tereliminasi = :tereliminasi WHERE id = :id',
-                { jumlahSalah, tereliminasi: tereliminasi ? 1 : 0, id: item.id });
-            }
-          }
-          hasilPerSiswa.set(item.siswaId, {
-            benar,
-            poin,
-            kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
-            kunciTeks: kunciOpsi?.teks || null,
-            pembahasan: pembahasanTampil,
-            waktuDetik: jawaban ? Math.max(1, Math.round(jawaban.waktuMs / 1000)) : null,
-            terjawab: Boolean(jawaban),
-            jumlahSalah,
-            batasSalah: batasSalahState(state),
-            tereliminasi,
-            sudahTebus: Boolean(item.sudahTebus),
-            biayaTebus: BIAYA_TEBUS,
-          });
-        }
-
-        state.hasilTerakhir = hasilPerSiswa;
-        state.kunciTerakhir = { kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null, kunciTeks: kunciOpsi?.teks || null, pembahasan: pembahasanTampil };
-        const papan = await ambilPeserta(state.sesi.id);
-        for (const [siswaId, hasil] of hasilPerSiswa) {
-          const urutan = papan.findIndex((item) => Number(item.siswaId) === Number(siswaId));
-          const lengkap = {
-            ...hasil,
-            peringkat: urutan >= 0 ? urutan + 1 : null,
-            totalPoin: urutan >= 0 ? Number(papan[urutan].poin || 0) : null,
-          };
-          hasilPerSiswa.set(siswaId, lengkap);
-          for (const [, sock] of io.sockets.sockets) {
-            if (sock.data.pengguna?.peran === 'siswa' && Number(sock.data.pengguna.sub) === Number(siswaId) && sock.data.sesiId === state.sesi.id) {
-              sock.emit('answer:result', lengkap);
-            }
-          }
-        }
-
-        if (state.sesi.template === 'rebut_sawah' && state.petakDipilih) {
-          const adaBenar = peserta.some((item) => item.tim === state.timGiliran && hasilPerSiswa.get(item.siswaId)?.benar);
-          state.kapten = hitungKapten(await ambilPeserta(state.sesi.id), state.urutanKapten, state.kapten);
-          const papanBaru = await ambilPeserta(state.sesi.id);
-          const temanMati = papanBaru.filter((item) => item.tim === state.timGiliran && item.tereliminasi);
-          const kaptenHidup = papanBaru.find((item) => Number(item.siswaId) === Number(state.kapten[state.timGiliran]) && !item.tereliminasi);
-          if (adaBenar && temanMati.length > 0 && kaptenHidup && batasSalahState(state) > 0) {
-            state.pilihanHidupkan = { tim: state.timGiliran, kaptenId: kaptenHidup.siswaId,
-              teman: temanMati.map((item) => ({ siswaId: item.siswaId, nama: item.nama })),
-              nilaiPetak: state.petakDipilih.nilai };
-            io.to(namaRoom(state.sesi.id)).emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
-          } else {
-            if (adaBenar) await klaimPetak(state, false);
-            await selesaiGiliranSawah(io, state);
-          }
-        }
-        io.to(namaRoom(state.sesi.id)).emit('answer:result', {
-          kunci: kunciTampil?.huruf || kunciOpsi?.huruf || null,
-          kunciTeks: kunciOpsi?.teks || null,
-          pembahasan: pembahasanTampil,
-        });
-        io.to(namaRoom(state.sesi.id)).emit('leaderboard:update', papan);
-        await simpanState(state);
-      } catch (error) {
-        console.error('answer:reveal gagal', error.message);
-      }
+      if (pengguna.peran !== 'smartboard') return;
+      await bukaJawaban(io, permainan.get(socket.data.sesiId));
     });
 
     socket.on('question:next', async () => {
@@ -520,6 +538,10 @@ export function pasangRealtime(serverHttp) {
         if (pengguna.peran !== 'smartboard') return;
         const state = permainan.get(socket.data.sesiId);
         if (!state) return;
+        if (state.fase === 'soal') {
+          await bukaJawaban(io, state);
+          return;
+        }
         if (state.pilihanHidupkan) {
           io.to(namaRoom(state.sesi.id)).emit('sawah:pilihan-hidupkan', state.pilihanHidupkan);
           return;

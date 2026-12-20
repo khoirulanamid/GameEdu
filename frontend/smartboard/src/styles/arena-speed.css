@@ -30,3 +30,10 @@
 @media(max-width:900px){.arena-speed-grid{grid-template-columns:1fr}.arena-speed-options{grid-template-columns:1fr}.arena-speed-topbar{align-items:flex-start;flex-direction:column}}
 
 .arena-room-qr{display:grid;justify-items:center;gap:6px;background:white;color:#312e81;border-radius:14px;padding:8px;font-size:.72rem;font-weight:800}
+
+.arena-speed-akhir{margin-top:22px;text-align:left}
+.arena-speed-akhir h2{font-size:22px;margin:0 0 12px}
+.arena-speed-akhir>div{display:flex;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.14);font-size:20px}
+.arena-speed-akhir span{width:32px;color:#a5b4fc;font-weight:700}
+.arena-speed-akhir strong{flex:1}
+.arena-speed-akhir b{color:#fdba74}

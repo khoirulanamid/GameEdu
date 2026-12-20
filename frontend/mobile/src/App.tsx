@@ -134,7 +134,8 @@ export default function App() {
   const [statusArena, setStatusArena] = useState<{ tereliminasi?: boolean; jumlahSalah?: number; batasSalah?: number; sudahTebus?: boolean; biayaTebus?: number }>({});
   const [pesanHidup, setPesanHidup] = useState('');
   const [pilihanHidupkan, setPilihanHidupkan] = useState<{ kaptenId: number; teman: { siswaId: number; nama: string }[]; nilaiPetak: number } | null>(null);
-  const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string } | null>(null);
+  const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string; skorAkhir?: { siswaId: number; nama: string; poin: number }[] } | null>(null);
+  const [papanSementara, setPapanSementara] = useState<{ siswaId: number; nama: string; poin: number }[]>([]);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
   const [kuisLatihan, setKuisLatihan] = useState<Latihan | null>(null);
@@ -230,7 +231,8 @@ export default function App() {
     });
     socket.on('sawah:pilihan-hidupkan', (data: { kaptenId: number; teman: { siswaId: number; nama: string }[]; nilaiPetak: number }) => setPilihanHidupkan(data));
     socket.on('sawah:hadiah-dipilih', () => setPilihanHidupkan(null));
-    socket.on('game:end', (hasil: { juara?: string }) => setPermainanSelesai(hasil || {}));
+    socket.on('leaderboard:update', (papan: { siswaId: number; nama: string; poin: number }[]) => setPapanSementara(Array.isArray(papan) ? papan : []));
+    socket.on('game:end', (hasil: { juara?: string; skorAkhir?: { siswaId: number; nama: string; poin: number }[] }) => setPermainanSelesai(hasil || {}));
     return () => { socket.disconnect(); socketRef.current = null; };
   }, [sesiMasuk, token, namaPanggilan]);
 
@@ -703,6 +705,16 @@ export default function App() {
         <div className="tunggu-centang">★</div>
         <h1>Permainan selesai</h1>
         <p>{permainanSelesai.juara ? `Juara: ${permainanSelesai.juara}` : 'Terima kasih sudah bermain.'}</p>
+        {(permainanSelesai.skorAkhir || []).length > 0 && (
+          <section className="arena-papan">
+            <h2>Peringkat akhir kuis ini</h2>
+            {(permainanSelesai.skorAkhir || []).map((item, index) => (
+              <div key={item.siswaId} className={Number(item.siswaId) === Number(beranda.siswa.id) ? 'saya' : ''}>
+                <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0} poin</b>
+              </div>
+            ))}
+          </section>
+        )}
         <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); localStorage.removeItem('gameedu-sesi-masuk'); setSoalArena(null); setPermainanSelesai(null); }}>Kembali ke dashboard</button>
       </main>
     );
@@ -850,6 +862,16 @@ export default function App() {
                   : <p>Poinmu belum cukup untuk tebus {hasilArena.biayaTebus || 1000} poin. Kamu nonton sampai selesai.</p>}
           </section>
         ) : null}
+        {papanSementara.length > 0 && (
+          <section className="arena-papan">
+            <h2>Peringkat sementara</h2>
+            {papanSementara.map((item, index) => (
+              <div key={item.siswaId} className={Number(item.siswaId) === Number(beranda.siswa.id) ? 'saya' : ''}>
+                <span>{index + 1}</span><strong>{item.nama}</strong><b>{item.poin || 0} poin</b>
+              </div>
+            ))}
+          </section>
+        )}
         <p className="arena-hasil-tunggu">Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>
       </main>
     );
