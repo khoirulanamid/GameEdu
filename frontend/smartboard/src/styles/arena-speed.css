@@ -106,3 +106,14 @@
 .room-terbang small{font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @keyframes room-emot-naik{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-36px) scale(1.15)}100%{transform:translateY(-52vh) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lobi-orang,.room-terbang span,.room-kabar div{animation:none}}
+.lobi-isi{display:grid;justify-items:center;text-align:center;gap:18px;padding:12px 8px}
+.lobi-lencana{padding:8px 16px;border:1px solid rgba(165,180,252,.45);border-radius:999px;color:#c7d2fe;font-weight:800;letter-spacing:.02em}
+.lobi-isi h1{margin:0}
+.lobi-kode{display:grid;gap:2px;padding:14px 34px;border-radius:20px;background:rgba(249,115,22,.14);border:1.5px solid rgba(249,115,22,.55)}
+.lobi-kode small{color:#fdba74;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.lobi-kode strong{font-size:clamp(2.6rem,6vw,4.2rem);line-height:1;letter-spacing:.08em;color:#fff;font-variant-numeric:tabular-nums}
+.lobi-langkah{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.lobi-langkah span{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.07);color:#e0e7ff;font-weight:700}
+.lobi-langkah b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f97316;color:#431407}
+.lobi-peserta{justify-content:center;margin-top:6px;min-height:92px;align-content:center}
+.lobi-sepi{padding:18px 22px;border:1.5px dashed rgba(165,180,252,.4);border-radius:16px}

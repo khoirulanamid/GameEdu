@@ -83,18 +83,27 @@ export default function SpeedClashPage() {
                 </div>
               </>
             ) : fase === 'lobi' ? (
-              <>
-                <p>Lobi pemain · {hadir.length} siswa sudah masuk</p>
+              <div className="lobi-isi">
+                <span className="lobi-lencana">Lobi pemain · {hadir.length} siswa sudah masuk</span>
                 <h1>Siapa cepat, dia dapat poin</h1>
+                <div className="lobi-kode">
+                  <small>Kode room</small>
+                  <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong>
+                </div>
+                <div className="lobi-langkah">
+                  <span><b>1</b> Pindai QR di kanan atas</span>
+                  <span><b>2</b> Atau ketik kode room di HP</span>
+                  <span><b>3</b> Tunggu guru klik Mulai game</span>
+                </div>
                 <div className="lobi-peserta">
-                  {hadir.length === 0 ? <span className="lobi-sepi">Belum ada siswa masuk. Pindai QR atau ketik kode room di HP.</span> : hadir.map((item, index) => (
+                  {hadir.length === 0 ? <span className="lobi-sepi">Belum ada siswa masuk. Nama siswa yang masuk langsung muncul di sini.</span> : hadir.map((item, index) => (
                     <div key={item.siswaId} className="lobi-orang" style={{ animationDelay: `${(index % 6) * 0.35}s` }}>
                       <span className={`lobi-avatar warna-${index % 4}`}>{item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase()}</span>
                       <small>{item.nama.split(' ')[0]}</small>
                     </div>
                   ))}
                 </div>
-              </>
+              </div>
             ) : (
               <h1>{soalTampil?.teks || 'Menunggu soal…'}</h1>
             )}
