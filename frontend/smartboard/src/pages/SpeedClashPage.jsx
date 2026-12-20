@@ -49,7 +49,7 @@ export default function SpeedClashPage() {
             {fase === 'selesai' ? (
               <>
                 <p>Permainan selesai</p>
-                <h1>{hasilAkhir?.juara ? `Juara: ${hasilAkhir.juara}` : 'Rekap akhir sesi'}</h1>
+                <h1>{(hasilAkhir?.juara || peringkatSemua[0]?.nama) ? `Juara: ${hasilAkhir?.juara || peringkatSemua[0].nama}` : 'Rekap akhir sesi'}</h1>
                 <div className="arena-speed-akhir">
                   <h2>Peringkat akhir kuis ini</h2>
                   {peringkatSemua.map((item, index) => (
@@ -89,6 +89,7 @@ export default function SpeedClashPage() {
         </main>
 
         <aside className="arena-speed-side">
+          {fase !== 'selesai' && (
           <article className="arena-speed-timer">
             <p>Sisa waktu</p>
             <strong>{fase === 'lobi' ? totalDetik : sisaDetik}</strong>
@@ -97,6 +98,7 @@ export default function SpeedClashPage() {
             <small><b>{sudahJawab.sudah} dari {totalSiswa} siswa</b> sudah menjawab</small>
           </article>
 
+          )}
           <article className="arena-speed-leaderboard">
             <p>Papan peringkat</p>
             {peringkat.length === 0 ? <span>Belum ada peserta.</span> : peringkat.map((item, index) => (
@@ -106,6 +108,7 @@ export default function SpeedClashPage() {
             ))}
           </article>
 
+          {fase !== 'selesai' && (
           <div className="arena-speed-controls">
             {fase === 'lobi' ? (
               <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Mulai game</button>
@@ -116,6 +119,7 @@ export default function SpeedClashPage() {
               </>
             )}
           </div>
+          )}
         </aside>
       </div>
     </section>
