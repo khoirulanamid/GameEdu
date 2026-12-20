@@ -98,6 +98,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   if (!adaGame.has('soal.petunjuk')) await connection.query('ALTER TABLE soal ADD COLUMN petunjuk TEXT NULL');
   if (!adaGame.has('siswa.foto_profil')) await connection.query('ALTER TABLE siswa ADD COLUMN foto_profil MEDIUMTEXT NULL AFTER tim_default');
   if (!adaGame.has('guru.keluar_otomatis_menit')) await connection.query('ALTER TABLE guru ADD COLUMN keluar_otomatis_menit INT NOT NULL DEFAULT 30 AFTER efek_suara');
+  await connection.query('ALTER TABLE kuis MODIFY kelas_sasaran VARCHAR(40) NOT NULL');
   await connection.query(`CREATE TABLE IF NOT EXISTS permainan_state (
     sesi_id INT PRIMARY KEY,
     data JSON NOT NULL,

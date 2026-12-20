@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS kuis (
   judul VARCHAR(150) NOT NULL,
   mapel VARCHAR(60) NOT NULL,
   bab VARCHAR(60) NULL,
-  kelas_sasaran VARCHAR(10) NOT NULL,
+  kelas_sasaran VARCHAR(40) NOT NULL,
   status ENUM('draf', 'siap') NOT NULL DEFAULT 'draf',
   CONSTRAINT fk_kuis_guru
     FOREIGN KEY (guru_id) REFERENCES guru(id)

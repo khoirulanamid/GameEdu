@@ -51,8 +51,8 @@ export default function KuisFormModal({
       );
       return;
     }
-    if (kelasTrim.length > 10) {
-      setErrorLokal('Kelas sasaran maksimal 10 karakter.');
+    if (kelasTrim.length > 40) {
+      setErrorLokal('Kelas sasaran maksimal 40 karakter.');
       return;
     }
 

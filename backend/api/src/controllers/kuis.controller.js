@@ -45,8 +45,8 @@ function validasiKuisBody(body, fallbackStatus = 'draf') {
   if (!kelas_sasaran) {
     return { error: 'Kelas sasaran wajib diisi' };
   }
-  if (kelas_sasaran.length > 10) {
-    return { error: 'Kelas sasaran maksimal 10 karakter' };
+  if (kelas_sasaran.length > 40) {
+    return { error: 'Kelas sasaran maksimal 40 karakter' };
   }
   if (!STATUS_VALID.has(status)) {
     return { error: 'Status kuis harus bernilai draf atau siap' };
