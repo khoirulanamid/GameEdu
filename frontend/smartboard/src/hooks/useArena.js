@@ -84,6 +84,12 @@ export function useArena(kodeRoom) {
         setKabarRoom((prev) => [...prev.slice(-2), { id, teks: `${data.nama} keluar room` }]);
         setTimeout(() => setKabarRoom((prev) => prev.filter((item) => item.id !== id)), 4200);
       }),
+      dengarkanEvent('room:pelanggaran', (data) => {
+        if (!data?.nama) return;
+        const id = Date.now() + Math.random();
+        setKabarRoom((prev) => [...prev.slice(-2), { id, teks: `${data.nama} meninggalkan layar (${data.jumlah} kali)` }]);
+        setTimeout(() => setKabarRoom((prev) => prev.filter((item) => item.id !== id)), 6000);
+      }),
       dengarkanEvent('room:emot', (data) => {
         if (!data?.emot) return;
         const item = { ...data, kiri: 10 + Math.random() * 76 };

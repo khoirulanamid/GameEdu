@@ -98,6 +98,7 @@ async function simpanState(state) {
       kunciTerakhir: state.kunciTerakhir || null,
       hasilAkhir: state.hasilAkhir || null,
       riwayatTersimpan: Boolean(state.riwayatTersimpan),
+      pelanggaran: state.pelanggaran || {},
     };
     await db.execute(
       'INSERT INTO permainan_state (sesi_id, data) VALUES (:sesiId, :data) ON DUPLICATE KEY UPDATE data = VALUES(data)',
@@ -134,6 +135,7 @@ async function pulihkanState(sesi) {
       kunciTerakhir: data.kunciTerakhir || null,
       hasilAkhir: data.hasilAkhir || null,
       riwayatTersimpan: Boolean(data.riwayatTersimpan),
+      pelanggaran: data.pelanggaran || {},
     };
     permainan.set(sesi.id, state);
     return state;
@@ -521,6 +523,25 @@ export function pasangRealtime(serverHttp) {
         nama: socket.data.nama || 'Siswa',
         siswaId: Number(pengguna.sub),
       });
+    });
+
+    socket.on('room:keluar-layar', () => {
+      const sesiId = socket.data.sesiId;
+      if (!sesiId || pengguna.peran !== 'siswa') return;
+      const state = permainan.get(sesiId);
+      if (!state || state.fase !== 'soal') return;
+      const sekarang = Date.now();
+      if (sekarang - (socket.data.keluarLayarTerakhir || 0) < 3000) return;
+      socket.data.keluarLayarTerakhir = sekarang;
+      if (!state.pelanggaran) state.pelanggaran = {};
+      const siswaId = Number(pengguna.sub);
+      state.pelanggaran[siswaId] = (state.pelanggaran[siswaId] || 0) + 1;
+      io.to(namaRoom(sesiId)).emit('room:pelanggaran', {
+        nama: socket.data.nama || 'Siswa',
+        siswaId,
+        jumlah: state.pelanggaran[siswaId],
+      });
+      simpanState(state);
     });
 
     socket.on('disconnect', () => {

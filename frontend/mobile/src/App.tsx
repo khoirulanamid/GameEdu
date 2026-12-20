@@ -139,6 +139,7 @@ export default function App() {
   const [pilihanHidupkan, setPilihanHidupkan] = useState<{ kaptenId: number; teman: { siswaId: number; nama: string }[]; nilaiPetak: number } | null>(null);
   const [permainanSelesai, setPermainanSelesai] = useState<{ juara?: string; skorAkhir?: { siswaId: number; nama: string; poin: number }[] } | null>(null);
   const [papanSementara, setPapanSementara] = useState<{ siswaId: number; nama: string; poin: number }[]>([]);
+  const [peringatanLayar, setPeringatanLayar] = useState(0);
   const [filterMapel, setFilterMapel] = useState('Semua');
   const [percobaanId, setPercobaanId] = useState<number | null>(null);
   const [kuisLatihan, setKuisLatihan] = useState<Latihan | null>(null);
@@ -270,6 +271,31 @@ export default function App() {
     const timer = window.setInterval(() => setSisaDetikArena((detik) => Math.max(0, detik - 1)), 1000);
     return () => window.clearInterval(timer);
   }, [soalArena, hasilArena, sisaDetikArena]);
+
+  useEffect(() => {
+    if (!soalArena || hasilArena) return undefined;
+    let terakhir = 0;
+    const tinggiAwal = window.innerHeight;
+    const catat = () => {
+      const sekarang = Date.now();
+      if (sekarang - terakhir < 3000) return;
+      terakhir = sekarang;
+      setPeringatanLayar((jumlah) => jumlah + 1);
+      socketRef.current?.emit('room:keluar-layar');
+    };
+    const saatSembunyi = () => { if (document.visibilityState === 'hidden') catat(); };
+    const saatUkuran = () => { if (window.innerHeight < tinggiAwal * 0.72) catat(); };
+    document.addEventListener('visibilitychange', saatSembunyi);
+    window.addEventListener('blur', catat);
+    window.addEventListener('pagehide', catat);
+    window.addEventListener('resize', saatUkuran);
+    return () => {
+      document.removeEventListener('visibilitychange', saatSembunyi);
+      window.removeEventListener('blur', catat);
+      window.removeEventListener('pagehide', catat);
+      window.removeEventListener('resize', saatUkuran);
+    };
+  }, [soalArena, hasilArena]);
 
   function kirimJawabanArena(opsiId?: number) {
     if (!soalArena || jawabanTerkirim) return;
@@ -839,6 +865,8 @@ export default function App() {
           <span>Tim {NAMA_TIM[timSoal]}{soalArena.petakDipilih ? ` · petak ${soalArena.petakDipilih.baris + 1}·${soalArena.petakDipilih.kolom + 1}` : ''}{petak ? ` · ${petak.nilai} poin` : ''}</span>
           <strong>{sisaDetikArena} dtk</strong>
         </div>
+        {peringatanLayar > 0 && <p className="peringatan-layar">Kamu meninggalkan layar {peringatanLayar} kali. Guru sudah diberi tahu. Tetap di halaman ini sampai soal selesai.</p>}
+        {peringatanLayar > 0 && <p className="peringatan-layar">Kamu meninggalkan layar {peringatanLayar} kali. Guru sudah diberi tahu. Tetap di halaman ini sampai soal selesai.</p>}
         <section className="arena-soal-kartu"><h1>{soalArena.teks}</h1></section>
         {statusArena.tereliminasi && anggotaTim && <p className="sawah-diskusi-petunjuk"><strong>Kamu tereliminasi:</strong> tidak bisa vote, tapi tetap bisa diskusi. Timmu bisa menghidupkanmu saat jawaban tim benar.</p>}
         <p className="sawah-diskusi-petunjuk">{anggotaTim ? (soalArena.tipe === 'isian' ? 'Tulis jawaban timmu, lalu kapten mengirimnya.' : 'Pilih jawabanmu. Suara tim terlihat oleh semua anggota.') : `Tim ${NAMA_TIM[timSoal]} sedang berdiskusi. Tunggu giliran timmu.`}</p>
@@ -1018,7 +1046,8 @@ export default function App() {
             <span key={item.id} style={{ left: `${item.kiri}%` }}>{item.emot}<small>{item.nama.split(' ')[0]}</small></span>
           ))}
         </div>
-        <p className="tunggu-catatan">Soal akan tampil di HP ini setelah permainan dimulai. Tetap buka halaman ini sampai guru memulai.</p>
+        <p className="tunggu-catatan">Soal akan tampil di HP ini setelah permainan dimulai. Tetap buka halaman ini sampai guru memulai. Meninggalkan layar saat soal jalan akan tercatat dan guru diberi tahu.</p>
+        <button className="room-masuk tunggu-layar-penuh" type="button" onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); }}>Masuk layar penuh</button>
         <button className="room-masuk tunggu-kembali" type="button" onClick={() => { setSesiMasuk(null); localStorage.removeItem('gameedu-sesi-masuk'); }}>Kembali ke dashboard</button>
       </main>
     );
