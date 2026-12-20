@@ -69,7 +69,7 @@ export default function App() {
   const [tab, setTab] = useState<'beranda' | 'latihan' | 'peringkat' | 'profil'>('beranda');
   const [error, setError] = useState('');
   const [kodeKelas, setKodeKelas] = useState(() => new URLSearchParams(window.location.search).get('kelas')?.toUpperCase() || '');
-  const [modeDaftar, setModeDaftar] = useState(() => Boolean(new URLSearchParams(window.location.search).get('kelas')));
+  const [modeDaftar, setModeDaftar] = useState(() => { const p = new URLSearchParams(window.location.search); return Boolean(p.get('kelas') && p.get('t')); });
   const [namaDaftar, setNamaDaftar] = useState('');
   const [acaraPasang, setAcaraPasang] = useState<any>(null);
   const [petunjukPasang, setPetunjukPasang] = useState(false);
@@ -517,9 +517,11 @@ export default function App() {
           {error && <div className="error">{error}</div>}
           <button type="submit">{modeDaftar ? 'Gabung kelas' : 'Masuk'}</button>
         </form>
-        <button type="button" className="login-ganti" onClick={() => { setModeDaftar((v) => !v); setError(''); }}>
-          {modeDaftar ? 'Sudah terdaftar? Masuk di sini' : 'Siswa baru? Daftar gabung kelas'}
-        </button>
+        {modeDaftar && (
+          <button type="button" className="login-ganti" onClick={() => { setModeDaftar(false); setError(''); }}>
+            Sudah terdaftar? Masuk di sini
+          </button>
+        )}
         <button type="button" className="login-ganti" onClick={pasangAplikasi}>
           Pasang aplikasi GameEdu di HP ini
         </button>
