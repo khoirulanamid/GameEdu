@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   beranda,
+  cekQrGabung,
   daftar,
   daftarLatihan,
   gabungSesi,
@@ -17,6 +18,7 @@ const router = Router();
 
 router.post('/masuk', masuk);
 router.post('/daftar', daftar);
+router.get('/qr-gabung/cek', cekQrGabung);
 
 router.use(authSiswa);
 router.get('/beranda', beranda);

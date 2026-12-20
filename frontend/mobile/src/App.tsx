@@ -70,6 +70,8 @@ export default function App() {
   const [error, setError] = useState('');
   const [kodeKelas, setKodeKelas] = useState(() => new URLSearchParams(window.location.search).get('kelas')?.toUpperCase() || '');
   const [modeDaftar, setModeDaftar] = useState(() => { const p = new URLSearchParams(window.location.search); return Boolean(p.get('kelas') && p.get('t')); });
+  const [qrDiperiksa, setQrDiperiksa] = useState(() => { const p = new URLSearchParams(window.location.search); return !(p.get('kelas') && p.get('t')); });
+  const [qrKedaluwarsa, setQrKedaluwarsa] = useState(false);
   const [namaDaftar, setNamaDaftar] = useState('');
   const [acaraPasang, setAcaraPasang] = useState<any>(null);
   const [petunjukPasang, setPetunjukPasang] = useState(false);
@@ -84,6 +86,15 @@ export default function App() {
       setPetunjukPasang(true);
     }
   }
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (!(p.get('kelas') && p.get('t'))) return;
+    fetch(`${API}/mobile/qr-gabung/cek?kelas=${encodeURIComponent(p.get('kelas') || '')}&t=${encodeURIComponent(p.get('t') || '')}`)
+      .then((r) => { if (!r.ok) setQrKedaluwarsa(true); })
+      .catch(() => setQrKedaluwarsa(true))
+      .finally(() => setQrDiperiksa(true));
+  }, []);
 
   useEffect(() => {
     const tangkap = (event: Event) => {
@@ -505,6 +516,20 @@ export default function App() {
   if (loading) return <Splash />;
 
   if (!token || !beranda) {
+    if (modeDaftar && !qrDiperiksa) return <Splash />;
+    if (modeDaftar && qrKedaluwarsa) {
+      return (
+        <main className="login">
+          <Logo />
+          <h1>GameEdu</h1>
+          <p>Link pendaftaran sudah kedaluwarsa.</p>
+          <p>Link dari QR guru hanya berlaku 5 menit. Minta guru menampilkan QR baru, lalu pindai lagi.</p>
+          <button type="button" onClick={() => { setModeDaftar(false); setQrKedaluwarsa(false); window.history.replaceState(null, '', window.location.pathname); }}>
+            Masuk sebagai siswa
+          </button>
+        </main>
+      );
+    }
     return (
       <main className="login">
         <Logo />

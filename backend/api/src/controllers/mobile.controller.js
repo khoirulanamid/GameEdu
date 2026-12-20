@@ -170,6 +170,25 @@ export async function daftar(req, res, next) {
   }
 }
 
+export async function cekQrGabung(req, res, next) {
+  try {
+    const kodeKelas = String(req.query?.kelas || '').trim().toUpperCase();
+    const kelas = kodeKelas ? await Mobile.cariKelasDariKode(kodeKelas) : null;
+    let isiToken;
+    try {
+      isiToken = verifikasiToken(String(req.query?.t || ''));
+    } catch {
+      throw new HttpError(401, 'Link pendaftaran sudah kedaluwarsa. Minta guru menampilkan QR baru.');
+    }
+    if (isiToken.peran !== 'qr-gabung' || !kelas || Number(isiToken.kelasId) !== Number(kelas.id)) {
+      throw new HttpError(401, 'Link pendaftaran tidak berlaku. Minta guru menampilkan QR baru.');
+    }
+    return res.json({ data: { berlaku: true, kodeKelas }, pesan: 'Link pendaftaran berlaku' });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function beranda(req, res, next) {
   try {
     const siswa = await wajibSiswa(req.siswa.id);
