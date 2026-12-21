@@ -30,6 +30,9 @@ export function useArena(kodeRoom) {
   const [pelanggaran, setPelanggaran] = useState([]);
   const [kabarRoom, setKabarRoom] = useState([]);
   const [emotTerbang, setEmotTerbang] = useState([]);
+  const [otomatisBerikutnya, setOtomatisBerikutnya] = useState(() => localStorage.getItem('gameedu-otomatis-berikutnya') === '1');
+  const [detikBerikutnya, setDetikBerikutnya] = useState(() => Math.max(1, Number(localStorage.getItem('gameedu-detik-berikutnya') || 5)));
+  const [sisaBerikutnya, setSisaBerikutnya] = useState(null);
 
   const muatDetail = useCallback(async () => {
     setMemuat(true);
@@ -237,6 +240,33 @@ export function useArena(kodeRoom) {
     return kirimEvent('question:next', {});
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem('gameedu-otomatis-berikutnya', otomatisBerikutnya ? '1' : '0');
+  }, [otomatisBerikutnya]);
+  useEffect(() => {
+    localStorage.setItem('gameedu-detik-berikutnya', String(detikBerikutnya));
+  }, [detikBerikutnya]);
+
+  useEffect(() => {
+    if (!otomatisBerikutnya || fase !== 'reveal' || pilihanHidupkan) {
+      setSisaBerikutnya(null);
+      return undefined;
+    }
+    setSisaBerikutnya(detikBerikutnya);
+    const timer = setInterval(() => {
+      setSisaBerikutnya((detik) => {
+        if (detik === null) return null;
+        if (detik <= 1) {
+          clearInterval(timer);
+          kirimEvent('question:next', {});
+          return null;
+        }
+        return detik - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otomatisBerikutnya, fase, pilihanHidupkan, detikBerikutnya, soalAktif?.id]);
+
   return {
     sesi,
     peserta,
@@ -264,5 +294,10 @@ export function useArena(kodeRoom) {
     ulangGame,
     bukaJawaban,
     soalBerikutnya,
+    otomatisBerikutnya,
+    setOtomatisBerikutnya,
+    detikBerikutnya,
+    setDetikBerikutnya,
+    sisaBerikutnya,
   };
 }

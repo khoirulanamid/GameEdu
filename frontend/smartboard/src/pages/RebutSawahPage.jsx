@@ -40,7 +40,7 @@ export default function RebutSawahPage() {
     statusSocket,
     memuat,
     error,
-    mulaiGame, ulangGame, pelanggaran,
+    mulaiGame, ulangGame, pelanggaran, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
     bukaJawaban,
     soalBerikutnya,
   } = useArena(kodeRoom);
@@ -173,6 +173,18 @@ export default function RebutSawahPage() {
               </p>
             </div>
             <div className="actions">
+              <div className="otomatis-berikutnya">
+                <label>
+                  <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                  Soal berikutnya otomatis
+                </label>
+                <label>
+                  sesudah
+                  <input type="number" min="1" max="120" value={detikBerikutnya} onChange={(e) => setDetikBerikutnya(Math.max(1, Math.min(120, Number(e.target.value) || 1)))} />
+                  detik
+                </label>
+                {sisaBerikutnya !== null && <strong>Soal berikutnya dalam {sisaBerikutnya} detik</strong>}
+              </div>
               {fase === 'lobi' && (
                 <button
                   type="button"

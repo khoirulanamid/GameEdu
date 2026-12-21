@@ -173,3 +173,8 @@ button, input { font: inherit; }
 .arena-pelanggaran b{color:#fca5a5;white-space:nowrap}
 .arena-kembali-beranda{display:block;text-align:center;padding:13px 18px;border-radius:12px;border:1.5px solid rgba(165,180,252,.55);color:#e0e7ff;font-weight:800;text-decoration:none}
 .arena-kembali-beranda:hover{background:rgba(165,180,252,.14)}
+.otomatis-berikutnya{display:grid;gap:8px;width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(165,180,252,.35);color:#e0e7ff;font-weight:700}
+.otomatis-berikutnya label{display:flex;align-items:center;gap:8px}
+.otomatis-berikutnya input[type="checkbox"]{width:20px;height:20px;accent-color:#f97316}
+.otomatis-berikutnya input[type="number"]{width:64px;padding:7px 9px;border-radius:9px;border:1px solid rgba(165,180,252,.5);background:#17143d;color:#fff;font:inherit;font-weight:800;text-align:center}
+.otomatis-berikutnya strong{color:#fdba74}

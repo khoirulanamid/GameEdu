@@ -297,3 +297,6 @@
 @media (prefers-reduced-motion:reduce){.tunggu-orang,.tunggu-terbang span,.tunggu-kabar div{animation:none}}
 .peringatan-layar{margin:0;padding:12px 14px;border-radius:14px;background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;font-weight:700;line-height:1.45}
 .tunggu-layar-penuh{background:#0f766e}
+.arena-papan{color:#101828}
+.arena-papan h2{color:#101828}
+.arena-papan strong{color:#101828}

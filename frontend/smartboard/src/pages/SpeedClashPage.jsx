@@ -10,7 +10,7 @@ export default function SpeedClashPage() {
   const {
     sesi, peserta, daftarSoal, soalAktif, sudahJawab, kunciTerbuka,
     pembahasanTerbuka, sisaDetik, fase, hasilAkhir, statusSocket,
-    memuat, error, hadir, pelanggaran, kabarRoom, emotTerbang, mulaiGame, ulangGame, bukaJawaban, soalBerikutnya,
+    memuat, error, hadir, pelanggaran, kabarRoom, emotTerbang, mulaiGame, ulangGame, bukaJawaban, soalBerikutnya, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
   } = useArena(kodeRoom);
 
   if (memuat) return <section className="arena-speed"><div className="arena-speed-empty">Memuat arena Speed Clash…</div></section>;
@@ -157,6 +157,18 @@ export default function SpeedClashPage() {
 
           {fase !== 'selesai' && (
           <div className="arena-speed-controls">
+            <div className="otomatis-berikutnya">
+                <label>
+                  <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                  Soal berikutnya otomatis
+                </label>
+                <label>
+                  sesudah
+                  <input type="number" min="1" max="120" value={detikBerikutnya} onChange={(e) => setDetikBerikutnya(Math.max(1, Math.min(120, Number(e.target.value) || 1)))} />
+                  detik
+                </label>
+                {sisaBerikutnya !== null && <strong>Soal berikutnya dalam {sisaBerikutnya} detik</strong>}
+              </div>
             {fase === 'lobi' ? (
               <>
                 <button type="button" className="utama" disabled={!realtimeSiap} onClick={mulaiGame}>Mulai game</button>

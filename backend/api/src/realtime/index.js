@@ -722,13 +722,7 @@ export function pasangRealtime(serverHttp) {
           sudah: state.jawaban.size,
           total: state.totalPeserta,
         });
-        await simpanState(state, true);
-        if (state.sesi.template !== 'rebut_sawah') {
-          const peserta = await ambilPeserta(state.sesi.id);
-          if (peserta.length > 0 && state.jawaban.size >= peserta.length) {
-            await bukaJawaban(io, state);
-          }
-        }
+        simpanState(state);
       } catch (error) {
         console.error('answer:submit gagal', error.message);
       }
