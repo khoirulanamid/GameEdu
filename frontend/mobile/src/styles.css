@@ -340,3 +340,18 @@
 .tunggu-catatan{padding:12px 14px;border:1px dashed rgba(165,180,252,.4);border-radius:14px;background:rgba(30,27,75,.5)}
 .ruang-tunggu .tunggu-layar-penuh{background:#0d9488;color:#fff;box-shadow:0 10px 26px rgba(13,148,136,.35)}
 .ruang-tunggu .tunggu-kembali{background:transparent;border:1px solid #4338ca;color:#c7d2fe;box-shadow:none}
+.ruang-tunggu{background:#0a0f0d;color:#f7f7f2}
+.tunggu-centang{background:#a3e635;color:#0b2e1f;box-shadow:none}
+.ruang-tunggu>p{color:#c9d1c5}
+.tunggu-kartu{background:#0b2e1f;border:1px solid #1e3a2c;box-shadow:none;border-radius:16px}
+.tunggu-kartu small{color:#b7f04a}
+.tunggu-kartu span{color:#c9d1c5}
+.tunggu-kartu b{color:#f7f7f2}
+.tunggu-status{border:1px solid #1e3a2c;background:transparent;color:#f7f7f2}
+.tunggu-status i{background:#b7f04a}
+.tunggu-room{background:#0e1712;border:1px solid #1e3a2c;box-shadow:none;border-radius:16px}
+.tunggu-room-kepala span{color:#9fb3a4}
+.tunggu-emot button{background:#132019;border:1px solid #1e3a2c}
+.tunggu-catatan{border:1px solid #1e3a2c;background:transparent;color:#c9d1c5}
+.ruang-tunggu .tunggu-layar-penuh{background:#b7f04a;color:#0b2e1f;box-shadow:none}
+.ruang-tunggu .tunggu-kembali{border:1px solid #2a4a38;color:#f7f7f2;background:transparent}
