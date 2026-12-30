@@ -112,7 +112,7 @@ export default function ArenaBerandaPage() {
             {riwayat.length === 0 ? <span>Belum ada riwayat sesi.</span> : riwayat.map((item) => (
               <div key={item.id}>
                 <span>{namaTemplate(item)} · {item.bab || item.namaKuis}</span>
-                <small>{labelWaktu(item)}</small>
+                <small>Selesai · {labelWaktu(item)}</small>
               </div>
             ))}
           </article>
