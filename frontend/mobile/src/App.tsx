@@ -305,6 +305,27 @@ export default function App() {
   }, [sesiMasuk, token, namaPanggilan]);
 
   useEffect(() => {
+    if (soalArena && !hasilArena && sisaDetikArena >= 1 && sisaDetikArena <= 3) {
+      try {
+        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          const osilator = ctx.createOscillator();
+          const penguat = ctx.createGain();
+          osilator.type = 'sine';
+          osilator.frequency.value = sisaDetikArena === 1 ? 1046 : 784;
+          penguat.gain.setValueAtTime(0.14, ctx.currentTime);
+          penguat.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (sisaDetikArena === 1 ? 0.4 : 0.18));
+          osilator.connect(penguat).connect(ctx.destination);
+          osilator.start();
+          osilator.stop(ctx.currentTime + 0.45);
+          window.setTimeout(() => ctx.close().catch(() => {}), 700);
+        }
+      } catch { /* suara tidak didukung */ }
+    }
+  }, [sisaDetikArena, soalArena, hasilArena]);
+
+  useEffect(() => {
     if (!soalArena || hasilArena || sisaDetikArena <= 0) return undefined;
     const timer = window.setInterval(() => setSisaDetikArena((detik) => Math.max(0, detik - 1)), 1000);
     return () => window.clearInterval(timer);
