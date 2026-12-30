@@ -41,6 +41,28 @@ function Logo() {
   return <div className="logo" aria-hidden="true"><i className="oranye" /><i className="biru">★</i><i className="tosca" /><i className="ungu" /></div>;
 }
 
+function bunyiHasil(benar: boolean) {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const nada = (frekuensi: number, mulai: number, durasi: number, tipe: OscillatorType, volume = 0.16) => {
+      const osilator = ctx.createOscillator();
+      const penguat = ctx.createGain();
+      osilator.type = tipe;
+      osilator.frequency.setValueAtTime(frekuensi, ctx.currentTime + mulai);
+      penguat.gain.setValueAtTime(volume, ctx.currentTime + mulai);
+      penguat.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + mulai + durasi);
+      osilator.connect(penguat).connect(ctx.destination);
+      osilator.start(ctx.currentTime + mulai);
+      osilator.stop(ctx.currentTime + mulai + durasi);
+    };
+    if (benar) { nada(659, 0, 0.16, 'sine'); nada(880, 0.13, 0.28, 'sine'); }
+    else { nada(220, 0, 0.22, 'square', 0.09); nada(165, 0.2, 0.34, 'square', 0.09); }
+    window.setTimeout(() => ctx.close().catch(() => {}), 900);
+  } catch { /* suara tidak didukung */ }
+}
+
 function Splash() {
   return (
     <main className="splash">
@@ -242,7 +264,7 @@ export default function App() {
     socket.on('answer:result', (hasil: HasilArena) => {
       if (hasil && typeof hasil.totalPoin === 'number') setPoinArena(hasil.totalPoin);
       if (hasil && 'tereliminasi' in hasil) setStatusArena({ tereliminasi: hasil.tereliminasi, jumlahSalah: hasil.jumlahSalah, batasSalah: hasil.batasSalah, sudahTebus: hasil.sudahTebus, biayaTebus: hasil.biayaTebus });
-      if (hasil && ('benar' in hasil || 'poin' in hasil)) setHasilArena(hasil);
+      if (hasil && ('benar' in hasil || 'poin' in hasil)) { setHasilArena(hasil); if ('benar' in hasil) bunyiHasil(Boolean(hasil.benar)); }
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
     });
     socket.on('sawah:update', (data: { petak: PetakSawah[]; timGiliran: string; fase?: string; kaptenId?: number | null }) => { if (data.kaptenId) setKaptenId(data.kaptenId);
