@@ -41,11 +41,22 @@ function Logo() {
   return <div className="logo" aria-hidden="true"><i className="oranye" /><i className="biru">★</i><i className="tosca" /><i className="ungu" /></div>;
 }
 
+let konteksSuara: AudioContext | null = null;
+function ambilKonteksSuara() {
+  const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+  if (!Ctx) return null;
+  if (!konteksSuara) konteksSuara = new Ctx();
+  if (konteksSuara.state === 'suspended') konteksSuara.resume().catch(() => {});
+  return konteksSuara;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => ambilKonteksSuara(), { passive: true });
+}
+
 function bunyiHasil(benar: boolean) {
   try {
-    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
+    const ctx = ambilKonteksSuara();
+    if (!ctx) return;
     const nada = (frekuensi: number, mulai: number, durasi: number, tipe: OscillatorType, volume = 0.16) => {
       const osilator = ctx.createOscillator();
       const penguat = ctx.createGain();
@@ -59,7 +70,6 @@ function bunyiHasil(benar: boolean) {
     };
     if (benar) { nada(659, 0, 0.16, 'sine'); nada(880, 0.13, 0.28, 'sine'); }
     else { nada(220, 0, 0.22, 'square', 0.09); nada(165, 0.2, 0.34, 'square', 0.09); }
-    window.setTimeout(() => ctx.close().catch(() => {}), 900);
   } catch { /* suara tidak didukung */ }
 }
 
@@ -307,9 +317,8 @@ export default function App() {
   useEffect(() => {
     if (soalArena && !hasilArena && sisaDetikArena >= 1 && sisaDetikArena <= 3) {
       try {
-        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-        if (Ctx) {
-          const ctx = new Ctx();
+        const ctx = ambilKonteksSuara();
+        if (ctx) {
           const osilator = ctx.createOscillator();
           const penguat = ctx.createGain();
           osilator.type = 'sine';
@@ -319,7 +328,6 @@ export default function App() {
           osilator.connect(penguat).connect(ctx.destination);
           osilator.start();
           osilator.stop(ctx.currentTime + 0.45);
-          window.setTimeout(() => ctx.close().catch(() => {}), 700);
         }
       } catch { /* suara tidak didukung */ }
     }
