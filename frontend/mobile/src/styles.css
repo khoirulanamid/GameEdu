@@ -392,3 +392,9 @@
 .tunggu-emot button{transition:transform .15s ease,background .15s ease}
 .tunggu-emot button:hover{transform:translateY(-3px) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.ruang-tunggu>*,.tunggu-centang,.tunggu-orang,.tunggu-status i{animation:none}}
+.tunggu-centang{flex:none;aspect-ratio:1}
+.tunggu-orang{width:76px}
+.tunggu-orang small{max-width:76px}
+.tunggu-catatan{font-size:.8rem;padding:10px 12px}
+.ruang-tunggu .room-masuk{padding:13px}
+.ruang-tunggu{gap:0}
