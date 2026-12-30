@@ -311,3 +311,11 @@
 .room-logo-wrap .logo{width:96px;height:96px;padding:16px;border-radius:28px;transform:none}
 .room{height:100dvh;overflow:hidden;box-sizing:border-box}
 .room.kamera-terbuka{height:auto;min-height:100dvh;overflow:visible}
+.room{padding:20px 24px 24px}
+.room-kembali{padding-bottom:14px}
+.room-logo-wrap .logo{width:76px;height:76px;padding:13px;border-radius:24px}
+.room h1{margin:12px 0 6px}
+.room p{margin-bottom:20px}
+.room form{display:flex;flex-direction:column;gap:14px;flex:1;width:100%}
+.room-masuk{margin-top:auto}
+.room.kamera-terbuka .room-masuk{margin-top:14px}
