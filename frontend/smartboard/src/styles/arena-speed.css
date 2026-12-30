@@ -149,3 +149,6 @@
   .lobi-peserta{min-height:56px}
   .arena-speed-leaderboard{min-height:150px}
 }
+html:has(.arena-speed),body:has(.arena-speed){overflow:hidden}
+.arena-speed{height:100dvh;overflow:hidden}
+.arena-speed-grid{min-height:0}
