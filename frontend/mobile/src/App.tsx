@@ -64,8 +64,10 @@ export default function App() {
   const [latihan, setLatihan] = useState<Latihan[]>([]);
   const [peringkat, setPeringkat] = useState<Peringkat[]>([]);
   const [peringkatTim, setPeringkatTim] = useState<PeringkatTim[]>([]);
-  const [modePeringkat, setModePeringkat] = useState<'siswa' | 'tim'>('siswa');
-  const [periodePeringkat, setPeriodePeringkat] = useState<'minggu' | 'bulan'>('minggu');
+  const [modePeringkat, setModePeringkat] = useState<'siswa' | 'tim'>(() => localStorage.getItem('gameedu-peringkat-mode') === 'tim' ? 'tim' : 'siswa');
+  const [periodePeringkat, setPeriodePeringkat] = useState<'minggu' | 'bulan'>(() => localStorage.getItem('gameedu-peringkat-periode') === 'bulan' ? 'bulan' : 'minggu');
+  useEffect(() => { localStorage.setItem('gameedu-peringkat-mode', modePeringkat); }, [modePeringkat]);
+  useEffect(() => { localStorage.setItem('gameedu-peringkat-periode', periodePeringkat); }, [periodePeringkat]);
   const [tab, setTab] = useState<'beranda' | 'latihan' | 'peringkat' | 'profil'>(() => {
     const tersimpan = localStorage.getItem('gameedu-tab-siswa');
     return tersimpan === 'latihan' || tersimpan === 'peringkat' || tersimpan === 'profil' ? tersimpan : 'beranda';
