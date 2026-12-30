@@ -114,6 +114,7 @@ export default function App() {
   const [pesanRoom, setPesanRoom] = useState('');
   const [prosesRoom, setProsesRoom] = useState(false);
   const [pindaiQr, setPindaiQr] = useState(false);
+  const [zoomKamera, setZoomKamera] = useState<{ nilai: number; min: number; max: number; langkah: number } | null>(null);
   const [pesertaTunggu, setPesertaTunggu] = useState<{ nama: string; tim?: string; siswaId: number }[]>([]);
   const [kabarTunggu, setKabarTunggu] = useState<{ id: number; teks: string }[]>([]);
   const [emotTerbang, setEmotTerbang] = useState<{ id: string; emot: string; nama: string; kiri: number }[]>([]);
@@ -160,6 +161,7 @@ export default function App() {
   const mulaiSoalRef = useRef(0);
   const videoPindaiRef = useRef<HTMLVideoElement | null>(null);
   const batalPindaiRef = useRef(false);
+  const trekKameraRef = useRef<MediaStreamTrack | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 1800);
@@ -536,6 +538,14 @@ export default function App() {
     else setPesanRoom('Gagal masuk arena. Periksa kode roomnya.');
   }
 
+  async function ubahZoomKamera(nilai: number) {
+    const trek = trekKameraRef.current;
+    if (!trek || !zoomKamera) return;
+    const baru = Math.min(zoomKamera.max, Math.max(zoomKamera.min, nilai));
+    setZoomKamera({ ...zoomKamera, nilai: baru });
+    try { await trek.applyConstraints({ advanced: [{ zoom: baru } as any] }); } catch { /* zoom tidak didukung */ }
+  }
+
   async function mulaiPindaiQr() {
     const Detektor = (window as any).BarcodeDetector;
     if (!Detektor || !navigator.mediaDevices?.getUserMedia) {
@@ -548,6 +558,12 @@ export default function App() {
     let stream: MediaStream | null = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const trek = stream.getVideoTracks()[0];
+      trekKameraRef.current = trek;
+      const kemampuan: any = trek.getCapabilities ? trek.getCapabilities() : {};
+      if (kemampuan.zoom) {
+        setZoomKamera({ nilai: kemampuan.zoom.min, min: kemampuan.zoom.min, max: kemampuan.zoom.max, langkah: kemampuan.zoom.step || 0.1 });
+      } else setZoomKamera(null);
       await new Promise((resolve) => setTimeout(resolve, 50));
       const video = videoPindaiRef.current;
       if (!video) throw new Error('pratinjau kamera tidak ada');
@@ -572,6 +588,8 @@ export default function App() {
       setPesanRoom('Kamera tidak bisa dibuka. Izinkan kamera atau ketik kode roomnya.');
     } finally {
       stream?.getTracks().forEach((track) => track.stop());
+      trekKameraRef.current = null;
+      setZoomKamera(null);
       setPindaiQr(false);
     }
   }
@@ -1069,13 +1087,21 @@ export default function App() {
           <label>Nama panggilan
             <input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder="Contoh: Rara" maxLength={30} required />
           </label>
-          <button className="room-qr" type="button" onClick={mulaiPindaiQr} disabled={pindaiQr}><span>▦</span>{pindaiQr ? 'Memindai QR...' : 'Pindai QR di smartboard'}</button>
           {pindaiQr && (
             <div className="room-kamera">
+              <button className="room-berhenti" type="button" onClick={() => { batalPindaiRef.current = true; }}>Berhenti memindai</button>
               <video ref={videoPindaiRef} playsInline muted />
-              <button type="button" onClick={() => { batalPindaiRef.current = true; }}>Berhenti memindai</button>
+              {zoomKamera && (
+                <div className="room-zoom">
+                  <button type="button" aria-label="Zoom keluar" onClick={() => ubahZoomKamera(zoomKamera.nilai - zoomKamera.langkah * 5)}>−</button>
+                  <input type="range" aria-label="Zoom kamera" min={zoomKamera.min} max={zoomKamera.max} step={zoomKamera.langkah} value={zoomKamera.nilai} onChange={(e) => ubahZoomKamera(Number(e.target.value))} />
+                  <button type="button" aria-label="Zoom masuk" onClick={() => ubahZoomKamera(zoomKamera.nilai + zoomKamera.langkah * 5)}>+</button>
+                  <span>{zoomKamera.nilai.toFixed(1)}x</span>
+                </div>
+              )}
             </div>
           )}
+          <button className="room-qr" type="button" onClick={mulaiPindaiQr} disabled={pindaiQr}><span>▦</span>{pindaiQr ? 'Memindai QR...' : 'Pindai QR di smartboard'}</button>
           {pesanRoom && <div className="room-pesan">{pesanRoom}</div>}
           <button className="room-masuk" type="submit" disabled={prosesRoom}>{prosesRoom ? 'Masuk...' : 'Masuk arena'}</button>
         </form>
