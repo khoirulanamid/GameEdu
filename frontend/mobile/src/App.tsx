@@ -106,9 +106,9 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', tangkap);
   }, []);
   const [nis, setNis] = useState('');
-  const [kodeRoom, setKodeRoom] = useState('');
+  const [kodeRoom, setKodeRoom] = useState(() => localStorage.getItem('gameedu-halaman-room') || '');
   const [pesan, setPesan] = useState('');
-  const [halamanRoom, setHalamanRoom] = useState(false);
+  const [halamanRoom, setHalamanRoom] = useState(() => localStorage.getItem('gameedu-halaman-room') !== null);
   const [namaPanggilan, setNamaPanggilan] = useState(() => localStorage.getItem('gameedu-nama-panggilan') || '');
   const [tampilNotif, setTampilNotif] = useState(false);
   const [pesanRoom, setPesanRoom] = useState('');
@@ -524,6 +524,7 @@ export default function App() {
     setKodeRoom(kode.replace(/\D/g, '').slice(0, 6));
     setNamaPanggilan((nama) => nama || beranda?.siswa.nama.split(' ')[0] || '');
     setPesanRoom('');
+    localStorage.setItem('gameedu-halaman-room', kode.replace(/\D/g, '').slice(0, 6));
     setHalamanRoom(true);
   }
 
@@ -535,7 +536,7 @@ export default function App() {
     setPesanRoom('');
     const sesi = await gabung(kodeRoom);
     setProsesRoom(false);
-    if (sesi) { setSesiMasuk(sesi); localStorage.setItem('gameedu-sesi-masuk', JSON.stringify(sesi)); setHalamanRoom(false); }
+    if (sesi) { setSesiMasuk(sesi); localStorage.setItem('gameedu-sesi-masuk', JSON.stringify(sesi)); localStorage.removeItem('gameedu-halaman-room'); setHalamanRoom(false); }
     else setPesanRoom('Gagal masuk arena. Periksa kode roomnya.');
   }
 
@@ -592,6 +593,7 @@ export default function App() {
         const kode = teks.replace(/\D/g, '').slice(-6);
         if (kode.length === 6) {
           setKodeRoom(kode);
+          localStorage.setItem('gameedu-halaman-room', kode);
           setPesanRoom('Kode room terbaca. Periksa nama panggilan, lalu masuk arena.');
           break;
         }
@@ -1091,13 +1093,13 @@ export default function App() {
     const kodeTampil = kodeRoom.length > 3 ? `${kodeRoom.slice(0, 3)} ${kodeRoom.slice(3)}` : kodeRoom;
     return (
       <main className="room">
-        <button className="room-kembali" type="button" onClick={() => setHalamanRoom(false)}>← Kembali</button>
+        <button className="room-kembali" type="button" onClick={() => { localStorage.removeItem('gameedu-halaman-room'); setHalamanRoom(false); }}>← Kembali</button>
         <div className="room-logo-wrap"><Logo /></div>
         <h1>GameEdu Arena</h1>
         <p>Masukkan kode yang tampil di smartboard kelas.</p>
         <form onSubmit={masukArena}>
           <label>Kode room
-            <input className="room-kode" value={kodeTampil} onChange={(e) => setKodeRoom(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="482 913" required />
+            <input className="room-kode" value={kodeTampil} onChange={(e) => { const kode = e.target.value.replace(/\D/g, '').slice(0, 6); setKodeRoom(kode); localStorage.setItem('gameedu-halaman-room', kode); }} inputMode="numeric" placeholder="482 913" required />
           </label>
           <label>Nama panggilan
             <input value={namaPanggilan} onChange={(e) => { setNamaPanggilan(e.target.value); localStorage.setItem('gameedu-nama-panggilan', e.target.value); }} placeholder="Contoh: Rara" maxLength={30} required />
