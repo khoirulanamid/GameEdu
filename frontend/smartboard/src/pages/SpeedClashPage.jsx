@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useArena } from '../hooks/useArena.js';
 import QrRoom from '../components/QrRoom.jsx';
+import LogoGameEdu from '../components/LogoGameEdu.jsx';
 import '../styles/arena-speed.css';
 
 const warnaOpsi = ['#a5b4fc', '#fdba74', '#5eead4', '#f9a8d4'];
@@ -33,7 +34,7 @@ export default function SpeedClashPage() {
     <section className="arena-speed">
       <header className="arena-speed-topbar">
         <div>
-          <strong>GameEdu Arena</strong>
+          <LogoGameEdu /><strong>GameEdu Arena</strong>
           <span>Speed Clash · {sesi.mapel || 'Mata pelajaran'}{sesi.bab ? ` · ${sesi.bab}` : ''}</span>
         </div>
         <div className="arena-speed-room">

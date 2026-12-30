@@ -3,6 +3,7 @@ import Leaderboard from '../components/Leaderboard.jsx';
 import OptionTile from '../components/OptionTile.jsx';
 import RoomCode from '../components/RoomCode.jsx';
 import QrRoom from '../components/QrRoom.jsx';
+import LogoGameEdu from '../components/LogoGameEdu.jsx';
 import SawahBoard from '../components/SawahBoard.jsx';
 import TeamBadge from '../components/TeamBadge.jsx';
 import Timer from '../components/Timer.jsx';
@@ -77,7 +78,7 @@ export default function RebutSawahPage() {
     <section className="arena-board">
       <header className="sawah-topbar">
         <div className="sawah-judul">
-          <h1>Rebut Sawah</h1>
+          <LogoGameEdu /><h1>Rebut Sawah</h1>
           <span className="sawah-badge">Territory Grid</span>
           <span className="sawah-subjudul">{sesi.nama} · mode Arena</span>
         </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ambilSesiArena, keluarSmartboard } from '../services/api.js';
+import LogoGameEdu from '../components/LogoGameEdu.jsx';
 import '../styles/arena-beranda.css';
 
 function namaTemplate(item) {
@@ -67,7 +68,7 @@ export default function ArenaBerandaPage() {
   return (
     <section className="arena-home">
       <header className="arena-home-topbar">
-        <div className="arena-home-brand"><span>G</span><strong>GameEdu Arena</strong></div>
+        <div className="arena-home-brand"><LogoGameEdu /><strong>GameEdu Arena</strong></div>
         <div className="arena-home-user">
           <span>{guru?.namaGuru || 'Guru'} · {guru?.mapelGuru || guru?.mapel || 'Mata pelajaran'}</span>
           <button type="button" onClick={keluar}>Keluar</button>
