@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import Leaderboard from '../components/Leaderboard.jsx';
 import OptionTile from '../components/OptionTile.jsx';
 import RoomCode from '../components/RoomCode.jsx';
+import QrRoom from '../components/QrRoom.jsx';
 import SawahBoard from '../components/SawahBoard.jsx';
 import TeamBadge from '../components/TeamBadge.jsx';
 import Timer from '../components/Timer.jsx';
@@ -88,6 +89,13 @@ export default function RebutSawahPage() {
 
       <div className="arena-grid sawah-layout">
         <div className="arena-stage">
+          {fase === 'lobi' && (
+            <section className="arena-panel sawah-lobi-qr">
+              <h2>Pindai untuk masuk room</h2>
+              <QrRoom kode={sesi.kodeRoom} ukuran={260} besar />
+              <p>atau ketik kode room <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong> di HP</p>
+            </section>
+          )}
           <SawahBoard petak={petakSawah} timGiliran={timGiliran} />
 
           {selesai && (

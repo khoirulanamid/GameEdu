@@ -39,7 +39,7 @@ export default function SpeedClashPage() {
         <div className="arena-speed-room">
           <span>Soal {soalTampil?.nomor || 1} / {daftarSoal.length}</span>
           <div><small>Kode room</small><strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong></div>
-          <QrRoom kode={sesi.kodeRoom} />
+          {fase !== 'lobi' && <QrRoom kode={sesi.kodeRoom} />}
         </div>
       </header>
 
@@ -86,12 +86,13 @@ export default function SpeedClashPage() {
               <div className="lobi-isi">
                 <span className="lobi-lencana">Lobi pemain · {hadir.length} siswa sudah masuk</span>
                 <h1>Siapa cepat, dia dapat poin</h1>
-                <div className="lobi-kode">
-                  <small>Kode room</small>
+                <QrRoom kode={sesi.kodeRoom} ukuran={260} besar />
+                <div className="lobi-kode kecil">
+                  <small>atau ketik kode room</small>
                   <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong>
                 </div>
                 <div className="lobi-langkah">
-                  <span><b>1</b> Pindai QR di kanan atas</span>
+                  <span><b>1</b> Pindai QR besar ini</span>
                   <span><b>2</b> Atau ketik kode room di HP</span>
                   <span><b>3</b> Tunggu guru klik Mulai game</span>
                 </div>

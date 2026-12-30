@@ -186,3 +186,8 @@ button, input { font: inherit; }
 .saklar input:checked + i{background:#f97316}
 .saklar input:checked + i::after{transform:translateX(22px)}
 .saklar input:focus-visible + i{outline:2px solid #fdba74;outline-offset:2px}
+.sawah-lobi-qr{display:grid;justify-items:center;gap:14px;text-align:center;margin-bottom:18px}
+.sawah-lobi-qr h2{margin:0}
+.sawah-lobi-qr p{margin:0;color:#c7d2fe}
+.arena-room-qr.besar{display:grid;justify-items:center;gap:12px;padding:20px 20px 14px;border-radius:24px;background:#fff}
+.arena-room-qr.besar span{color:#111827;font-weight:800;font-size:1rem}
