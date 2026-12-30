@@ -174,8 +174,11 @@ export default function RebutSawahPage() {
             </div>
             <div className="actions">
               <div className="otomatis-berikutnya">
-                <label>
-                  <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                <label className="saklar-baris">
+                  <span className="saklar">
+                    <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                    <i />
+                  </span>
                   Soal berikutnya otomatis
                 </label>
                 <label>

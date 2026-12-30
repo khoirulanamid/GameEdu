@@ -158,8 +158,11 @@ export default function SpeedClashPage() {
           {fase !== 'selesai' && (
           <div className="arena-speed-controls">
             <div className="otomatis-berikutnya">
-                <label>
-                  <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                <label className="saklar-baris">
+                  <span className="saklar">
+                    <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
+                    <i />
+                  </span>
                   Soal berikutnya otomatis
                 </label>
                 <label>
