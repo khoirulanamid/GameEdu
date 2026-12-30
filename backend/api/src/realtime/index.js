@@ -577,6 +577,13 @@ export function pasangRealtime(serverHttp) {
       });
     });
 
+    socket.on('question:countdown', (payload = {}) => {
+      const sesiId = socket.data.sesiId;
+      if (!sesiId || pengguna.peran !== 'smartboard') return;
+      const detik = payload.detik === null ? null : Math.max(0, Math.min(120, Number(payload.detik || 0)));
+      io.to(namaRoom(sesiId)).emit('question:countdown', { detik });
+    });
+
     socket.on('room:keluar-layar', () => {
       const sesiId = socket.data.sesiId;
       if (!sesiId || pengguna.peran !== 'siswa') return;

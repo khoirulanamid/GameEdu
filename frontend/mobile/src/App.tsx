@@ -165,6 +165,7 @@ export default function App() {
   const [jawabanTerkirim, setJawabanTerkirim] = useState(false);
   const [hasilArena, setHasilArena] = useState<HasilArena | null>(null);
   const [sisaDetikArena, setSisaDetikArena] = useState(0);
+  const [hitungBerikutnya, setHitungBerikutnya] = useState<number | null>(null);
   const [poinArena, setPoinArena] = useState(0);
   const [petakSawah, setPetakSawah] = useState<PetakSawah[]>([]);
   const [timGiliran, setTimGiliran] = useState('A');
@@ -262,6 +263,7 @@ export default function App() {
       setIsianArena('');
       setJawabanTerkirim(false);
       setHasilArena(null);
+      setHitungBerikutnya(null);
       setPermainanSelesai(null);
       setSisaDetikArena(Number(soal.sisaDetik ?? soal.durasiDetik ?? 30));
       setSuaraTim({});
@@ -277,6 +279,7 @@ export default function App() {
       if (hasil && ('benar' in hasil || 'poin' in hasil)) { setHasilArena(hasil); if ('benar' in hasil) bunyiHasil(Boolean(hasil.benar)); }
       else setHasilArena((prev) => ({ ...(prev || {}), ...hasil }));
     });
+    socket.on('question:countdown', (data: { detik: number | null }) => setHitungBerikutnya(data.detik));
     socket.on('sawah:update', (data: { petak: PetakSawah[]; timGiliran: string; fase?: string; kaptenId?: number | null }) => { if (data.kaptenId) setKaptenId(data.kaptenId);
       setPetakSawah(data.petak || []);
       setTimGiliran(data.timGiliran || 'A');
@@ -1057,7 +1060,7 @@ export default function App() {
             ))}
           </section>
         )}
-        <p className="arena-hasil-tunggu">Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>
+        {hitungBerikutnya !== null ? <p className="arena-hasil-tunggu hitung-berikutnya">Soal berikutnya dalam {hitungBerikutnya} detik</p> : <p className="arena-hasil-tunggu">Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>}
       </main>
     );
   }

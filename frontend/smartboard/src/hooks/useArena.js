@@ -250,17 +250,21 @@ export function useArena(kodeRoom) {
   useEffect(() => {
     if (!otomatisBerikutnya || fase !== 'reveal' || pilihanHidupkan) {
       setSisaBerikutnya(null);
+      kirimEvent('question:countdown', { detik: null });
       return undefined;
     }
     setSisaBerikutnya(detikBerikutnya);
+    kirimEvent('question:countdown', { detik: detikBerikutnya });
     const timer = setInterval(() => {
       setSisaBerikutnya((detik) => {
         if (detik === null) return null;
         if (detik <= 1) {
           clearInterval(timer);
+          kirimEvent('question:countdown', { detik: null });
           kirimEvent('question:next', {});
           return null;
         }
+        kirimEvent('question:countdown', { detik: detik - 1 });
         return detik - 1;
       });
     }, 1000);
