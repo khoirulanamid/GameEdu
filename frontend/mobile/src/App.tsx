@@ -146,21 +146,26 @@ export default function App() {
   const [papanSementara, setPapanSementara] = useState<{ siswaId: number; nama: string; poin: number }[]>([]);
   const [peringatanLayar, setPeringatanLayar] = useState(0);
   const [filterMapel, setFilterMapel] = useState('Semua');
-  const [percobaanId, setPercobaanId] = useState<number | null>(null);
-  const [kuisLatihan, setKuisLatihan] = useState<Latihan | null>(null);
-  const [soalLatihan, setSoalLatihan] = useState<SoalLatihan[]>([]);
-  const [indeksLatihan, setIndeksLatihan] = useState(0);
-  const [pilihanLatihan, setPilihanLatihan] = useState<number | null>(null);
-  const [isianLatihan, setIsianLatihan] = useState('');
-  const [yakinLatihan, setYakinLatihan] = useState('');
-  const [hasilJawabanLatihan, setHasilJawabanLatihan] = useState<HasilJawabanLatihan | null>(null);
-  const [hasilLatihan, setHasilLatihan] = useState<HasilLatihan | null>(null);
+  const latihanTersimpan = (() => { try { return JSON.parse(localStorage.getItem('gameedu-latihan-jalan') || 'null'); } catch { return null; } })();
+  const [percobaanId, setPercobaanId] = useState<number | null>(latihanTersimpan?.percobaanId ?? null);
+  const [kuisLatihan, setKuisLatihan] = useState<Latihan | null>(latihanTersimpan?.kuisLatihan ?? null);
+  const [soalLatihan, setSoalLatihan] = useState<SoalLatihan[]>(latihanTersimpan?.soalLatihan ?? []);
+  const [indeksLatihan, setIndeksLatihan] = useState(latihanTersimpan?.indeksLatihan ?? 0);
+  const [pilihanLatihan, setPilihanLatihan] = useState<number | null>(latihanTersimpan?.pilihanLatihan ?? null);
+  const [isianLatihan, setIsianLatihan] = useState(latihanTersimpan?.isianLatihan ?? '');
+  const [yakinLatihan, setYakinLatihan] = useState(latihanTersimpan?.yakinLatihan ?? '');
+  const [hasilJawabanLatihan, setHasilJawabanLatihan] = useState<HasilJawabanLatihan | null>(latihanTersimpan?.hasilJawabanLatihan ?? null);
+  const [hasilLatihan, setHasilLatihan] = useState<HasilLatihan | null>(latihanTersimpan?.hasilLatihan ?? null);
   const [prosesLatihan, setProsesLatihan] = useState(false);
-  const [hasilPerSoal, setHasilPerSoal] = useState<Record<number, boolean>>({});
+  const [hasilPerSoal, setHasilPerSoal] = useState<Record<number, boolean>>(latihanTersimpan?.hasilPerSoal ?? {});
   const [tampilPetunjuk, setTampilPetunjuk] = useState(false);
   const [tampilPembahasan, setTampilPembahasan] = useState(false);
-  const [modeUlangSalah, setModeUlangSalah] = useState(false);
-  const [kunciUlang, setKunciUlang] = useState<Record<number, { opsiId?: number; teks?: string; huruf?: string }>>({});
+  const [modeUlangSalah, setModeUlangSalah] = useState(latihanTersimpan?.modeUlangSalah ?? false);
+  const [kunciUlang, setKunciUlang] = useState<Record<number, { opsiId?: number; teks?: string; huruf?: string }>>(latihanTersimpan?.kunciUlang ?? {});
+  useEffect(() => {
+    if (!kuisLatihan) { localStorage.removeItem('gameedu-latihan-jalan'); return; }
+    localStorage.setItem('gameedu-latihan-jalan', JSON.stringify({ percobaanId, kuisLatihan, soalLatihan, indeksLatihan, pilihanLatihan, isianLatihan, yakinLatihan, hasilJawabanLatihan, hasilLatihan, hasilPerSoal, modeUlangSalah, kunciUlang }));
+  }, [percobaanId, kuisLatihan, soalLatihan, indeksLatihan, pilihanLatihan, isianLatihan, yakinLatihan, hasilJawabanLatihan, hasilLatihan, hasilPerSoal, modeUlangSalah, kunciUlang]);
   const socketRef = useRef<Socket | null>(null);
   const mulaiSoalRef = useRef(0);
   const videoPindaiRef = useRef<HTMLVideoElement | null>(null);
