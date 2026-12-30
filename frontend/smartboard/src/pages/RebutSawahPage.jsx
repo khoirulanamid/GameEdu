@@ -42,7 +42,7 @@ export default function RebutSawahPage() {
     statusSocket,
     memuat,
     error,
-    mulaiGame, ulangGame, pelanggaran, hadir, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
+    mulaiGame, ulangGame, pelanggaran, hadir, kabarRoom, emotTerbang, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
     bukaJawaban,
     soalBerikutnya,
   } = useArena(kodeRoom);
@@ -245,6 +245,14 @@ export default function RebutSawahPage() {
             </div>
           </section>)}
         </div>
+      </div>
+      <div className="room-kabar" aria-live="polite">
+        {kabarRoom.map((item) => <div key={item.id}>{item.teks}</div>)}
+      </div>
+      <div className="room-terbang" aria-hidden="true">
+        {emotTerbang.map((item) => (
+          <span key={item.id} style={{ left: `${item.kiri}%` }}>{item.emot}<small>{item.nama.split(' ')[0]}</small></span>
+        ))}
       </div>
     </section>
   );
