@@ -309,3 +309,5 @@
 .room-zoom-petunjuk{margin:0;text-align:center;color:#475467;font-size:.9rem;font-weight:700}
 .room-logo-wrap{display:grid;place-items:center}
 .room-logo-wrap .logo{width:96px;height:96px;padding:16px;border-radius:28px;transform:none}
+.room{height:100dvh;overflow:hidden;box-sizing:border-box}
+.room.kamera-terbuka{height:auto;min-height:100dvh;overflow:visible}

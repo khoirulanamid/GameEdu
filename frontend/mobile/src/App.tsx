@@ -1103,7 +1103,7 @@ export default function App() {
   if (halamanRoom) {
     const kodeTampil = kodeRoom.length > 3 ? `${kodeRoom.slice(0, 3)} ${kodeRoom.slice(3)}` : kodeRoom;
     return (
-      <main className="room">
+      <main className={`room${pindaiQr ? ' kamera-terbuka' : ''}`}>
         <button className="room-kembali" type="button" onClick={() => { localStorage.removeItem('gameedu-halaman-room'); setHalamanRoom(false); }}>← Kembali</button>
         <div className="room-logo-wrap"><Logo /></div>
         <h1>GameEdu Arena</h1>
