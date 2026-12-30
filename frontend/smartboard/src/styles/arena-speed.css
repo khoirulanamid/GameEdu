@@ -136,3 +136,16 @@
 .arena-room-qr.besar span{color:#111827;font-weight:800;font-size:1rem}
 .lobi-kode.kecil{padding:10px 26px}
 .lobi-kode.kecil strong{font-size:clamp(1.6rem,3vw,2.2rem)}
+.arena-speed{min-height:100dvh;box-sizing:border-box}
+.arena-speed-grid{align-items:start}
+.arena-speed-question{max-height:calc(100dvh - 150px);overflow:hidden}
+.lobi-isi{gap:12px}
+.lobi-isi h1{font-size:clamp(1.8rem,4vw,3rem)}
+.arena-room-qr.besar{padding:14px 14px 10px}
+.arena-room-qr.besar svg{width:min(260px,34dvh);height:min(260px,34dvh)}
+.arena-speed-leaderboard{max-height:calc(100dvh - 380px);overflow:auto}
+@media (max-height:800px){
+  .arena-speed-question{max-height:calc(100dvh - 120px)}
+  .lobi-peserta{min-height:56px}
+  .arena-speed-leaderboard{min-height:150px}
+}
