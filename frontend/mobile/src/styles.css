@@ -307,3 +307,5 @@
 .room-zoom input{flex:1;accent-color:#f97316}
 .room-zoom span{font-weight:800;min-width:42px;text-align:right}
 .room-zoom-petunjuk{margin:0;text-align:center;color:#475467;font-size:.9rem;font-weight:700}
+.room-logo-wrap{display:grid;place-items:center}
+.room-logo-wrap .logo{width:96px;height:96px;padding:16px;border-radius:28px;transform:none}

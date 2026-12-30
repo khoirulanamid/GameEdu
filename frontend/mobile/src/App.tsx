@@ -1092,7 +1092,7 @@ export default function App() {
     return (
       <main className="room">
         <button className="room-kembali" type="button" onClick={() => setHalamanRoom(false)}>← Kembali</button>
-        <div className="room-logo">G</div>
+        <div className="room-logo-wrap"><Logo /></div>
         <h1>GameEdu Arena</h1>
         <p>Masukkan kode yang tampil di smartboard kelas.</p>
         <form onSubmit={masukArena}>
