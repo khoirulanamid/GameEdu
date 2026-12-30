@@ -159,3 +159,8 @@ html:has(.arena-speed),body:has(.arena-speed){overflow:hidden}
 .lobi-kode-atas strong{color:#fdba74;font-size:1.35rem;letter-spacing:.06em}
 .sawah-lobi-qr .lobi-isi{display:grid;justify-items:center;gap:14px}
 .sawah-lobi-qr .lobi-isi h1{margin:0;font-size:2.4rem}
+html:has(.sawah-layout),body:has(.sawah-layout){overflow:hidden}
+.arena-board:has(.sawah-layout){height:100dvh;overflow:hidden;box-sizing:border-box}
+.sawah-layout{max-height:calc(100dvh - 110px)}
+.sawah-layout .arena-stage,.sawah-layout .arena-side-stack{max-height:100%;overflow:hidden}
+.sawah-lobi-qr .lobi-peserta{max-height:120px;overflow:auto}
