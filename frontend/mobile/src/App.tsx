@@ -440,6 +440,7 @@ export default function App() {
     if (modeUlangSalah) {
       const kunci = kunciUlang[soal.id];
       const benar = pilihanLatihan ? pilihanLatihan === kunci?.opsiId : isianLatihan.trim().toLowerCase() === String(kunci?.teks || '').trim().toLowerCase();
+      bunyiHasil(benar);
       setHasilJawabanLatihan({ benar, kunci: kunci?.opsiId ? { opsiId: kunci.opsiId, huruf: kunci.huruf || '', teks: kunci.teks || '' } : null });
       setHasilPerSoal((lama) => ({ ...lama, [soal.id]: benar }));
       return;
@@ -453,6 +454,7 @@ export default function App() {
         body: JSON.stringify({ soalId: soal.id, opsiId: pilihanLatihan, isian: isianLatihan.trim() || null, yakin: yakinLatihan, waktuMs: Date.now() - mulaiSoalRef.current }),
       });
       setHasilJawabanLatihan(data);
+      bunyiHasil(Boolean(data.benar));
       setHasilPerSoal((lama) => ({ ...lama, [soal.id]: data.benar }));
       if (kuisLatihan) {
         setLatihan((daftar) => daftar.map((item) => item.id === kuisLatihan.id ? { ...item, progresTerjawab: Math.max(item.progresTerjawab || 0, indeksLatihan + 1) } : item));
