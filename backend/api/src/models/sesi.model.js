@@ -10,6 +10,7 @@ const PILIH_SESI = `
     s.template,
     s.mode,
     s.batas_salah,
+    s.durasi_soal_detik,
     s.kode_room,
     CASE WHEN s.status <> 'selesai' AND COALESCE(s.jadwal, s.mulai_at) < DATE_SUB(NOW(), INTERVAL 1 DAY) THEN 'selesai' ELSE s.status END AS status,
     s.jadwal,
@@ -67,9 +68,9 @@ export async function kodeRoomDipakai(kodeRoom) {
 export async function buatSesi(data) {
   const [hasil] = await db.execute(
     `INSERT INTO sesi
-      (guru_id, kuis_id, kelas_id, nama, template, mode, batas_salah, kode_room, status, jadwal)
+      (guru_id, kuis_id, kelas_id, nama, template, mode, batas_salah, durasi_soal_detik, kode_room, status, jadwal)
      VALUES
-      (:guruId, :kuisId, :kelasId, :nama, :template, :mode, :batasSalah, :kodeRoom, :status, :jadwal)`,
+      (:guruId, :kuisId, :kelasId, :nama, :template, :mode, :batasSalah, :durasiSoalDetik, :kodeRoom, :status, :jadwal)`,
     data,
   );
   return cariSesi(data.guruId, hasil.insertId);
@@ -84,6 +85,7 @@ export async function ubahSesi(guruId, id, data) {
          template = :template,
          mode = :mode,
          batas_salah = :batasSalah,
+         durasi_soal_detik = :durasiSoalDetik,
          status = :status,
          jadwal = :jadwal
      WHERE id = :id AND guru_id = :guruId`,

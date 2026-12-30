@@ -82,7 +82,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   }
   const [kolomGame] = await connection.query(
     `SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ? AND ((TABLE_NAME = 'sesi' AND COLUMN_NAME = 'batas_salah')
+     WHERE TABLE_SCHEMA = ? AND ((TABLE_NAME = 'sesi' AND COLUMN_NAME IN ('batas_salah', 'durasi_soal_detik'))
        OR (TABLE_NAME = 'peserta_sesi' AND COLUMN_NAME IN ('jumlah_salah', 'sudah_tebus'))
        OR (TABLE_NAME = 'soal' AND COLUMN_NAME = 'petunjuk')
        OR (TABLE_NAME = 'siswa' AND COLUMN_NAME = 'foto_profil')
@@ -91,6 +91,7 @@ async function jalankanMigrasiAkunGuru(connection, dbName) {
   );
   const adaGame = new Set(kolomGame.map((row) => `${row.TABLE_NAME}.${row.COLUMN_NAME}`));
   if (!adaGame.has('sesi.batas_salah')) await connection.query('ALTER TABLE sesi ADD COLUMN batas_salah TINYINT NOT NULL DEFAULT 3 AFTER mode');
+  if (!adaGame.has('sesi.durasi_soal_detik')) await connection.query('ALTER TABLE sesi ADD COLUMN durasi_soal_detik INT NULL AFTER batas_salah');
   if (!adaGame.has('peserta_sesi.jumlah_salah')) await connection.query('ALTER TABLE peserta_sesi ADD COLUMN jumlah_salah INT NOT NULL DEFAULT 0 AFTER tereliminasi');
   if (!adaGame.has('peserta_sesi.sudah_tebus')) await connection.query('ALTER TABLE peserta_sesi ADD COLUMN sudah_tebus BOOLEAN NOT NULL DEFAULT FALSE AFTER jumlah_salah');
   const [kolomPetak] = await connection.query("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'petak_sawah' AND COLUMN_NAME = 'poin_panen'", [dbName]);

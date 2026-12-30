@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS sesi (
   template ENUM('speed_clash', 'rebut_sawah') NOT NULL,
   mode ENUM('latihan', 'arena') NOT NULL DEFAULT 'latihan',
   batas_salah TINYINT NOT NULL DEFAULT 3,
+  durasi_soal_detik INT NULL,
   kode_room CHAR(6) NOT NULL,
   status ENUM('draf', 'terjadwal', 'berlangsung', 'selesai') NOT NULL DEFAULT 'draf',
   jadwal DATETIME NULL,

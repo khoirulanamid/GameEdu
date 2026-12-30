@@ -29,6 +29,12 @@ async function ambilSesiDariId(sesiId) {
   return baris[0] || null;
 }
 
+function terapkanDurasiSesi(sesi, soal) {
+  const durasi = Number(sesi?.durasi_soal_detik || 0);
+  if (!durasi) return soal;
+  return soal.map((item) => ({ ...item, durasiDetik: durasi }));
+}
+
 async function ambilPeserta(sesiId) {
   const [baris] = await db.execute(
     `SELECT ps.id, ps.siswa_id, ps.tim, ps.poin, ps.tereliminasi, ps.jumlah_salah, ps.sudah_tebus, sw.nama
@@ -124,7 +130,7 @@ async function pulihkanState(sesi) {
     const [rows] = await db.execute('SELECT data FROM permainan_state WHERE sesi_id = :sesiId LIMIT 1', { sesiId: sesi.id });
     if (!rows[0]) return null;
     const data = typeof rows[0].data === 'string' ? JSON.parse(rows[0].data) : rows[0].data;
-    const soal = await daftarSoalTanpaKunci(sesi.kuis_id);
+    const soal = terapkanDurasiSesi(sesi, await daftarSoalTanpaKunci(sesi.kuis_id));
     if (soal.length === 0) return null;
     const state = {
       sesi,
@@ -608,7 +614,7 @@ export function pasangRealtime(serverHttp) {
         if (pengguna.peran !== 'smartboard') return;
         const sesi = await ambilSesiDariId(payload.sesiId || socket.data.sesiId);
         if (!sesi || Number(pengguna.guruId) !== Number(sesi.guru_id)) return;
-        const soal = await daftarSoalTanpaKunci(sesi.kuis_id);
+        const soal = terapkanDurasiSesi(sesi, await daftarSoalTanpaKunci(sesi.kuis_id));
         if (soal.length === 0) return;
         await db.execute("UPDATE sesi SET status = 'berlangsung', mulai_at = NOW(), selesai_at = NULL WHERE id = :id", { id: sesi.id });
         await db.execute('DELETE FROM jawaban WHERE sesi_id = :id', { id: sesi.id });
@@ -654,7 +660,7 @@ export function pasangRealtime(serverHttp) {
         if (pengguna.peran !== 'smartboard') return;
         const sesi = await ambilSesiDariId(payload.sesiId || socket.data.sesiId);
         if (!sesi || Number(pengguna.guruId) !== Number(sesi.guru_id)) return;
-        const soal = await daftarSoalTanpaKunci(sesi.kuis_id);
+        const soal = terapkanDurasiSesi(sesi, await daftarSoalTanpaKunci(sesi.kuis_id));
         if (soal.length === 0) return;
         await db.execute("UPDATE sesi SET status = 'berlangsung', mulai_at = NULL, selesai_at = NULL WHERE id = :id", { id: sesi.id });
         await db.execute('DELETE FROM jawaban WHERE sesi_id = :id', { id: sesi.id });

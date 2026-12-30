@@ -31,6 +31,7 @@ function validasiSesi(body, sesiLama = {}) {
     template: body.template ?? sesiLama.template ?? 'speed_clash',
     mode: body.mode ?? sesiLama.mode ?? 'latihan',
     batasSalah: Number(body.batasSalah ?? sesiLama.batas_salah ?? 3),
+    durasiSoalDetik: body.durasiSoalDetik === undefined ? (sesiLama.durasi_soal_detik ?? null) : (body.durasiSoalDetik === null || body.durasiSoalDetik === '' ? null : Number(body.durasiSoalDetik)),
     status: body.status ?? sesiLama.status ?? 'draf',
     jadwal: tanggalMysql(body.jadwal === undefined ? sesiLama.jadwal : body.jadwal),
   };
@@ -41,6 +42,9 @@ function validasiSesi(body, sesiLama = {}) {
   }
   if (!Number.isInteger(data.batasSalah) || data.batasSalah < 0 || data.batasSalah > 5) {
     throw new HttpError(400, 'Batas salah harus 0 (mati) sampai 5');
+  }
+  if (data.durasiSoalDetik !== null && (!Number.isInteger(data.durasiSoalDetik) || data.durasiSoalDetik < 5 || data.durasiSoalDetik > 600)) {
+    throw new HttpError(400, 'Waktu menjawab tiap soal harus 5 sampai 600 detik');
   }
   if (!MODE.includes(data.mode)) {
     throw new HttpError(400, 'Mode harus latihan atau arena');
@@ -71,6 +75,7 @@ function formatSesi(sesi) {
     template: sesi.template,
     mode: sesi.mode,
     batasSalah: Number(sesi.batas_salah ?? 3),
+    durasiSoalDetik: sesi.durasi_soal_detik ?? null,
     kodeRoom: sesi.kode_room,
     status: sesi.status,
     jadwal: sesi.jadwal,

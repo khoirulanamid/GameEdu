@@ -47,6 +47,7 @@ export default function FormSesiPage() {
     template: sesiLama?.template || 'speed_clash',
     mode: sesiLama?.mode || ambilPreferensiLokal().modeDefault || 'latihan',
     batasSalah: sesiLama?.batasSalah ?? 3,
+    durasiSoalDetik: sesiLama?.durasiSoalDetik ?? '',
     status: sesiLama?.status || 'draf',
     jadwal: nilaiJadwal(sesiLama?.jadwal),
   });
@@ -115,6 +116,7 @@ export default function FormSesiPage() {
       ...form,
       nama: form.nama.trim() || kuisTerpilih?.judul || 'Sesi game',
       batasSalah: Number(form.batasSalah),
+      durasiSoalDetik: form.durasiSoalDetik === '' ? null : Number(form.durasiSoalDetik),
       kuisId: Number(form.kuisId),
       kelasId: Number(form.kelasId),
       status: sesiLama?.status === 'selesai' ? 'selesai' : form.jadwal ? 'terjadwal' : 'berlangsung',
@@ -242,6 +244,11 @@ export default function FormSesiPage() {
               Arena · eliminasi + revival
             </button>
           </div>
+          <label style={{ display: 'grid', gap: 6, marginTop: 14, maxWidth: 360 }}>
+            Waktu menjawab tiap soal (detik)
+            <input type="number" name="durasiSoalDetik" min="5" max="600" placeholder="Kosong = ikut waktu tiap soal" value={form.durasiSoalDetik} onChange={ubahField} />
+            <small>Diisi berarti semua soal di sesi ini waktunya sama, misalnya 20 detik. Dikosongkan berarti memakai waktu yang diatur di tiap soal Bank Soal.</small>
+          </label>
           {form.mode === 'arena' && (
             <label style={{ display: 'grid', gap: 6, marginTop: 14, maxWidth: 360 }}>
               Tereliminasi sesudah salah berapa kali?
