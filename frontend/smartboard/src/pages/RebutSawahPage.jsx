@@ -97,7 +97,7 @@ export default function RebutSawahPage() {
               <p>atau ketik kode room <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong> di HP</p>
             </section>
           )}
-          <SawahBoard petak={petakSawah} timGiliran={timGiliran} />
+          {fase !== 'lobi' && <SawahBoard petak={petakSawah} timGiliran={timGiliran} />}
 
           {selesai && (
             <section className="arena-panel sawah-selesai">
@@ -109,7 +109,7 @@ export default function RebutSawahPage() {
             </section>
           )}
 
-          {!selesai && soalTampil && (
+          {!selesai && fase !== 'lobi' && soalTampil && (
             <section className="arena-panel">
               <div className="arena-question-head">
                 <span className="arena-pill">
@@ -144,15 +144,17 @@ export default function RebutSawahPage() {
         </div>
 
         <div className="arena-side-stack">
-          <section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
+          {fase !== 'lobi' && (<section className="sawah-giliran" style={{ backgroundColor: TIM[timGiliran || 'A'].bg, color: TIM[timGiliran || 'A'].fg }}>
             <small>{selesai ? 'Permainan selesai' : 'Giliran menanam'}</small>
             <h2>{selesai ? `Juara Tim ${juaraTim[0]?.nama}` : `Tim ${TIM[timGiliran || 'A'].nama}`}</h2>
             <p>{selesai ? 'Panen akhir ada di bawah.' : 'Kapten memilih petak bertanda tunas, yang bersebelahan dengan sawah tim.'}</p>
           </section>
-          <section className="sawah-petunjuk">
+          )}
+          {fase !== 'lobi' && (<section className="sawah-petunjuk">
             <p>Ketuk petak bertanda tunas untuk membuka soal. Petak tengah adalah <strong>lumbung padi (500)</strong>: soal tersulit, panen terbesar.</p>
           </section>
-          <section className="sawah-panen">
+          )}
+          {fase !== 'lobi' && (<section className="sawah-panen">
             <small>{selesai ? 'Hasil panen akhir' : 'Hasil panen sementara'}</small>
             {papanTim.map((item) => (
               <div key={item.tim} className="sawah-panen-baris">
@@ -163,6 +165,7 @@ export default function RebutSawahPage() {
               </div>
             ))}
           </section>
+          )}
           <Leaderboard daftar={peserta} judul="Peserta Room" />
           {pelanggaran.length > 0 && (
             <article className="arena-pelanggaran">
@@ -182,7 +185,7 @@ export default function RebutSawahPage() {
               </p>
             </div>
             <div className="actions">
-              <div className="otomatis-berikutnya">
+              {fase !== 'lobi' && (<div className="otomatis-berikutnya">
                 <label className="saklar-baris">
                   <span className="saklar">
                     <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
@@ -196,7 +199,7 @@ export default function RebutSawahPage() {
                   detik
                 </label>
                 {sisaBerikutnya !== null && <strong>Soal berikutnya dalam {sisaBerikutnya} detik</strong>}
-              </div>
+              </div>)}
               {fase === 'lobi' && (
                 <button
                   type="button"
@@ -208,6 +211,7 @@ export default function RebutSawahPage() {
                 </button>
               )}
               {fase === 'lobi' && <Link className="arena-kembali-beranda" to="/beranda">Kembali ke beranda</Link>}
+              {fase !== 'lobi' && (<>
               <button
                 type="button"
                 className="button ghost"
@@ -224,6 +228,7 @@ export default function RebutSawahPage() {
               >
                 Soal Berikutnya
               </button>
+              </>)}
             </div>
           </section>)}
         </div>
