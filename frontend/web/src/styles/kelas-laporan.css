@@ -1054,3 +1054,25 @@
 .riwayat-kosong strong{color:#1e293b}
 .riwayat-kosong span{color:#64748b}
 @media (max-width:640px){.riwayat-aksi{width:100%}.riwayat-aksi .filter-select{flex:1}.riwayat-aksi button{width:100%}}
+.riwayat-kartu{padding:18px;border-radius:18px;background:#fff}
+.riwayat-kartu-kepala{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.riwayat-kartu-kepala strong{font-size:1rem}
+.riwayat-lencana{padding:5px 11px;border-radius:999px;font-size:.78rem;font-weight:800}
+.riwayat-lencana.speed{background:#ffedd5;color:#9a3412}
+.riwayat-lencana.sawah{background:#ccfbf1;color:#115e59}
+.riwayat-kartu-waktu{margin-left:auto;color:#667085;font-size:.85rem}
+.riwayat-kartu-sub{margin:8px 0 14px;color:#475467}
+.riwayat-peserta{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.riwayat-peserta li{display:grid;grid-template-columns:34px minmax(110px,1fr) minmax(70px,180px) auto;align-items:center;gap:12px;padding:9px 12px;border-radius:12px}
+.riwayat-peserta li:nth-child(odd){background:#f8fafc}
+.riwayat-peserta li.juara{background:#fff7ed;border:1px solid #fed7aa}
+.riwayat-peringkat{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:#3730a3;font-weight:800}
+.riwayat-peringkat.peringkat-1{background:#f59e0b;color:#451a03}
+.riwayat-peringkat.peringkat-2{background:#e2e8f0;color:#334155}
+.riwayat-peringkat.peringkat-3{background:#fed7aa;color:#7c2d12}
+.riwayat-nama{font-weight:700;color:#101828;overflow-wrap:anywhere}
+.riwayat-bar{height:8px;border-radius:999px;background:#eaecf0;overflow:hidden}
+.riwayat-bar i{display:block;height:100%;border-radius:999px;background:#2563eb}
+.riwayat-peserta li.juara .riwayat-bar i{background:#f97316}
+.riwayat-peserta b{color:#b54708;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.riwayat-peserta li{grid-template-columns:34px 1fr auto}.riwayat-bar{display:none}.riwayat-kartu-waktu{margin-left:0;width:100%}}

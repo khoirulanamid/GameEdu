@@ -354,17 +354,29 @@ export default function LaporanPage() {
             </div>
             <h3>Rincian tiap permainan</h3>
             <div className="riwayat-daftar">
-              {riwayat.map((permainan) => (
+              {riwayat.map((permainan) => {
+                const poinTertinggi = Math.max(1, ...(permainan.peserta || []).map((peserta) => Number(peserta.poin || 0)));
+                return (
                 <article key={permainan.id} className="riwayat-kartu">
-                  <strong>{permainan.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'} · Permainan ke-{permainan.permainanKe}</strong>
-                  <span>{permainan.namaKelas || '-'} · {permainan.judulKuis || permainan.namaSesi || '-'} · {permainan.selesaiAt ? new Date(permainan.selesaiAt).toLocaleString('id-ID') : ''}</span>
-                  <ol>
+                  <div className="riwayat-kartu-kepala">
+                    <span className={`riwayat-lencana ${permainan.template === 'rebut_sawah' ? 'sawah' : 'speed'}`}>{permainan.template === 'rebut_sawah' ? 'Rebut Sawah' : 'Speed Clash'}</span>
+                    <strong>Permainan ke-{permainan.permainanKe}</strong>
+                    <span className="riwayat-kartu-waktu">{permainan.selesaiAt ? new Date(permainan.selesaiAt).toLocaleString('id-ID') : ''}</span>
+                  </div>
+                  <p className="riwayat-kartu-sub">{permainan.namaKelas || '-'} · {permainan.judulKuis || permainan.namaSesi || '-'} · {(permainan.peserta || []).length} siswa</p>
+                  <ol className="riwayat-peserta">
                     {(permainan.peserta || []).map((peserta) => (
-                      <li key={`${permainan.id}-${peserta.siswaId || peserta.nama}`}>{peserta.peringkat}. {peserta.nama} · {peserta.poin} poin</li>
+                      <li key={`${permainan.id}-${peserta.siswaId || peserta.nama}`} className={peserta.peringkat === 1 ? 'juara' : ''}>
+                        <span className={`riwayat-peringkat peringkat-${Math.min(3, peserta.peringkat)}`}>{peserta.peringkat}</span>
+                        <span className="riwayat-nama">{peserta.nama}{peserta.peringkat === 1 ? ' · Juara' : ''}</span>
+                        <span className="riwayat-bar"><i style={{ width: `${Math.round((Number(peserta.poin || 0) / poinTertinggi) * 100)}%` }} /></span>
+                        <b>{peserta.poin} poin</b>
+                      </li>
                     ))}
                   </ol>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
