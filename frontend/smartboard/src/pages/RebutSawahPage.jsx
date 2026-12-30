@@ -78,13 +78,12 @@ export default function RebutSawahPage() {
     <section className="arena-board">
       <header className="sawah-topbar">
         <div className="sawah-judul">
-          <LogoGameEdu /><h1>Rebut Sawah</h1>
-          <span className="sawah-badge">Territory Grid</span>
-          <span className="sawah-subjudul">{sesi.nama} · mode Arena</span>
+          <LogoGameEdu /><h1>GameEdu Arena</h1>
+          <span className="sawah-subjudul">Rebut Sawah · {sesi.nama}</span>
         </div>
         <div className="sawah-top-kanan">
           <span className="sawah-musim">Musim tanam {Math.min((nomorSawah || soalTampil?.nomor || 1), daftarSoal.length || 12)} / {daftarSoal.length || 12}</span>
-          <RoomCode kode={sesi.kodeRoom} />
+          {fase === 'lobi' ? <span className="lobi-kode-atas"><small>Kode room</small><strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong></span> : <RoomCode kode={sesi.kodeRoom} />}
         </div>
       </header>
 
@@ -92,9 +91,14 @@ export default function RebutSawahPage() {
         <div className="arena-stage">
           {fase === 'lobi' && (
             <section className="arena-panel sawah-lobi-qr">
-              <h2>Pindai untuk masuk room</h2>
-              <QrRoom kode={sesi.kodeRoom} ukuran={260} besar />
-              <p>atau ketik kode room <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong> di HP</p>
+              <div className="lobi-isi">
+                <span className="lobi-lencana">Lobi pemain · {hadir.length} siswa sudah masuk</span>
+                <h1>Rebut petak, panen poinnya</h1>
+                <QrRoom kode={sesi.kodeRoom} ukuran={260} besar />
+                <div className="lobi-kode kecil">
+                  <small>atau ketik kode room</small>
+                  <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong>
+                </div>
               <div className="lobi-langkah">
                 <span><b>1</b> Pindai QR besar ini</span>
                 <span><b>2</b> Atau ketik kode room di HP</span>
@@ -107,6 +111,7 @@ export default function RebutSawahPage() {
                     <small>{item.nama.split(' ')[0]}</small>
                   </div>
                 ))}
+              </div>
               </div>
             </section>
           )}
@@ -198,7 +203,7 @@ export default function RebutSawahPage() {
               </p>
             </div>
             <div className="actions">
-              {fase !== 'lobi' && (<div className="otomatis-berikutnya">
+              <div className="otomatis-berikutnya">
                 <label className="saklar-baris">
                   <span className="saklar">
                     <input type="checkbox" checked={otomatisBerikutnya} onChange={(e) => setOtomatisBerikutnya(e.target.checked)} />
@@ -212,7 +217,7 @@ export default function RebutSawahPage() {
                   detik
                 </label>
                 {sisaBerikutnya !== null && <strong>Soal berikutnya dalam {sisaBerikutnya} detik</strong>}
-              </div>)}
+              </div>
               {fase === 'lobi' && (
                 <button
                   type="button"
