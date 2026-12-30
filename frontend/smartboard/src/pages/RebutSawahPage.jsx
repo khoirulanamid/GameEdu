@@ -42,7 +42,7 @@ export default function RebutSawahPage() {
     statusSocket,
     memuat,
     error,
-    mulaiGame, ulangGame, pelanggaran, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
+    mulaiGame, ulangGame, pelanggaran, hadir, otomatisBerikutnya, setOtomatisBerikutnya, detikBerikutnya, setDetikBerikutnya, sisaBerikutnya,
     bukaJawaban,
     soalBerikutnya,
   } = useArena(kodeRoom);
@@ -95,6 +95,19 @@ export default function RebutSawahPage() {
               <h2>Pindai untuk masuk room</h2>
               <QrRoom kode={sesi.kodeRoom} ukuran={260} besar />
               <p>atau ketik kode room <strong>{String(sesi.kodeRoom).replace(/(\d{3})(\d{3})/, '$1 $2')}</strong> di HP</p>
+              <div className="lobi-langkah">
+                <span><b>1</b> Pindai QR besar ini</span>
+                <span><b>2</b> Atau ketik kode room di HP</span>
+                <span><b>3</b> Tunggu guru klik Mulai game</span>
+              </div>
+              <div className="lobi-peserta">
+                {hadir.length === 0 ? <span className="lobi-sepi">Belum ada siswa masuk. Nama siswa yang masuk langsung muncul di sini.</span> : hadir.map((item, index) => (
+                  <div key={item.siswaId} className="lobi-orang" style={{ animationDelay: `${(index % 6) * 0.35}s` }}>
+                    <span className={`lobi-avatar warna-${index % 4}`}>{item.nama.split(' ').slice(0, 2).map((kata) => kata[0]).join('').toUpperCase()}</span>
+                    <small>{item.nama.split(' ')[0]}</small>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
           {fase !== 'lobi' && <SawahBoard petak={petakSawah} timGiliran={timGiliran} />}
