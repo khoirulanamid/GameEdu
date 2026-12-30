@@ -306,3 +306,4 @@
 .room-zoom button{width:42px;height:42px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;font-size:1.2rem;font-weight:800;cursor:pointer}
 .room-zoom input{flex:1;accent-color:#f97316}
 .room-zoom span{font-weight:800;min-width:42px;text-align:right}
+.room-zoom-petunjuk{margin:0;text-align:center;color:#475467;font-size:.9rem;font-weight:700}

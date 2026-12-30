@@ -162,6 +162,7 @@ export default function App() {
   const videoPindaiRef = useRef<HTMLVideoElement | null>(null);
   const batalPindaiRef = useRef(false);
   const trekKameraRef = useRef<MediaStreamTrack | null>(null);
+  const cubitRef = useRef<{ jarak: number; zoom: number } | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 1800);
@@ -545,6 +546,20 @@ export default function App() {
     setZoomKamera({ ...zoomKamera, nilai: baru });
     try { await trek.applyConstraints({ advanced: [{ zoom: baru } as any] }); } catch { /* zoom tidak didukung */ }
   }
+
+  function jarakCubit(event: any) {
+    const [a, b] = event.touches;
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+  function cubitMulai(event: any) {
+    if (event.touches.length === 2 && zoomKamera) cubitRef.current = { jarak: jarakCubit(event), zoom: zoomKamera.nilai };
+  }
+  function cubitGeser(event: any) {
+    if (event.touches.length !== 2 || !cubitRef.current || !zoomKamera) return;
+    event.preventDefault();
+    ubahZoomKamera(cubitRef.current.zoom * (jarakCubit(event) / cubitRef.current.jarak));
+  }
+  function cubitSelesai() { cubitRef.current = null; }
 
   async function mulaiPindaiQr() {
     const Detektor = (window as any).BarcodeDetector;
@@ -1090,15 +1105,8 @@ export default function App() {
           {pindaiQr && (
             <div className="room-kamera">
               <button className="room-berhenti" type="button" onClick={() => { batalPindaiRef.current = true; }}>Berhenti memindai</button>
-              <video ref={videoPindaiRef} playsInline muted />
-              {zoomKamera && (
-                <div className="room-zoom">
-                  <button type="button" aria-label="Zoom keluar" onClick={() => ubahZoomKamera(zoomKamera.nilai - zoomKamera.langkah * 5)}>−</button>
-                  <input type="range" aria-label="Zoom kamera" min={zoomKamera.min} max={zoomKamera.max} step={zoomKamera.langkah} value={zoomKamera.nilai} onChange={(e) => ubahZoomKamera(Number(e.target.value))} />
-                  <button type="button" aria-label="Zoom masuk" onClick={() => ubahZoomKamera(zoomKamera.nilai + zoomKamera.langkah * 5)}>+</button>
-                  <span>{zoomKamera.nilai.toFixed(1)}x</span>
-                </div>
-              )}
+              <video ref={videoPindaiRef} playsInline muted style={{ touchAction: 'none' }} onTouchStart={cubitMulai} onTouchMove={cubitGeser} onTouchEnd={cubitSelesai} />
+              {zoomKamera && <p className="room-zoom-petunjuk">Cubit dua jari di kamera untuk memperbesar · {zoomKamera.nilai.toFixed(1)}x</p>}
             </div>
           )}
           <button className="room-qr" type="button" onClick={mulaiPindaiQr} disabled={pindaiQr}><span>▦</span>{pindaiQr ? 'Memindai QR...' : 'Pindai QR di smartboard'}</button>
